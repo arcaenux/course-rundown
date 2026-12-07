@@ -48,3 +48,12 @@ The 68 CS1 sections were hand-written JSX with simulators, inline styles and man
 
 ### D14. Communication Skills has no lessons
 The old page was an exam-prep room, not a set of lessons. The course keeps its module listing with an empty state and links to the exam-prep practice tool.
+
+### D15. Heavy visuals load when the reader scrolls near them
+Lighthouse (mobile, throttled) on a lesson with an explorer, a chart and diagrams scored 53 for performance, with 2.5 s of blocking time: ECharts, Mermaid and React Flow were all downloaded and run during page load, even when they sat far below the fold. `useNearViewport` delays each library until its figure is within 400 px of the viewport. KaTeX's stylesheet moved from the global CSS to the lesson layout, so pages without maths don't download it.
+
+### D16. Playwright can use an installed browser
+The Chromium build Playwright downloads must match its version exactly. `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`) runs the same tests in a browser that is already installed, which avoids a ~150 MB download on machines that have one.
+
+### D17. Global guards against horizontal scrolling on phones
+Two pages were wider than a 360 px screen. One had a long unbroken word ("reflexive/symmetric/antisymmetric/transitive") inside an auto-sized grid column; the other had text inputs in flex rows, which have a large built-in minimum width. `overflow-wrap: break-word` on `body`, `min-width: 0` on form controls, and explicit `minmax(0,1fr)` grid columns fix both cases, and any future ones like them.

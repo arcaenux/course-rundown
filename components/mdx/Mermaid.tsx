@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "./useTheme";
+import { useNearViewport } from "./useNearViewport";
 
 /**
  * A diagram written as Mermaid text, e.g.
@@ -15,8 +16,11 @@ export default function Mermaid({ chart, caption, description }: { chart: string
   const id = useId().replace(/:/g, "");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(ref);
 
   useEffect(() => {
+    if (!near) return;
     let cancelled = false;
     import("mermaid")
       .then(async ({ default: mermaid }) => {
@@ -33,11 +37,12 @@ export default function Mermaid({ chart, caption, description }: { chart: string
     return () => {
       cancelled = true;
     };
-  }, [chart, theme, id]);
+  }, [chart, theme, id, near]);
 
   return (
     <figure className="not-prose my-6 space-y-2">
       <div
+        ref={ref}
         role="img"
         aria-label={`${caption}. ${description ?? "Diagram source: " + chart.replace(/\s+/g, " ")}`}
         className="flex min-h-32 items-center justify-center overflow-x-auto rounded-[var(--radius-md)] border border-card-border bg-card p-4 [&_svg]:h-auto [&_svg]:max-w-full"

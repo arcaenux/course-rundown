@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import { cssVar, useTheme } from "./useTheme";
+import { useNearViewport } from "./useNearViewport";
 
 export type ChartSeries = {
   name: string;
@@ -64,8 +65,10 @@ export default function Chart(props: ChartProps) {
   const ref = useRef<HTMLDivElement>(null);
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
+  const near = useNearViewport(ref);
 
   useEffect(() => {
+    if (!near) return;
     let disposed = false;
     let chart: { setOption: (o: EChartsCoreOption, notMerge?: boolean) => void; resize: () => void; dispose: () => void } | null = null;
     const el = ref.current;
@@ -88,7 +91,7 @@ export default function Chart(props: ChartProps) {
     };
     // Props are plain data from MDX; re-render when they or the theme change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(props), theme]);
+  }, [JSON.stringify(props), theme, near]);
 
   return (
     <figure className="not-prose my-6 space-y-2">

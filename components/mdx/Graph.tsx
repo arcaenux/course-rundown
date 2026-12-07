@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRef } from "react";
+import { useNearViewport } from "./useNearViewport";
 import type { GraphProps } from "./GraphCanvas";
 
 // React Flow is only downloaded on lessons that contain a <Graph>.
@@ -19,15 +21,18 @@ const GraphCanvas = dynamic(() => import("./GraphCanvas"), {
  */
 export default function Graph(props: GraphProps) {
   const { title, description, nodes, edges, height = 260 } = props;
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(ref);
   return (
     <figure className="not-prose my-6 space-y-2">
       <div
+        ref={ref}
         className="overflow-hidden rounded-[var(--radius-md)] border border-card-border bg-card"
         style={{ height }}
         role="group"
         aria-label={`${title}. ${description}`}
       >
-        <GraphCanvas {...props} />
+        {near ? <GraphCanvas {...props} /> : <div className="flex h-full items-center justify-center text-sm text-secondary">Loading graph…</div>}
       </div>
       <figcaption className="text-sm text-secondary">
         {title}
