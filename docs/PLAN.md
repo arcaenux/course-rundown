@@ -12,15 +12,16 @@ app/
   sitemap.ts, robots.ts
   (site)/                       route group: shared header + footer, no URL segment
     layout.tsx
+    (lessons)/courses/<c>/<m>/<l>/page.tsx
+                                GENERATED (git-ignored): one 8-line route per lesson that
+                                imports its MDX and renders components/lesson/LessonPage
+                                (see DECISIONS D12)
     page.tsx                    home
     loading.tsx, error.tsx
     courses/
       page.tsx                  course catalogue
       [course]/
         page.tsx                course overview: modules, lessons, progress, practice tools
-        [module]/[lesson]/
-          page.tsx              lesson page (MDX)
-          loading.tsx
       cpp/practice/{exam,passco,code-lab}/page.tsx
       networking/practice/{quiz,practice-bank,group-assignment}/page.tsx
       econs/practice/{exam,passco,lab,lab/business-cycle,lab/growth,lab/output-gap}/page.tsx
@@ -33,6 +34,7 @@ app/
 content/
   courses/<course>/course.json  course title, description, modules (slug, title, order)
   courses/<course>/<module>/<lesson>.mdx
+  courses/<course>/<module>/<lesson>.body.tsx   body of a lesson migrated from CS1 (D13)
   slides/                       source decks (git-ignored, README only)
   generated/                    manifest.json + search-index.json (built, git-ignored)
 components/

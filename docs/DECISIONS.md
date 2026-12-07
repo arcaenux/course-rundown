@@ -39,3 +39,12 @@ The electronics decks total about 52 MB. Committing them would bloat every clone
 
 ### D11. Upgrade to Next 16.5 / React 19.3
 These are minor and patch releases of versions already in use. They were checked against the bundled docs before upgrading. `@next/mdx` is pinned to the same version as `next`.
+
+### D12. One generated route file per lesson, not a dynamic `[lesson]` route
+The first version used `courses/[course]/[module]/[lesson]/page.tsx` and `await import(`@/content/courses/${id}.mdx`)`. The bundler cannot know which lesson a template import needs, so it put every lesson's client code in one chunk. Every lesson page then downloaded every simulator: 1014 kB of JavaScript, measured from the production build. `scripts/build-content.mjs` now writes a small static route for each lesson into the git-ignored `app/(site)/(lessons)/` folder, and all shared layout lives in `components/lesson/LessonPage.tsx`. Each lesson now ships only its own components: 121 kB gzip on the pages measured, the same as the home page. URLs are unchanged. Unknown lesson URLs fall through to the 404 page.
+
+### D13. Migrated lessons keep their JSX body in a sibling `.body.tsx`
+The 68 CS1 sections were hand-written JSX with simulators, inline styles and many escaped entities. Rewriting them all as Markdown risked losing content, which the brief forbids. Each migrated lesson is an `.mdx` file that holds the metadata and renders `<LessonBody />` from `<slug>.body.tsx`, which holds the original JSX. Card wrappers became `<Activity>` and their headings `<ActivityTitle>`, so they get anchors and appear in the table of contents and search. New lessons (Electronics) are written in plain MDX. A migrated lesson can be moved to plain MDX one at a time later.
+
+### D14. Communication Skills has no lessons
+The old page was an exam-prep room, not a set of lessons. The course keeps its module listing with an empty state and links to the exam-prep practice tool.
