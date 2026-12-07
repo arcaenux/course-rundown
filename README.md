@@ -1,3 +1,5 @@
+<img src="public/logo.svg" alt="Course Rundown" width="260">
+
 # Course Rundown
 
 A learning platform for second-semester Computer Science courses. Each course is split into **modules** and
@@ -8,7 +10,8 @@ Each course also has **practice tools**: timed exams, past-question (Passco) ban
 Courses: Introductory Electronics (CSM 251), C++ & OOP, IT Networking Fundamentals (CSM 152), Economics II
 (ECON 152), Discrete Mathematics, Statistics, and Communication Skills (ENGL 158).
 
-There are no accounts. Lesson progress is saved in your own browser.
+There are no accounts. Lesson progress is saved in your own browser, and the home page is a study dashboard built
+from it: the lesson to continue, totals and a streak, this week's activity and the next lesson in each course.
 
 ## Commands
 
@@ -58,8 +61,10 @@ content/
   slides/                    lecture decks (git-ignored; README lists them)
   generated/                 manifest.json (generated, git-ignored)
 components/
+  brand/       Logo and LogoMark (the route logo)
+  dashboard/   the home dashboard
   ui/          design system: Button, Card, Badge, Callout, Details, EmptyState, ProgressBar
-  layout/      SiteHeader, SiteFooter, ThemeToggle, PageHeader
+  layout/      AppRail (desktop icon rail), SiteHeader, SiteFooter, ThemeToggle, PageHeader
   lesson/      LessonPage, sidebar, table of contents, prev/next, reading progress, MarkComplete
   course/      CourseCard, CourseProgress, ModuleList, CourseIcon
   search/      search button, dialog and results
@@ -68,7 +73,7 @@ components/
   …            per-course simulators (cpp, networking, econs, discreteMaths, statistics, …)
 lib/
   content/     schema (Zod), manifest access, legacy redirects
-  search.ts, progress.ts, …  plus the question banks for each course
+  search.ts, progress.ts, dashboard.ts, …  plus the question banks for each course
 scripts/build-content.mjs    content validation and generation
 tests/unit, tests/e2e        Vitest and Playwright tests
 docs/                        audit, research, plan, decisions, restructure changelog
