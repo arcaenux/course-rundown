@@ -124,12 +124,12 @@ export default function DHCPSimulator() {
         </button>
       </div>
 
-      <div className="relative rounded-2xl border border-card-border bg-muted p-6">
-        <div className="flex items-center justify-between">
+      <div className="relative rounded-2xl border border-card-border bg-muted p-4 sm:p-6">
+        <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
           <div className="rounded-xl border-2 border-accent bg-card px-4 py-3 text-sm font-mono font-semibold text-heading">
             Client
           </div>
-          <div className="flex-1 text-center px-4">
+          <div className="flex-1 text-center px-2 sm:px-4">
             {stage.arrow !== "none" && (
               <div className="text-sm font-mono text-accent">
                 {stage.arrow === "client-to-server" ? "— " + (stage.packetLabel ?? "") + " →" : "← " + (stage.packetLabel ?? "")}
