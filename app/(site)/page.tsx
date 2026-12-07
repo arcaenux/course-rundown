@@ -77,7 +77,7 @@ export default function Home() {
   return (
     <main id="main-content" className="flex-1">
       {/* Hero */}
-      <section className="mx-auto grid w-full max-w-[1280px] gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8">
+      <section className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:px-8">
         <div className="space-y-6">
           <p className="inline-block rounded-full border border-card-border bg-muted px-4 py-1.5 text-xs font-semibold text-secondary">
             Made by students, for students

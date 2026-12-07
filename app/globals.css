@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 
 /* The theme-init script in app/layout.tsx always sets an explicit data-theme
    attribute (saved choice, or the system preference), so an attribute selector
@@ -136,6 +135,15 @@ body {
   background-color: var(--page);
   color: var(--body);
   font-family: var(--font-sans);
+  /* Long unbroken strings (e.g. "a/b/c/d", IP addresses) wrap instead of widening the page. */
+  overflow-wrap: break-word;
+}
+
+/* Form controls have a large built-in minimum width; let them shrink inside flex rows on phones. */
+input,
+select,
+textarea {
+  min-width: 0;
 }
 
 :focus-visible {

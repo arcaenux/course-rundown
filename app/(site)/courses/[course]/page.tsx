@@ -33,7 +33,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
       <LegacyHashRedirect map={getLegacyAnchorMap(course)} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Courses", href: "/courses" }, { label: course.title }]} />
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-10">
           <PageHeader eyebrow={course.code ?? course.tagline} title={course.title}>
             {course.description}
