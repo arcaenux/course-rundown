@@ -52,3 +52,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /app/(site)/(lessons)/
+
+# personal Claude Code permissions
+/.claude/settings.local.json
