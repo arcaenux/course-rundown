@@ -8,7 +8,7 @@ export default function ProgressBar({ value, label, className = "" }: { value: n
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      className={`h-2 w-full overflow-hidden rounded-full bg-muted ${className}`}
+      className={`h-2 w-full overflow-hidden rounded-full bg-card-border ${className}`}
     >
       <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${clamped}%` }} />
     </div>
