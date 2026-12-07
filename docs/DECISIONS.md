@@ -64,3 +64,14 @@ The home page was a marketing landing page, but most visits come from students w
 The look follows the two reference dashboards the owner supplied: warm paper-coloured surfaces, ink-dark text, one indigo action colour, a sun-yellow highlight for the one thing to do next, large radii, and a slim icon rail on desktop (dashboard, courses, search, then one icon per course, each with a visible name on hover or focus). Below 1024 px the rail is hidden and the header carries the links. Each course has a tint so it can be recognised at a glance; the tints are design tokens with separate light and dark values.
 
 The logo is a route: a path from a start point through a checkpoint to a yellow goal with a tick. That is what the site does: it runs you down each course one lesson at a time. The same route idea is drawn from real progress on the dashboard's "continue" banner. Files: `components/brand/Logo.tsx` (follows the theme), `app/icon.svg` (favicon), `public/logo.svg` and `public/logo-mark.svg`.
+
+### D19. Simulations: Motion plus tested models, not a canned animation tool
+We compared Motion, GSAP, anime.js, Rive, Lottie, Rapier, matter-js, Three.js and PhET/Falstad as references
+(the table and links are in `docs/SIMULATIONS.md`). What a learning simulation needs is not a timeline but a
+model the student can poke: change a bias or a sample size, get a correct answer back. So the physics lives in
+pure, unit-tested TypeScript under `lib/sim/`, ambient motion is CSS keyframes (compositor-only, no React
+re-renders), and Motion 15 (MIT) handles the small amount of UI motion, with `useReducedMotion` honoured.
+
+The first three simulations are a p–n junction cross-section, a doping lattice, and a Central Limit Theorem
+sampler, each embedded in its lesson and lazy-loaded with `next/dynamic` + `useNearViewport` so a lesson that does
+not use it downloads neither Motion nor the simulator code.
