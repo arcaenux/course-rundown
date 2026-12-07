@@ -9,78 +9,128 @@
    Every colour, radius and shadow used by the UI comes from here. Components
    use the Tailwind names generated in @theme below (bg-card, text-heading …). */
 :root {
-  --page: #f6f5fb;
-  --muted: #eeecf8;
+  /* Warm "paper" surfaces, ink text, an indigo action colour and a sun-yellow highlight. */
+  --page: #f5f3ee;
+  --muted: #ece9e1;
   --card: #ffffff;
-  --card-border: #e1ddf0;
-  --heading: #17141f;
-  --body: #3f3a4d;
-  --secondary: #625b73; /* ≥ 4.5:1 on --page and --card */
-  --accent: #0b57d0;
-  --accent-hover: #0842a0;
+  --card-border: #e3ded2;
+  --heading: #1c1a17;
+  --body: #3d3a34;
+  --secondary: #66615a; /* ≥ 4.5:1 on --page, --muted and --card */
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
   --accent-contrast: #ffffff;
-  --accent-bg: #e8f0fe;
+  --accent-bg: #eceafd;
   --accent-warm: #b45309;
   --accent-warm-bg: #fef3e2;
+  --highlight: #f6c343;
+  --highlight-bg: #fdf0c8;
+  --highlight-contrast: #1c1a17;
+  --ink: #1c1a17;
+  --ink-contrast: #fdfbf6;
   --success: #15803d;
   --success-bg: #e7f6ec;
   --error: #c5221f;
   --error-bg: #fce8e6;
   --warning: #a15c07;
   --warning-bg: #fff4dc;
-  --info: #0b57d0;
-  --info-bg: #e8f0fe;
-  --code-bg: #f6f8fa;
+  --info: #4338ca;
+  --info-bg: #eceafd;
+  --code-bg: #f7f6f2;
   --code-text: #1f2328;
   --code-text-secondary: #59636e;
   --code-success: #116329;
   --code-success-bg: #dafbe1;
   --code-error: #b3261e;
   --code-error-bg: #ffebe9;
-  --focus: #0b57d0;
+  --focus: #4338ca;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-sm: 0 1px 3px rgb(23 20 31 / 0.06);
-  --shadow-md: 0 10px 24px rgb(23 20 31 / 0.08);
-  --shadow-lg: 0 24px 60px rgb(23 20 31 / 0.18);
+  /* One tint per course, for icon tiles: [text on tile, tile]. */
+  --tint-cpp: #4338ca;
+  --tint-cpp-bg: #eceafd;
+  --tint-network: #0f766e;
+  --tint-network-bg: #dff5f1;
+  --tint-econs: #b45309;
+  --tint-econs-bg: #fdf0c8;
+  --tint-graph: #9d174d;
+  --tint-graph-bg: #fbe7ef;
+  --tint-stats: #1d4ed8;
+  --tint-stats-bg: #e3ecfd;
+  --tint-comms: #6d28d9;
+  --tint-comms-bg: #f1e9fd;
+  --tint-chip: #a16207;
+  --tint-chip-bg: #fbefc4;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgb(28 26 23 / 0.05);
+  --shadow-md: 0 12px 28px rgb(28 26 23 / 0.08);
+  --shadow-lg: 0 24px 60px rgb(28 26 23 / 0.16);
   --header-height: 4rem;
+  --rail-width: 0px;
   color-scheme: light;
 }
 
+@media (min-width: 1024px) {
+  :root {
+    --rail-width: 5rem;
+  }
+}
+
 :root[data-theme="dark"] {
-  --page: #121019;
-  --muted: #1b1826;
-  --card: #1e1b2b;
-  --card-border: #343047;
-  --heading: #f3f1fa;
-  --body: #d0cbe0;
-  --secondary: #a8a1bb;
-  --accent: #7aa7ff;
-  --accent-hover: #9dbcff;
-  --accent-contrast: #0b1020;
-  --accent-bg: rgb(122 167 255 / 0.14);
+  --page: #121110;
+  --muted: #1c1a18;
+  --card: #1e1c19;
+  --card-border: #34312c;
+  --heading: #f4f1ea;
+  --body: #d6d1c6;
+  --secondary: #a8a296;
+  --accent: #a5b4fc;
+  --accent-hover: #c7d2fe;
+  --accent-contrast: #14122e;
+  --accent-bg: rgb(165 180 252 / 0.14);
   --accent-warm: #ffb454;
   --accent-warm-bg: rgb(255 180 84 / 0.14);
+  --highlight: #f6c343;
+  --highlight-bg: rgb(246 195 67 / 0.14);
+  --highlight-contrast: #1c1a17;
+  --ink: #f4f1ea;
+  --ink-contrast: #121110;
   --success: #4ade80;
   --success-bg: rgb(74 222 128 / 0.12);
   --error: #f87171;
   --error-bg: rgb(248 113 113 / 0.14);
   --warning: #fbbf24;
   --warning-bg: rgb(251 191 36 / 0.12);
-  --info: #7aa7ff;
-  --info-bg: rgb(122 167 255 / 0.14);
-  --code-bg: #161b22;
+  --info: #a5b4fc;
+  --info-bg: rgb(165 180 252 / 0.14);
+  --code-bg: #171614;
   --code-text: #e6edf3;
   --code-text-secondary: #9198a1;
   --code-success: #56d364;
   --code-success-bg: rgb(46 160 67 / 0.18);
   --code-error: #ff7b72;
   --code-error-bg: rgb(248 81 73 / 0.18);
-  --focus: #9dbcff;
+  --focus: #c7d2fe;
+
+  --tint-cpp: #a5b4fc;
+  --tint-cpp-bg: rgb(165 180 252 / 0.14);
+  --tint-network: #5eead4;
+  --tint-network-bg: rgb(94 234 212 / 0.12);
+  --tint-econs: #fbbf24;
+  --tint-econs-bg: rgb(251 191 36 / 0.12);
+  --tint-graph: #f9a8d4;
+  --tint-graph-bg: rgb(249 168 212 / 0.12);
+  --tint-stats: #93c5fd;
+  --tint-stats-bg: rgb(147 197 253 / 0.12);
+  --tint-comms: #c4b5fd;
+  --tint-comms-bg: rgb(196 181 253 / 0.12);
+  --tint-chip: #fcd34d;
+  --tint-chip-bg: rgb(252 211 77 / 0.12);
+
   --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.02);
-  --shadow-md: 0 10px 24px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 12px 28px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
@@ -99,6 +149,11 @@
   --color-accent-bg: var(--accent-bg);
   --color-accent-warm: var(--accent-warm);
   --color-accent-warm-bg: var(--accent-warm-bg);
+  --color-highlight: var(--highlight);
+  --color-highlight-bg: var(--highlight-bg);
+  --color-highlight-contrast: var(--highlight-contrast);
+  --color-ink: var(--ink);
+  --color-ink-contrast: var(--ink-contrast);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-error: var(--error);
@@ -275,4 +330,20 @@ textarea {
     border-color: var(--card-border);
     margin: 2.5rem 0;
   }
+}
+
+/* ─── Course tints ──────────────────────────────────────────────────────────
+   <span class="course-tile" data-tint="network"> colours an icon tile with its course's tint. */
+@layer components {
+  .course-tile {
+    color: var(--tint, var(--accent));
+    background-color: var(--tint-bg, var(--accent-bg));
+  }
+  [data-tint="cpp"] { --tint: var(--tint-cpp); --tint-bg: var(--tint-cpp-bg); }
+  [data-tint="network"] { --tint: var(--tint-network); --tint-bg: var(--tint-network-bg); }
+  [data-tint="econs"] { --tint: var(--tint-econs); --tint-bg: var(--tint-econs-bg); }
+  [data-tint="graph"] { --tint: var(--tint-graph); --tint-bg: var(--tint-graph-bg); }
+  [data-tint="stats"] { --tint: var(--tint-stats); --tint-bg: var(--tint-stats-bg); }
+  [data-tint="comms"] { --tint: var(--tint-comms); --tint-bg: var(--tint-comms-bg); }
+  [data-tint="chip"] { --tint: var(--tint-chip); --tint-bg: var(--tint-chip-bg); }
 }

@@ -10,6 +10,7 @@ const EVENT = "course-rundown:progress";
 export type ProgressState = {
   completed: Record<string, number>; // lessonId → completion time (ms)
   lastVisited: Record<string, string>; // courseSlug → lessonId
+  lastLesson?: string; // the lesson opened most recently, in any course
 };
 
 const empty: ProgressState = { completed: {}, lastVisited: {} };
@@ -28,7 +29,7 @@ function read(): ProgressState {
   cachedRaw = raw;
   try {
     const parsed = raw ? (JSON.parse(raw) as Partial<ProgressState>) : {};
-    cachedState = { completed: parsed.completed ?? {}, lastVisited: parsed.lastVisited ?? {} };
+    cachedState = { completed: parsed.completed ?? {}, lastVisited: parsed.lastVisited ?? {}, lastLesson: parsed.lastLesson };
   } catch {
     cachedState = empty;
   }
@@ -66,8 +67,8 @@ export function useProgress() {
 
   const markVisited = useCallback((courseSlug: string, lessonId: string) => {
     const current = read();
-    if (current.lastVisited[courseSlug] === lessonId) return;
-    write({ ...current, lastVisited: { ...current.lastVisited, [courseSlug]: lessonId } });
+    if (current.lastVisited[courseSlug] === lessonId && current.lastLesson === lessonId) return;
+    write({ ...current, lastVisited: { ...current.lastVisited, [courseSlug]: lessonId }, lastLesson: lessonId });
   }, []);
 
   return { state, setCompleted, markVisited };

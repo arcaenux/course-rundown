@@ -57,3 +57,10 @@ The Chromium build Playwright downloads must match its version exactly. `PLAYWRI
 
 ### D17. Global guards against horizontal scrolling on phones
 Two pages were wider than a 360 px screen. One had a long unbroken word ("reflexive/symmetric/antisymmetric/transitive") inside an auto-sized grid column; the other had text inputs in flex rows, which have a large built-in minimum width. `overflow-wrap: break-word` on `body`, `min-width: 0` on form controls, and explicit `minmax(0,1fr)` grid columns fix both cases, and any future ones like them.
+
+### D18. Dashboard redesign (branch `redesign/dashboard-ui`)
+The home page was a marketing landing page, but most visits come from students who are already partway through a course. It is now a study dashboard: a greeting, a "continue" banner for the lesson opened last, totals (lessons done, study time, streak, courses started), course cards that can be filtered by status, this week's activity, the next lesson in each course, and links to practice. Everything comes from the progress already saved in the browser, plus one new field (`lastLesson`), so there are still no accounts and nothing leaves the browser. Pure helpers in `lib/dashboard.ts` do the counting and are unit-tested.
+
+The look follows the two reference dashboards the owner supplied: warm paper-coloured surfaces, ink-dark text, one indigo action colour, a sun-yellow highlight for the one thing to do next, large radii, and a slim icon rail on desktop (dashboard, courses, search, then one icon per course, each with a visible name on hover or focus). Below 1024 px the rail is hidden and the header carries the links. Each course has a tint so it can be recognised at a glance; the tints are design tokens with separate light and dark values.
+
+The logo is a route: a path from a start point through a checkpoint to a yellow goal with a tick. That is what the site does: it runs you down each course one lesson at a time. The same route idea is drawn from real progress on the dashboard's "continue" banner. Files: `components/brand/Logo.tsx` (follows the theme), `app/icon.svg` (favicon), `public/logo.svg` and `public/logo-mark.svg`.

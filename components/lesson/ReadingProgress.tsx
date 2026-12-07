@@ -31,7 +31,7 @@ export default function ReadingProgress({ targetId }: { targetId: string }) {
 
   return (
     <div
-      className="fixed inset-x-0 top-[var(--header-height)] z-30 h-0.5 bg-transparent"
+      className="fixed left-[var(--rail-width)] right-0 top-[var(--header-height)] z-30 h-0.5 bg-transparent"
       role="progressbar"
       aria-label="Reading progress"
       aria-valuemin={0}

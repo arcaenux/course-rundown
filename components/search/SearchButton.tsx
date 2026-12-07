@@ -29,7 +29,7 @@ export default function SearchButton() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K /"
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-card-border bg-card px-3 text-sm text-secondary transition-colors hover:border-accent hover:text-accent sm:w-56"
+        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-card-border bg-card px-3 text-sm text-secondary transition-colors hover:border-accent hover:text-accent sm:w-56 lg:w-80"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
