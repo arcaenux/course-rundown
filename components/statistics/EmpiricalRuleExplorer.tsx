@@ -47,13 +47,13 @@ export default function EmpiricalRuleExplorer() {
     }
   }
 
-  const path = useMemo(bellPath, []);
+  const path = useMemo(() => bellPath(), []);
 
   return (
     <div className="space-y-4">
       <ExplainerBox title="For a bell-shaped distribution, the spread is remarkably predictable">
         <p>
-          You don't need to check every data point to know roughly how spread out a symmetric,
+          You don&apos;t need to check every data point to know roughly how spread out a symmetric,
           bell-shaped distribution is — the Empirical Rule (68-95-99.7 rule) says about 68% of
           observations fall within 1 standard deviation of the mean, about 95% within 2, and
           almost all (99.7%) within 3.

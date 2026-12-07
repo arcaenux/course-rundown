@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ExplainerBox from "../../ExplainerBox";
 import { trackInteract } from "@/lib/track";
 import { computeGrowthRate, generatePotentialGrowthSeries, GROWTH_YEARS, type GrowthInputs } from "@/lib/econs/lab/growthModel";
@@ -51,16 +51,14 @@ export default function GrowthLab() {
     markInteracted();
   }
 
-  const series = useMemo(() => generatePotentialGrowthSeries(inputs), [inputs]);
-  const growthRate = useMemo(() => computeGrowthRate(inputs), [inputs]);
+  const series = generatePotentialGrowthSeries(inputs);
+  const growthRate = computeGrowthRate(inputs);
 
-  const { minGdp, maxGdp } = useMemo(() => {
-    const values = series.map((p) => p.gdp);
-    const min = Math.min(...values, 0);
-    const max = Math.max(...values);
-    const padding = (max - min) * 0.1;
-    return { minGdp: min - padding, maxGdp: max + padding };
-  }, [series]);
+  const gdpValues = series.map((p) => p.gdp);
+  const gdpLow = Math.min(...gdpValues, 0);
+  const gdpHigh = Math.max(...gdpValues);
+  const minGdp = gdpLow - (gdpHigh - gdpLow) * 0.1;
+  const maxGdp = gdpHigh + (gdpHigh - gdpLow) * 0.1;
 
   function toPlotX(year: number) {
     return plotLeft + (year / GROWTH_YEARS) * (plotRight - plotLeft);
@@ -69,18 +67,14 @@ export default function GrowthLab() {
     return plotBottom - ((gdp - minGdp) / (maxGdp - minGdp)) * (plotBottom - plotTop);
   }
 
-  const pathD = useMemo(
-    () => `M ${series.map((p) => `${toPlotX(p.year).toFixed(1)},${toPlotY(p.gdp).toFixed(1)}`).join(" L ")}`,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [series, minGdp, maxGdp]
-  );
+  const pathD = `M ${series.map((p) => `${toPlotX(p.year).toFixed(1)},${toPlotY(p.gdp).toFixed(1)}`).join(" L ")}`;
 
   return (
     <div className="space-y-4">
       <ExplainerBox title="What makes an economy's ceiling rise over time?">
         <p>
           The business cycle (Module 1) wobbles around a trend — but what determines the trend
-          itself? Long-run growth is about raising <strong>potential GDP</strong>: the economy's
+          itself? Long-run growth is about raising <strong>potential GDP</strong>: the economy&apos;s
           underlying capacity, independent of any short-term boom or bust. Adjust the sliders
           below and watch the trend line get steeper or flatter — no cyclical wobble here, just
           the long-run ceiling.

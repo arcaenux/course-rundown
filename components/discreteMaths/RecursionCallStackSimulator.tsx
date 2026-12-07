@@ -95,7 +95,7 @@ function buildGcdStages(a: number, b: number): Stage[] {
   }
   stack[stack.length - 1] = { ...stack[stack.length - 1], status: "returned", value: calls[calls.length - 1][0] };
   snapshot(`gcd(${calls[calls.length - 1][0]}, 0) returns ${calls[calls.length - 1][0]}.`);
-  let childValue = calls[calls.length - 1][0];
+  const childValue = calls[calls.length - 1][0];
   for (let i = calls.length - 2; i >= 0; i--) {
     stack.pop();
     stack[stack.length - 1] = { ...stack[stack.length - 1], status: "returned", value: childValue };

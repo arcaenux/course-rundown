@@ -85,15 +85,15 @@ export default function BusinessCycleLab() {
 
   useEffect(() => {
     if (!playing) return;
-    if (playhead >= TOTAL_YEARS) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setPlayhead((y) => Math.min(TOTAL_YEARS, y + 1)), 600 / speed);
+    if (playhead >= TOTAL_YEARS) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (playhead + 1 >= TOTAL_YEARS) setPlaying(false);
+      setPlayhead((y) => Math.min(TOTAL_YEARS, y + 1));
+    }, 600 / speed);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, playhead, speed]);
 
   function togglePlay() {

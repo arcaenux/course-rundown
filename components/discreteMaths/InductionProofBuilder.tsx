@@ -80,7 +80,7 @@ export default function InductionProofBuilder() {
         <p>
           If you can (1) reach the first rung (the <strong>basis step</strong>), and (2) show that
           standing on ANY rung k always lets you reach rung k+1 (the <strong>inductive step</strong>),
-          then you can climb every rung — all the way to infinity. That's the entire idea behind
+          then you can climb every rung — all the way to infinity. That&apos;s the entire idea behind
           proof by mathematical induction.
         </p>
       </ExplainerBox>

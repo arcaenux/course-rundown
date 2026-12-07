@@ -96,7 +96,7 @@ export default function NamedGraphExplorer() {
         <p>
           Complete graphs, cycles, wheels, hypercubes, and complete bipartite graphs are named
           because they appear over and over in computer science (networks, hash cubes,
-          scheduling). Since they're defined by a simple rule rather than a specific drawing,
+          scheduling). Since they&apos;re defined by a simple rule rather than a specific drawing,
           questions like &ldquo;for which n does this have a Hamilton circuit?&rdquo; can be
           answered for the whole family at once (Rosen 10.2).
         </p>

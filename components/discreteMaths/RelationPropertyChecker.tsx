@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ExplainerBox from "../ExplainerBox";
 import { trackInteract } from "@/lib/track";
 
@@ -36,10 +36,9 @@ export default function RelationPropertyChecker() {
     }
   }
 
-  const pairs = useMemo(() => parsePairs(pairsInput), [pairsInput]);
-  const has = (a: number, b: number) => pairs.some(([x, y]) => x === a && y === b);
-
-  const analysis = useMemo(() => {
+  const pairs = parsePairs(pairsInput);
+  const analysis = (() => {
+    const has = (a: number, b: number) => pairs.some(([x, y]) => x === a && y === b);
     const missingReflexive = domain.filter((a) => !has(a, a));
     const asymmetricPairs = pairs.filter(([a, b]) => a !== b && !has(b, a));
     const notAntisymmetricPairs = pairs.filter(([a, b]) => a !== b && has(b, a));
@@ -59,7 +58,7 @@ export default function RelationPropertyChecker() {
       transitive: notTransitive.length === 0,
       notTransitive,
     };
-  }, [pairs]);
+  })();
 
   function applyPreset(p: string) {
     setPairsInput(p);

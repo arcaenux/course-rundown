@@ -36,7 +36,7 @@ export default function CentralTendencyCalculator() {
         <p>
           The mean can be dragged around by a single extreme value — a trimmed mean protects
           against that by dropping the most extreme few percent from each end before averaging. A
-          geometric mean is the right tool whenever you're averaging rates, ratios, or growth
+          geometric mean is the right tool whenever you&apos;re averaging rates, ratios, or growth
           percentages instead of raw amounts. The median is the true middle value, immune to
           outliers entirely. The mode is just whichever value shows up most often.
         </p>

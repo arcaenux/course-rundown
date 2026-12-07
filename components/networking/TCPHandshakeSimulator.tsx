@@ -48,15 +48,15 @@ export default function TCPHandshakeSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(stages.length - 1, i + 1)), 1200);
+    if (index >= stages.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(stages.length - 1, i + 1));
+    }, 1200);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index, stages.length]);
 
   function play() {
@@ -167,7 +167,7 @@ export default function TCPHandshakeSimulator() {
           <p>
             UDP skips the handshake entirely — it just fires the message and hopes for the best,
             like shouting across a room without waiting to see if anyone actually heard you. No
-            setup, no confirmation, no automatic retry: faster, but it's entirely up to the
+            setup, no confirmation, no automatic retry: faster, but it&apos;s entirely up to the
             application to notice if something never arrived.
           </p>
         </ExplainerBox>

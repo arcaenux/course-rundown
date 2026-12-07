@@ -39,6 +39,9 @@ export default function CodeCompletionLab() {
   const [sessionQuestions, setSessionQuestions] = useState<typeof codeCompletionBank>([]);
 
   useEffect(() => {
+    // Saved progress lives in localStorage, which only exists in the browser, so it is read
+    // after hydration; reading it during render would make the server and client HTML differ.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProgress(getProgress());
   }, []);
 

@@ -25,7 +25,7 @@ export default function SkewnessCalculator() {
       <ExplainerBox title="Skewness: which way does the tail stretch?">
         <p>
           A perfectly symmetric distribution has mean = median = mode. The moment the mean gets
-          pulled away from the median, that's skewness talking — a long tail of extreme values on
+          pulled away from the median, that&apos;s skewness talking — a long tail of extreme values on
           one side drags the mean toward it, while the median (which only cares about rank, not
           magnitude) barely moves.
         </p>

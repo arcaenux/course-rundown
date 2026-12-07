@@ -76,7 +76,7 @@ export default function SortAlgorithmSimulator() {
         <p>
           Bubble sort walks left to right and swaps any adjacent out-of-order pair, letting the
           largest unsorted value &ldquo;bubble&rdquo; to the end each pass. Insertion sort instead
-          grows a sorted prefix one element at a time, sliding each new element left until it's in
+          grows a sorted prefix one element at a time, sliding each new element left until it&apos;s in
           the right spot — like sorting a hand of playing cards. Step through both on the same
           array (Rosen 3.1, Examples 4 &amp; 5).
         </p>

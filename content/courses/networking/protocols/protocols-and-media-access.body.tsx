@@ -22,7 +22,7 @@ export default function LessonBody() {
       <Activity>
         <ActivityTitle>ARP: from IP to MAC</ActivityTitle>
         <p className="text-body text-sm mb-4">
-          Try this: hit Play and watch Host A's ARP cache go from empty to populated.
+          Try this: hit Play and watch Host A&apos;s ARP cache go from empty to populated.
         </p>
         <ARPSimulator />
       </Activity>

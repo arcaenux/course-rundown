@@ -56,7 +56,7 @@ export default function VariableClassifierGame() {
           (quantitative), or does it just sort things into categories
           (qualitative)? Then ask the follow-up: for qualitative, is there a
           natural rank (ordinal) or not (nominal)? For quantitative, could a
-          value exist between any two values you'd measure (continuous), or
+          value exist between any two values you&apos;d measure (continuous), or
           are you always counting whole, separate units (discrete)? This is
           the actual group assignment from the course, made interactive.
         </p>

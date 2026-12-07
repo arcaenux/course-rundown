@@ -14,7 +14,7 @@ export default function LessonBody() {
       <Activity>
         <ActivityTitle>DNS: turning names into addresses</ActivityTitle>
         <p className="text-body text-sm mb-4">
-          Try this: hit Play and follow the resolver's chain from root to TLD to
+          Try this: hit Play and follow the resolver&apos;s chain from root to TLD to
           authoritative server.
         </p>
         <DNSSimulator />

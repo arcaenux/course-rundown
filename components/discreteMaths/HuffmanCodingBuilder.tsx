@@ -92,7 +92,7 @@ export default function HuffmanCodingBuilder() {
           Repeatedly merge the two least-frequent symbols (or groups) into a single combined node,
           building a tree from the bottom up. Once every symbol is merged into one tree, follow the
           path from the root to each leaf — left branches are 0, right branches are 1 — and that
-          path IS the symbol's binary code. Frequent symbols end up near the top (short codes),
+          path IS the symbol&apos;s binary code. Frequent symbols end up near the top (short codes),
           rare ones end up deep (longer codes) (Rosen 11.2, Example 5).
         </p>
       </ExplainerBox>

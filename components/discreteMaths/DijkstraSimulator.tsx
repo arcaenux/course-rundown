@@ -134,7 +134,7 @@ export default function DijkstraSimulator() {
     <div className="space-y-4">
       <ExplainerBox title="Dijkstra always finalizes the closest unvisited vertex next">
         <p>
-          Starting from a, Dijkstra's algorithm keeps a running &ldquo;best distance so far&rdquo;
+          Starting from a, Dijkstra&apos;s algorithm keeps a running &ldquo;best distance so far&rdquo;
           for every vertex. At each step it locks in the closest unvisited vertex (its distance
           can never improve after that), then checks whether going through it gives any neighbor a
           shorter path. Watch the distance table update step by step below (Rosen 10.6, Example 1).

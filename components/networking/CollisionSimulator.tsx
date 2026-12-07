@@ -165,11 +165,10 @@ function CollisionScenario({
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
+    if (index >= stages.length - 1) return;
     timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
       setIndex((i) => Math.min(stages.length - 1, i + 1));
     }, 1100);
     return () => {

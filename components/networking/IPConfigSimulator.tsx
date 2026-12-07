@@ -172,8 +172,8 @@ export default function IPConfigSimulator() {
         <p>
           Two devices on the same network can only reach each other directly if their IP
           addresses land in the same &ldquo;street&rdquo; (network portion, decided by their
-          subnet mask), and each device's own gateway address is a real address on its OWN street
-          — otherwise it's like giving someone directions to a door that isn't actually on their
+          subnet mask), and each device&apos;s own gateway address is a real address on its OWN street
+          — otherwise it&apos;s like giving someone directions to a door that isn&apos;t actually on their
           road.
         </p>
       </ExplainerBox>

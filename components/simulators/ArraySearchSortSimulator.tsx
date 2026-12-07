@@ -98,11 +98,12 @@ function useAutoPlay(length: number, delay: number) {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(length - 1, i + 1)), delay);
+    if (index >= length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= length - 1) setPlaying(false);
+      setIndex((i) => Math.min(length - 1, i + 1));
+    }, delay);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
@@ -152,7 +153,7 @@ export default function ArraySearchSortSimulator() {
           checking lockers one by one until you find what you want (or run out of lockers).{" "}
           <strong>Sorting</strong> means rearranging the values inside those lockers into order —
           bubble sort does this by repeatedly comparing two neighbours and swapping them if
-          they're the wrong way round, letting the biggest value &ldquo;bubble&rdquo; to the end
+          they&apos;re the wrong way round, letting the biggest value &ldquo;bubble&rdquo; to the end
           each pass.
         </p>
       </ExplainerBox>

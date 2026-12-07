@@ -55,9 +55,9 @@ export default function GreedyCoinChangeSimulator() {
       <ExplainerBox title="Greedy = always grab the biggest piece that still fits">
         <p>
           The greedy change-making algorithm never plans ahead — at every step it just picks the
-          largest coin that doesn't overshoot the remaining amount. For US-style coins (25, 10, 5,
+          largest coin that doesn&apos;t overshoot the remaining amount. For US-style coins (25, 10, 5,
           1) this happens to always produce the fewest possible coins, though greedy algorithms
-          don't always guarantee the optimal answer for every possible coin system (mirrors Rosen
+          don&apos;t always guarantee the optimal answer for every possible coin system (mirrors Rosen
           3.1, Example 6).
         </p>
       </ExplainerBox>

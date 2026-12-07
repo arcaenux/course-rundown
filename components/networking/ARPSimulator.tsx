@@ -54,15 +54,15 @@ export default function ARPSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(stages.length - 1, i + 1)), 1100);
+    if (index >= stages.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(stages.length - 1, i + 1));
+    }, 1100);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -83,10 +83,10 @@ export default function ARPSimulator() {
     <div className="space-y-4">
       <ExplainerBox title="Why do we need ARP if we already have an IP address?">
         <p>
-          An IP address is like a house's street address — it gets your letter to the right
-          street. But the mail carrier still needs to know which specific door to knock on: that's
+          An IP address is like a house&apos;s street address — it gets your letter to the right
+          street. But the mail carrier still needs to know which specific door to knock on: that&apos;s
           the MAC address, burned into the network card itself. ARP is simply the network shouting
-          &ldquo;whoever lives at this street address, what's your door number?&rdquo; so devices
+          &ldquo;whoever lives at this street address, what&apos;s your door number?&rdquo; so devices
           can translate between the two.
         </p>
       </ExplainerBox>
@@ -118,7 +118,7 @@ export default function ARPSimulator() {
 
       <div className="rounded-xl bg-muted p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-secondary mb-1">
-          Host A's ARP cache
+          Host A&apos;s ARP cache
         </p>
         {stage.cacheEntry ? (
           <div className="overflow-x-auto">

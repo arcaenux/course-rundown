@@ -111,15 +111,15 @@ export default function OutputGapLab() {
 
   useEffect(() => {
     if (!playing) return;
-    if (playhead >= TOTAL_YEARS) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setPlayhead((y) => Math.min(TOTAL_YEARS, y + 1)), 600 / speed);
+    if (playhead >= TOTAL_YEARS) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (playhead + 1 >= TOTAL_YEARS) setPlaying(false);
+      setPlayhead((y) => Math.min(TOTAL_YEARS, y + 1));
+    }, 600 / speed);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, playhead, speed]);
 
   function togglePlay() {
@@ -143,7 +143,7 @@ export default function OutputGapLab() {
     <div className="space-y-4">
       <ExplainerBox title="Why does 'above potential' also cause problems?">
         <p>
-          Potential GDP (dashed green) is the economy's sustainable ceiling. Real GDP (blue) keeps
+          Potential GDP (dashed green) is the economy&apos;s sustainable ceiling. Real GDP (blue) keeps
           wobbling around it. When Real GDP runs ABOVE potential, the economy is overheating — an{" "}
           <strong>inflationary gap</strong> (shaded orange). When it runs BELOW potential, resources
           sit idle — a <strong>recessionary gap</strong> (shaded blue). Scrub through time and

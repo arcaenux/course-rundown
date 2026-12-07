@@ -178,7 +178,7 @@ export default function PointersReferencesDeepDive() {
             <tbody>
               <tr className="border-b border-card-border">
                 <td className="p-2 text-body align-top">Can be declared without pointing anywhere yet (nullptr).</td>
-                <td className="p-2 text-body align-top">Must be bound to something the moment it's declared.</td>
+                <td className="p-2 text-body align-top">Must be bound to something the moment it&apos;s declared.</td>
               </tr>
               <tr className="border-b border-card-border">
                 <td className="p-2 text-body align-top">Can be reassigned to point somewhere else later.</td>
@@ -226,7 +226,7 @@ export default function PointersReferencesDeepDive() {
                 <span className="text-accent shrink-0">•</span>
                 <span>
                   addByReference got the real wallet under a second name — the +50 really landed, so
-                  it's now 50.
+                  it&apos;s now 50.
                 </span>
               </li>
               <li className="text-sm text-body flex gap-2">

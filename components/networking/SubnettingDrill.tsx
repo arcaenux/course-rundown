@@ -91,8 +91,8 @@ export default function SubnettingDrill() {
             {isHinted && !isRevealed && hostBits !== null && (
               <div className="rounded-xl bg-accent-warm-bg p-4 text-sm text-heading">
                 Hint: /{scenario.prefix} leaves {hostBits} host bit{hostBits === 1 ? "" : "s"} —
-                that's 2^{hostBits} = {Math.pow(2, hostBits)} total addresses in this block.
-                Convert the IP's last relevant octet to binary, AND it against the mask to find
+                that&apos;s 2^{hostBits} = {Math.pow(2, hostBits)} total addresses in this block.
+                Convert the IP&apos;s last relevant octet to binary, AND it against the mask to find
                 the network address, then the broadcast address is the same network with every
                 host bit flipped to 1.
               </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ExplainerBox from "../ExplainerBox";
 import { trackInteract } from "@/lib/track";
 

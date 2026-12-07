@@ -57,10 +57,10 @@ export default function FunctionMappingSimulator() {
     <div className="space-y-4">
       <ExplainerBox title="A function is just an arrow from every input to exactly one output">
         <p>
-          Click a letter on the left, then a number on the right, to point that letter's arrow at
+          Click a letter on the left, then a number on the right, to point that letter&apos;s arrow at
           it. A mapping is <strong>injective</strong> (one-to-one) if no two letters share an
           arrow-target, <strong>surjective</strong> (onto) if every number gets hit by at least one
-          arrow, and <strong>bijective</strong> if it's both — which is exactly when an{" "}
+          arrow, and <strong>bijective</strong> if it&apos;s both — which is exactly when an{" "}
           <strong>inverse function</strong> exists (mirrors Rosen 2.3, Example 19).
         </p>
       </ExplainerBox>

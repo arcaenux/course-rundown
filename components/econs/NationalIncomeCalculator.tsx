@@ -89,13 +89,13 @@ function NominalRealGdp() {
           <p className="text-xs font-semibold uppercase tracking-wide text-secondary mb-1">Nominal GDP</p>
           <p className="font-mono text-sm text-body">Year 1: ${nominalYear1.toFixed(2)}</p>
           <p className="font-mono text-sm text-body">Year 2: ${nominalYear2.toFixed(2)}</p>
-          <p className="text-xs text-secondary mt-1">Each year's own prices × that year's quantities.</p>
+          <p className="text-xs text-secondary mt-1">Each year&apos;s own prices × that year&apos;s quantities.</p>
         </div>
         <div className="rounded-xl bg-card border border-card-border p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-secondary mb-1">Real GDP (base-year prices)</p>
           <p className="font-mono text-sm text-body">Year 1: ${realYear1.toFixed(2)}</p>
           <p className="font-mono text-sm text-body">Year 2: ${realYear2.toFixed(2)}</p>
-          <p className="text-xs text-secondary mt-1">Year 2's quantities priced at Year 1's (base) prices.</p>
+          <p className="text-xs text-secondary mt-1">Year 2&apos;s quantities priced at Year 1&apos;s (base) prices.</p>
         </div>
       </div>
       <div className="rounded-xl bg-accent-warm-bg p-4 text-sm text-heading">
