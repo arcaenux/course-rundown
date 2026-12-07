@@ -89,7 +89,7 @@ export default function BayesTheoremCalculator() {
             onClick={() => applyPreset(name)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               presetName === name
-                ? "bg-accent text-white border-accent"
+                ? "bg-accent text-accent-contrast border-accent"
                 : "border-card-border text-body hover:border-accent"
             }`}
           >

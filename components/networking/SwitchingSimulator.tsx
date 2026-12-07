@@ -121,7 +121,7 @@ export default function SwitchingSimulator() {
       <button
         type="button"
         onClick={play}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         ▶ Play switching &amp; MAC learning
       </button>
@@ -132,7 +132,7 @@ export default function SwitchingSimulator() {
             <div
               key={p.n}
               className={`rounded-xl border-2 px-2 sm:px-3 py-2 text-xs font-mono text-center transition-colors ${
-                stage.activePorts.includes(p.n) ? "border-accent bg-accent text-white" : "border-card-border bg-card text-heading"
+                stage.activePorts.includes(p.n) ? "border-accent bg-accent text-accent-contrast" : "border-card-border bg-card text-heading"
               }`}
             >
               <div className="font-semibold">Port {p.n}</div>

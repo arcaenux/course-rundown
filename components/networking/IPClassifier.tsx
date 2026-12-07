@@ -115,7 +115,7 @@ export default function IPClassifier() {
                       <div
                         className={`rounded-md px-2 py-1 font-mono text-sm ${
                           defaultPrefix !== null && i * 8 < defaultPrefix
-                            ? "bg-accent text-white"
+                            ? "bg-accent text-accent-contrast"
                             : "bg-card border border-card-border text-body"
                         }`}
                       >

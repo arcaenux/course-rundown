@@ -103,7 +103,7 @@ export default function QuizQuestionCard({
             <button
               type="button"
               onClick={submitFillIn}
-              className="px-4 py-2 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+              className="px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
             >
               Submit
             </button>
@@ -125,7 +125,7 @@ export default function QuizQuestionCard({
               <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Step-by-step solution</p>
               {question.steps.map((step, i) => (
                 <div key={i} className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 rounded-xl border border-card-border bg-muted p-3">
-                  <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white text-xs font-bold">
+                  <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-contrast text-xs font-bold">
                     {i + 1}
                   </span>
                   <span className="flex-1 text-sm text-body font-mono">{step.statement}</span>

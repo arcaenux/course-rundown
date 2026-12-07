@@ -1,0 +1,29 @@
+{
+  "slug": "statistics",
+  "title": "Statistics",
+  "tagline": "Statistics and probability",
+  "order": 5,
+  "icon": "stats",
+  "description": "Frequency distributions, central tendency, dispersion, probability, counting, random variables and probability distributions, with a calculator for every formula.",
+  "modules": [
+    {
+      "slug": "descriptive-statistics",
+      "title": "Descriptive statistics"
+    },
+    {
+      "slug": "probability",
+      "title": "Probability and distributions"
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and drills"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "exam",
+      "title": "Exam room",
+      "description": "Timed, configurable MCQ practice with per-topic scoring and review."
+    }
+  ]
+}

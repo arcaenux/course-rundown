@@ -1,0 +1,28 @@
+{
+  "slug": "electronics",
+  "title": "Introductory Electronics",
+  "code": "CSM 251",
+  "tagline": "Semiconductors → diode circuits",
+  "order": 0,
+  "icon": "chip",
+  "description": "How semiconductors work, how a p–n junction forms, how diodes behave and are analysed, and how diodes turn AC into steady DC. Written from the CSM 251 lecture slides, with interactive graphs for the diode curve and rectifier waveforms.",
+  "modules": [
+    {
+      "slug": "semiconductor-fundamentals",
+      "title": "Semiconductor fundamentals"
+    },
+    {
+      "slug": "pn-junction",
+      "title": "The p–n junction"
+    },
+    {
+      "slug": "diodes",
+      "title": "The diode"
+    },
+    {
+      "slug": "diode-applications",
+      "title": "Diode applications"
+    }
+  ],
+  "practice": []
+}

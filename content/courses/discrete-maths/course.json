@@ -1,0 +1,42 @@
+{
+  "slug": "discrete-maths",
+  "title": "Discrete Mathematics",
+  "tagline": "Logic → trees and graphs",
+  "order": 4,
+  "icon": "graph",
+  "description": "Logic, proofs, sets, algorithms, induction, counting, relations, graphs and trees: textbook problems solved step by step, with a simulation for every algorithm.",
+  "modules": [
+    {
+      "slug": "logic-and-proof",
+      "title": "Logic and proof"
+    },
+    {
+      "slug": "sets-functions-algorithms",
+      "title": "Sets, functions and algorithms"
+    },
+    {
+      "slug": "counting-and-relations",
+      "title": "Counting and relations"
+    },
+    {
+      "slug": "graphs-and-trees",
+      "title": "Graphs and trees"
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and drills"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "quiz",
+      "title": "Quiz room",
+      "description": "Topic-filtered quiz with explanations."
+    },
+    {
+      "slug": "passco",
+      "title": "Passco questions",
+      "description": "Real past-exam questions with worked answers."
+    }
+  ]
+}

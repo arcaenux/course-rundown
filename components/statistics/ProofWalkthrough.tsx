@@ -65,7 +65,7 @@ export default function ProofWalkthrough({
             key={i}
             className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 rounded-xl border border-card-border bg-card p-3"
           >
-            <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white text-xs font-bold">
+            <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-contrast text-xs font-bold">
               {i + 1}
             </span>
             <span className="flex-1 text-sm text-body font-mono whitespace-pre-wrap">{step.statement}</span>
@@ -90,7 +90,7 @@ export default function ProofWalkthrough({
         <button
           type="button"
           onClick={revealNext}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           {revealed === 0 ? "Show first step" : "Show next step"}
         </button>

@@ -1,0 +1,44 @@
+{
+  "slug": "networking",
+  "title": "IT — Networking Fundamentals",
+  "code": "CSM 152",
+  "tagline": "Network design → subnetting",
+  "order": 2,
+  "icon": "network",
+  "description": "Network components, topologies, scalable design, security, IPv4 addressing and subnetting, with live calculators and simulators.",
+  "modules": [
+    {
+      "slug": "fundamentals",
+      "title": "Network fundamentals"
+    },
+    {
+      "slug": "ip-addressing",
+      "title": "IP addressing and subnetting"
+    },
+    {
+      "slug": "protocols",
+      "title": "Protocols and layering"
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and drills"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "quiz",
+      "title": "Concept quiz",
+      "description": "Scenario-based questions with free navigation and shuffled options."
+    },
+    {
+      "slug": "practice-bank",
+      "title": "CSM 152 practice bank",
+      "description": "Module-by-module exam prep, tiered foundational → applied → diagnostic, with full per-option explanations."
+    },
+    {
+      "slug": "group-assignment",
+      "title": "CSM 152 group assignment",
+      "description": "The full worked group assignment on network design."
+    }
+  ]
+}

@@ -180,7 +180,7 @@ export default function InheritanceBuilder() {
             type="button"
             onClick={() => connect("dog")}
             disabled={dogConnected}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {dogConnected ? "Dog inherits from Animal ✓" : "class Dog : public Animal"}
           </button>
@@ -188,7 +188,7 @@ export default function InheritanceBuilder() {
             type="button"
             onClick={() => connect("puppy")}
             disabled={!dogConnected || puppyConnected}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {puppyConnected ? "Puppy inherits from Dog ✓" : "class Puppy : public Dog"}
           </button>
@@ -269,7 +269,7 @@ export default function InheritanceBuilder() {
               aria-pressed={nameAccess === level}
               className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 nameAccess === level
-                  ? "bg-accent text-white border-accent"
+                  ? "bg-accent text-accent-contrast border-accent"
                   : "bg-card text-body border-card-border hover:border-accent"
               }`}
             >
@@ -306,7 +306,7 @@ export default function InheritanceBuilder() {
                 type="button"
                 onClick={runConstruction}
                 disabled={phase === "constructing"}
-                className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50"
+                className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50"
               >
                 Spawn a Puppy object (construct)
               </button>
@@ -357,8 +357,8 @@ export default function InheritanceBuilder() {
                       className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                         answer === opt.type
                           ? opt.type === item.type
-                            ? "bg-success text-white border-success"
-                            : "bg-error text-white border-error"
+                            ? "bg-success text-accent-contrast border-success"
+                            : "bg-error text-accent-contrast border-error"
                           : "bg-card text-body border-card-border hover:border-accent"
                       }`}
                     >

@@ -136,7 +136,7 @@ export default function DNSSimulator() {
       <button
         type="button"
         onClick={play}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         ▶ Play DNS resolution
       </button>
@@ -162,7 +162,7 @@ export default function DNSSimulator() {
               )}
               <div
                 className={`rounded-xl border-2 px-3 py-2 text-xs font-mono text-center transition-colors ${
-                  stage.talkingTo === s.key ? "border-accent bg-accent text-white" : "border-card-border bg-card text-heading"
+                  stage.talkingTo === s.key ? "border-accent bg-accent text-accent-contrast" : "border-card-border bg-card text-heading"
                 }`}
               >
                 {s.label}

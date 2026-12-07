@@ -57,7 +57,7 @@ export default function ADASInflationSimulator() {
           type="button"
           onClick={() => selectMode("demand-pull")}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-            mode === "demand-pull" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            mode === "demand-pull" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           Demand-Pull
@@ -66,7 +66,7 @@ export default function ADASInflationSimulator() {
           type="button"
           onClick={() => selectMode("cost-push")}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-            mode === "cost-push" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            mode === "cost-push" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           Cost-Push
@@ -74,7 +74,7 @@ export default function ADASInflationSimulator() {
         <button
           type="button"
           onClick={toggleShift}
-          className="px-3 py-1.5 rounded-full bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors"
+          className="px-3 py-1.5 rounded-full bg-accent text-accent-contrast text-xs font-semibold hover:bg-accent-hover transition-colors"
         >
           {shifted ? "Reset" : mode === "demand-pull" ? "Shift AD right →" : "Shift AS left ↑"}
         </button>

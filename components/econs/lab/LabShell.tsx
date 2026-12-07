@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import TopBar from "../../TopBar";
-import Footer from "../../Footer";
 
 export interface ModuleNav {
   href: string;
@@ -25,10 +23,9 @@ export default function LabShell({
 }) {
   return (
     <div className="flex flex-col flex-1">
-      <TopBar showCredit />
-      <main className="flex-1 mx-auto w-full max-w-[900px] px-4 sm:px-8 py-8 space-y-6">
+      <main id="main-content" className="flex-1 mx-auto w-full max-w-[900px] px-4 sm:px-8 py-8 space-y-6">
         <div className="space-y-2">
-          <Link href="/econs/lab" className="text-sm font-medium text-accent hover:underline">
+          <Link href="/courses/econs/practice/lab" className="text-sm font-medium text-accent hover:underline">
             ◀ Back to Simulation Lab
           </Link>
           <h1 className="text-3xl font-semibold text-heading">
@@ -58,7 +55,6 @@ export default function LabShell({
           </div>
         )}
       </main>
-      <Footer />
     </div>
   );
 }

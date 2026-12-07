@@ -187,7 +187,7 @@ export default function NationalIncomeCalculator() {
           type="button"
           onClick={() => setTab("nominal-real")}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-            tab === "nominal-real" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            tab === "nominal-real" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           Nominal vs Real GDP
@@ -196,7 +196,7 @@ export default function NationalIncomeCalculator() {
           type="button"
           onClick={() => setTab("waterfall")}
           className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-            tab === "waterfall" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            tab === "waterfall" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           GDP → GNP → NNP

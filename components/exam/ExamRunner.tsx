@@ -82,7 +82,7 @@ export default function ExamRunner({
           {config.timed && (
             <span
               className={`rounded-full text-xs font-semibold px-2.5 py-1 ${
-                secondsLeft <= 30 ? "bg-error text-white" : "bg-accent text-white"
+                secondsLeft <= 30 ? "bg-error text-accent-contrast" : "bg-accent text-accent-contrast"
               }`}
             >
               ⏱ {formatTime(secondsLeft)}
@@ -111,8 +111,8 @@ export default function ExamRunner({
             const isCorrect = i === question.correctIndex;
             let style = "bg-card text-body border-card-border hover:border-accent";
             if (answered) {
-              if (isCorrect) style = "bg-success text-white border-success";
-              else if (isChosen) style = "bg-error text-white border-error";
+              if (isCorrect) style = "bg-success text-accent-contrast border-success";
+              else if (isChosen) style = "bg-error text-accent-contrast border-error";
               else style = "bg-card text-body border-card-border opacity-60";
             }
             return (
@@ -172,7 +172,7 @@ export default function ExamRunner({
         <button
           type="button"
           onClick={next}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           {index + 1 >= total ? "Submit exam" : "Next ▶"}
         </button>

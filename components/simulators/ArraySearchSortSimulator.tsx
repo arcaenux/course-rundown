@@ -165,7 +165,7 @@ export default function ArraySearchSortSimulator() {
             markInteracted();
           }}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-            mode === "search" ? "bg-accent text-white border-accent" : "bg-card text-body border-card-border hover:border-accent"
+            mode === "search" ? "bg-accent text-accent-contrast border-accent" : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >
           Linear search
@@ -177,7 +177,7 @@ export default function ArraySearchSortSimulator() {
             markInteracted();
           }}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-            mode === "sort" ? "bg-accent text-white border-accent" : "bg-card text-body border-card-border hover:border-accent"
+            mode === "sort" ? "bg-accent text-accent-contrast border-accent" : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >
           Bubble sort
@@ -203,7 +203,7 @@ export default function ArraySearchSortSimulator() {
             <button
               type="button"
               onClick={playSearch}
-              className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+              className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
             >
               ▶ Play search
             </button>
@@ -216,7 +216,7 @@ export default function ArraySearchSortSimulator() {
                   className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     searchStage.index === i
                       ? searchStage.found
-                        ? "border-success bg-success text-white"
+                        ? "border-success bg-success text-accent-contrast"
                         : "border-accent bg-card text-heading"
                       : "border-card-border bg-card text-body"
                   }`}
@@ -268,7 +268,7 @@ export default function ArraySearchSortSimulator() {
           <button
             type="button"
             onClick={playSort}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             ▶ Play bubble sort
           </button>
@@ -279,7 +279,7 @@ export default function ArraySearchSortSimulator() {
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     i >= sortStage.sortedFrom
-                      ? "border-success bg-success text-white"
+                      ? "border-success bg-success text-accent-contrast"
                       : sortStage.compare && (sortStage.compare[0] === i || sortStage.compare[1] === i)
                       ? "border-accent-warm bg-accent-warm-bg text-heading"
                       : "border-card-border bg-card text-body"

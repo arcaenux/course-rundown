@@ -223,7 +223,7 @@ export default function DijkstraSimulator() {
           type="button"
           onClick={() => go(1)}
           disabled={clampedIndex === steps.length - 1}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next ▶
         </button>

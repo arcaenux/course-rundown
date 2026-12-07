@@ -116,7 +116,7 @@ export default function TCPHandshakeSimulator() {
         <button
           type="button"
           onClick={play}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           ▶ Play TCP handshake
         </button>
@@ -175,7 +175,7 @@ export default function TCPHandshakeSimulator() {
           <button
             type="button"
             onClick={() => sendUdp(false)}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             Send UDP packet
           </button>

@@ -251,7 +251,7 @@ export default function MemorySimulator() {
         <button
           type="button"
           onClick={() => setShowAddForm((v) => !v)}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           + Variable
         </button>
@@ -299,7 +299,7 @@ export default function MemorySimulator() {
           </div>
           <button
             type="submit"
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             Create
           </button>

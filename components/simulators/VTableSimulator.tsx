@@ -184,7 +184,7 @@ export default function VTableSimulator() {
           aria-pressed={isVirtual}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
             isVirtual
-              ? "bg-accent text-white border-accent"
+              ? "bg-accent text-accent-contrast border-accent"
               : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >

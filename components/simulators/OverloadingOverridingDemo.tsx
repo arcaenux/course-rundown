@@ -68,14 +68,14 @@ export default function OverloadingOverridingDemo() {
           <button
             type="button"
             onClick={() => call("int")}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             Call f(5)
           </button>
           <button
             type="button"
             onClick={() => call("double")}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             Call f(5.5)
           </button>
@@ -98,7 +98,7 @@ export default function OverloadingOverridingDemo() {
         <button
           type="button"
           onClick={computeSum}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           Compute a + b
         </button>

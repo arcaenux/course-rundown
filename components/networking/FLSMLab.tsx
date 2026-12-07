@@ -166,7 +166,7 @@ export default function FLSMLab() {
         <button
           type="button"
           onClick={check}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           Check my answer
         </button>

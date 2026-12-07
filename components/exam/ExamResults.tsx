@@ -40,7 +40,7 @@ export default function ExamResults({
           {record.config.negativeMarking && ` · raw score ${record.rawScore.toFixed(2)} after negative marking`}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <span className="rounded-full bg-accent text-white text-xs font-semibold px-3 py-1">Level {level}</span>
+          <span className="rounded-full bg-accent text-accent-contrast text-xs font-semibold px-3 py-1">Level {level}</span>
           <span className="text-sm text-secondary">{xp} total XP</span>
         </div>
       </div>
@@ -75,7 +75,7 @@ export default function ExamResults({
         <button
           type="button"
           onClick={onReview}
-          className="px-5 py-2 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-5 py-2 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           Review answers
         </button>

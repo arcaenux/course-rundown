@@ -141,7 +141,7 @@ export default function InductionProofBuilder() {
         <button
           type="button"
           onClick={next}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           {revealed === 1 ? "Show basis step" : revealed === 2 ? "Show inductive hypothesis" : revealed === 3 ? "Show inductive step" : "Show conclusion"}
         </button>

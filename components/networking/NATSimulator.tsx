@@ -55,7 +55,7 @@ export default function NATSimulator() {
                 key={c}
                 type="button"
                 onClick={() => sendRequest(c)}
-                className="rounded-xl border-2 border-accent bg-card px-3 py-2 text-sm font-mono text-heading hover:bg-accent hover:text-white transition-colors"
+                className="rounded-xl border-2 border-accent bg-card px-3 py-2 text-sm font-mono text-heading hover:bg-accent hover:text-accent-contrast transition-colors"
               >
                 {c} — send request
               </button>

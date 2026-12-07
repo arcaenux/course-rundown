@@ -108,7 +108,7 @@ export default function PracticeBankRoom() {
             type="button"
             onClick={start}
             disabled={questions.length === 0}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Start ({questions.length} question{questions.length === 1 ? "" : "s"})
           </button>
@@ -150,7 +150,7 @@ export default function PracticeBankRoom() {
           <button
             type="button"
             onClick={restart}
-            className="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+            className="px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
           >
             Choose modules again
           </button>
@@ -189,7 +189,7 @@ export default function PracticeBankRoom() {
             const rec = answers[i];
             const isCurrent = i === index;
             let style = "border-card-border text-secondary hover:border-accent";
-            if (isCurrent) style = "border-accent bg-accent text-white font-semibold";
+            if (isCurrent) style = "border-accent bg-accent text-accent-contrast font-semibold";
             else if (rec) style = rec.correct ? "border-success bg-success/10 text-success" : "border-error bg-error/10 text-error";
             return (
               <button
@@ -228,7 +228,7 @@ export default function PracticeBankRoom() {
         <button
           type="button"
           onClick={finish}
-          className="ml-auto px-6 py-2 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+          className="ml-auto px-6 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Finish
         </button>

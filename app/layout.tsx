@@ -1,16 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Course Helper",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "Course Rundown — learn by doing", template: "%s · Course Rundown" },
   description:
-    "Learn C++/OOP, IT networking, Economics II, Discrete Mathematics, and Statistics with real interactive simulations, real errors, and plain-language explanations.",
+    "Interactive lessons, simulators and past-exam practice for C++/OOP, networking, economics, discrete maths, statistics, communication skills and electronics.",
+  applicationName: "Course Rundown",
+  openGraph: { type: "website", siteName: "Course Rundown" },
 };
 
-// Runs before paint so the resolved theme (saved choice, or system preference as
-// a fallback) is set as an explicit attribute with no flash of the wrong palette.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#121019" },
+  ],
+};
+
+// Runs before first paint so the saved theme (or the system preference) is
+// applied with no flash of the wrong palette.
 const themeInitScript = `
 (function () {
   try {
@@ -23,21 +33,19 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-page text-body" suppressHydrationWarning>
+      <body className="flex min-h-full flex-col bg-page text-body" suppressHydrationWarning>
+        <a
+          href="#main-content"
+          className="sr-only z-50 rounded-[var(--radius-sm)] bg-accent px-4 py-2 font-medium text-accent-contrast focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>

@@ -100,7 +100,7 @@ export default function QuizRoom() {
             type="button"
             onClick={start}
             disabled={questions.length === 0}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Start quiz ({questions.length} question{questions.length === 1 ? "" : "s"})
           </button>
@@ -127,7 +127,7 @@ export default function QuizRoom() {
         <button
           type="button"
           onClick={restart}
-          className="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+          className="px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Choose concepts again
         </button>
@@ -161,7 +161,7 @@ export default function QuizRoom() {
         <button
           type="button"
           onClick={next}
-          className="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+          className="px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           {index + 1 === questions.length ? "See results" : "Next question"}
         </button>

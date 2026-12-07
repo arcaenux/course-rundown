@@ -1,0 +1,73 @@
+import type { Course } from "@/lib/content/manifest";
+
+/** Small line icon for each course, drawn in the current text colour. */
+export default function CourseIcon({ name, size = 20 }: { name: Course["icon"]; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (name) {
+    case "cpp":
+      return (
+        <svg {...common}>
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      );
+    case "network":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="5" cy="19" r="2" />
+          <circle cx="19" cy="19" r="2" />
+          <path d="M12 7v5M12 12 6.5 17M12 12l5.5 5" />
+        </svg>
+      );
+    case "econs":
+      return (
+        <svg {...common}>
+          <polyline points="3 17 9 11 13 15 21 7" />
+          <polyline points="14 7 21 7 21 14" />
+        </svg>
+      );
+    case "graph":
+      return (
+        <svg {...common}>
+          <circle cx="6" cy="6" r="2.4" />
+          <circle cx="18" cy="6" r="2.4" />
+          <circle cx="12" cy="18" r="2.4" />
+          <path d="M8 7.3 10.5 16M16 7.3 13.5 16M8.3 6h7.4" />
+        </svg>
+      );
+    case "comms":
+      return (
+        <svg {...common}>
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+      );
+    case "chip":
+      return (
+        <svg {...common}>
+          {/* diode symbol: triangle pointing at a bar */}
+          <path d="M2 12h6M16 12h6" />
+          <path d="M8 6v12l8-6z" />
+          <path d="M16 6v12" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <line x1="5" y1="21" x2="5" y2="10" />
+          <line x1="12" y1="21" x2="12" y2="4" />
+          <line x1="19" y1="21" x2="19" y2="14" />
+        </svg>
+      );
+  }
+}

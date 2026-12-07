@@ -25,7 +25,7 @@ function GateBox({ node, v }: { node: Ast; v: Valuation }) {
   const badge = (
     <span
       className={`shrink-0 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold font-mono ${
-        result ? "bg-success text-white" : "bg-error text-white"
+        result ? "bg-success text-accent-contrast" : "bg-error text-accent-contrast"
       }`}
     >
       {result ? "T" : "F"}

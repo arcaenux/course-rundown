@@ -1,0 +1,22 @@
+{
+  "slug": "comm-skills",
+  "title": "Communication Skills",
+  "code": "ENGL 158",
+  "tagline": "Writing and oral communication",
+  "order": 6,
+  "icon": "comms",
+  "description": "Organizational communication, CVs, formal letters, memos, reports, meetings and minutes, and oral communication. Real past exam questions kept word for word, plus a concept bank built from the lecture slides.",
+  "modules": [
+    {
+      "slug": "lessons",
+      "title": "Lessons"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "exam-prep",
+      "title": "Exam prep room",
+      "description": "Real past-exam questions (Section A) and a concept bank from the slides (Section B)."
+    }
+  ]
+}
