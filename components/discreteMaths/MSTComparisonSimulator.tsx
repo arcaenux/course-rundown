@@ -116,9 +116,9 @@ export default function MSTComparisonSimulator() {
     <div className="space-y-4">
       <ExplainerBox title="Two very different strategies, always the same total weight">
         <p>
-          Prim's algorithm grows ONE connected tree, always adding the cheapest edge that reaches a
-          new vertex. Kruskal's algorithm instead looks at ALL edges sorted by weight and greedily
-          adds any edge that doesn't create a cycle, regardless of which component it's in. They
+          Prim&apos;s algorithm grows ONE connected tree, always adding the cheapest edge that reaches a
+          new vertex. Kruskal&apos;s algorithm instead looks at ALL edges sorted by weight and greedily
+          adds any edge that doesn&apos;t create a cycle, regardless of which component it&apos;s in. They
           often build the tree in a completely different order — but a theorem guarantees they
           always end up with the same total weight (Rosen 11.5, Examples 2-3).
         </p>
@@ -196,7 +196,7 @@ export default function MSTComparisonSimulator() {
           type="button"
           onClick={() => go(1)}
           disabled={clampedIndex === steps.length - 1}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next ▶
         </button>

@@ -128,7 +128,7 @@ export default function TopologySimulator() {
             type="button"
             onClick={() => pick(t)}
             className={`px-4 py-1.5 rounded-full text-sm font-semibold capitalize transition-colors ${
-              topology === t ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+              topology === t ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
             }`}
           >
             {t}

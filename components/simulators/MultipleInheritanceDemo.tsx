@@ -101,7 +101,7 @@ export default function MultipleInheritanceDemo() {
             markInteracted();
           }}
           disabled={fromFlyer}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {fromFlyer ? "Duck inherits from Flyer ✓" : "class Duck : public Flyer"}
         </button>
@@ -112,7 +112,7 @@ export default function MultipleInheritanceDemo() {
             markInteracted();
           }}
           disabled={fromSwimmer}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {fromSwimmer ? "Duck inherits from Swimmer ✓" : ", public Swimmer"}
         </button>

@@ -172,7 +172,7 @@ export default function SocketSequenceStoryboard() {
       <button
         type="button"
         onClick={play}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         ▶ Play the full sequence
       </button>
@@ -184,7 +184,7 @@ export default function SocketSequenceStoryboard() {
             <div
               key={i}
               className={`rounded-lg px-3 py-2 font-mono text-sm transition-colors ${
-                s === current ? "bg-accent text-white font-semibold" : "bg-card text-body"
+                s === current ? "bg-accent text-accent-contrast font-semibold" : "bg-card text-body"
               }`}
             >
               {s.call}
@@ -198,7 +198,7 @@ export default function SocketSequenceStoryboard() {
             <div
               key={i}
               className={`rounded-lg px-3 py-2 font-mono text-sm transition-colors ${
-                s === current ? "bg-accent text-white font-semibold" : "bg-card text-body"
+                s === current ? "bg-accent text-accent-contrast font-semibold" : "bg-card text-body"
               }`}
             >
               {s.call}

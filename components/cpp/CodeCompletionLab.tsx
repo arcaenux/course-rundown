@@ -39,6 +39,9 @@ export default function CodeCompletionLab() {
   const [sessionQuestions, setSessionQuestions] = useState<typeof codeCompletionBank>([]);
 
   useEffect(() => {
+    // Saved progress lives in localStorage, which only exists in the browser, so it is read
+    // after hydration; reading it during render would make the server and client HTML differ.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProgress(getProgress());
   }, []);
 
@@ -156,7 +159,7 @@ export default function CodeCompletionLab() {
               type="button"
               onClick={startPractice}
               disabled={filtered.length === 0}
-              className="px-5 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-5 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Practice filtered ({filtered.length})
             </button>
@@ -260,7 +263,7 @@ export default function CodeCompletionLab() {
             const p = progress[q.id];
             const isCurrent = i === index;
             let style = "border-card-border text-secondary hover:border-accent";
-            if (isCurrent) style = "border-accent bg-accent text-white font-semibold";
+            if (isCurrent) style = "border-accent bg-accent text-accent-contrast font-semibold";
             else if (p?.solved) style = "border-success bg-success/10 text-success";
             else if (p && p.attempts > 0) style = "border-error bg-error/10 text-error";
             return (
@@ -300,7 +303,7 @@ export default function CodeCompletionLab() {
         <button
           type="button"
           onClick={endSession}
-          className="ml-auto px-6 py-2 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+          className="ml-auto px-6 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Back to dashboard
         </button>

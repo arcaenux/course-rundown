@@ -95,7 +95,7 @@ function buildGcdStages(a: number, b: number): Stage[] {
   }
   stack[stack.length - 1] = { ...stack[stack.length - 1], status: "returned", value: calls[calls.length - 1][0] };
   snapshot(`gcd(${calls[calls.length - 1][0]}, 0) returns ${calls[calls.length - 1][0]}.`);
-  let childValue = calls[calls.length - 1][0];
+  const childValue = calls[calls.length - 1][0];
   for (let i = calls.length - 2; i >= 0; i--) {
     stack.pop();
     stack[stack.length - 1] = { ...stack[stack.length - 1], status: "returned", value: childValue };
@@ -211,7 +211,7 @@ export default function RecursionCallStackSimulator() {
           type="button"
           onClick={() => go(1)}
           disabled={clampedIndex === stages.length - 1}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next ▶
         </button>

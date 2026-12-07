@@ -1,0 +1,165 @@
+---
+title: "Forward bias, reverse bias and breakdown"
+slug: biasing-and-breakdown
+course: electronics
+module: pn-junction
+order: 2
+summary: "What an external voltage does to the depletion region: forward bias narrows it and current flows; reverse bias widens it and almost nothing flows, until Zener or avalanche breakdown."
+objectives:
+  - "Connect a junction in forward and in reverse bias"
+  - "Describe how each bias changes the depletion width, the barrier and the current"
+  - "Explain Zener and avalanche breakdown and when each one happens"
+  - "Sketch the three regions of the junction's I–V characteristic"
+estimatedMinutes: 25
+prerequisites: ["electronics/pn-junction/junction-formation"]
+tags: ["forward bias", "reverse bias", "breakdown", "Zener breakdown", "avalanche breakdown", "I–V characteristic"]
+sourceSlides:
+  - "ELECTRO1-Basic semiconductor theory2021std.pdf"
+  - "Basic semiconductor theory2025 2.pptx"
+  - "INTRODUCTORY ELECTRONICS (ML360).pdf"
+---
+
+## Biasing
+
+Connecting an external voltage across a junction is called **biasing** it. The voltage can **oppose** the barrier
+(forward bias) or **add to** it (reverse bias).
+
+## Forward bias
+
+**Connection:** positive terminal to the **p** side, negative terminal to the **n** side (so the n side is at a
+lower potential than the p side).
+
+1. The source pushes holes in the p region and electrons in the n region **towards the junction**.
+2. They neutralise some of the fixed ions, so the **depletion region narrows** and the built-in field **decreases**.
+3. The barrier becomes $V_0 - V_{\text{ext}}$. Once the applied voltage passes a **threshold**, majority carriers cross in
+   large numbers and a **large current** flows.
+
+In short: forward bias overcomes the barrier, narrows the depletion region, and gives the maximum current.
+
+<Callout type="note" title="The threshold">
+Below the threshold almost no current flows. For silicon, current becomes appreciable at about 0.5 V and a conducting
+diode drops about 0.7 V. The diode lessons cover this in detail.
+</Callout>
+
+## Reverse bias
+
+**Connection:** positive terminal to the **n** side, negative terminal to the **p** side.
+
+1. Free carriers are pulled **away from the junction**, towards the ends of the crystal.
+2. More fixed ions are uncovered, so the **depletion region widens** and the built-in field **increases**.
+3. The barrier grows from $|V_0|$ to $|V_0| + |V_{\text{ext}}|$. Majority carriers can't cross, and only the tiny drift
+   current of minority carriers flows.
+
+Ideally a reverse-biased junction carries **zero current**. In practice there is a very small reverse current that
+**depends on temperature** (it comes from thermally generated minority carriers).
+
+<Mermaid
+  caption="Forward and reverse bias compared."
+  description="Forward bias: positive to p, negative to n; the depletion region narrows; the barrier falls to V0 minus Vext; large current flows. Reverse bias: positive to n, negative to p; the depletion region widens; the barrier rises to V0 plus Vext; only a tiny temperature-dependent current flows."
+  chart={`flowchart TB
+  subgraph F["Forward bias (+ to p, − to n)"]
+    F1["Depletion region narrows"] --> F2["Barrier falls to V₀ − V_ext"] --> F3["Large current"]
+  end
+  subgraph R["Reverse bias (+ to n, − to p)"]
+    R1["Depletion region widens"] --> R2["Barrier rises to V₀ + V_ext"] --> R3["Tiny reverse current"]
+  end`}
+/>
+
+## Breakdown
+
+If the reverse voltage keeps increasing, it reaches a critical value, the **breakdown voltage** $V_Z$. There the reverse
+current **increases sharply**, and large currents flow with little increase in voltage. Two mechanisms cause it.
+
+### Zener breakdown
+
+A large reverse bias creates a very strong electric field at the junction. The field exerts a force on **bound
+electrons** large enough to **pull them out of their covalent bonds**. Many electron–hole pairs are created at once and
+the reverse current becomes very large.
+
+### Avalanche breakdown
+
+Minority carriers drifting across the depletion region sometimes collide with lattice atoms. With a strong enough
+field, a carrier is accelerated until it has enough energy to **knock a valence electron free** in a collision
+(**impact ionisation**). The field separates the new electron–hole pair, so there are now **three** mobile carriers
+instead of one. These can do the same again: a chain reaction called **avalanche multiplication**.
+
+### Which one happens?
+
+| Breakdown voltage | Usual mechanism |
+| --- | --- |
+| $V_Z$ below 5 V | Zener effect |
+| $V_Z$ between 5 V and 7 V | Zener, avalanche, or a mix |
+| $V_Z$ above 7 V | Avalanche |
+
+Avalanche breakdown can **destroy** the device if the current is not limited by the circuit. Breakdown is not
+automatically damage, though: **Zener diodes** are designed to work in breakdown (see the regulators lesson).
+
+## The I–V characteristic
+
+The junction's current–voltage graph has three regions:
+
+1. **Forward-bias region** ($v > 0$): almost no current until the threshold, then current rises steeply.
+2. **Reverse-bias region** (between $-V_Z$ and 0): a tiny, nearly constant reverse current.
+3. **Breakdown region** ($v$ below $-V_Z$): the current increases sharply at almost constant voltage.
+
+<Chart
+  title="Sketch of a silicon junction's I–V characteristic (not to scale)"
+  description="Current against voltage. From about minus 6 volts to 0.5 volts the current is close to zero, with a tiny negative reverse current. Above about 0.6 volts forward current rises steeply. At the breakdown voltage of about minus 6 volts, the reverse current plunges sharply downward."
+  series={[
+    {
+      name: "Current (illustrative)",
+      data: [[-6.6, -10], [-6.3, -4], [-6.1, -1], [-6, -0.2], [-5, -0.05], [-3, -0.04], [-1, -0.03], [0, 0], [0.3, 0.02], [0.5, 0.2], [0.6, 1.5], [0.65, 4], [0.7, 8], [0.72, 10]],
+      smooth: true,
+    },
+  ]}
+  xLabel="Voltage across junction (V)"
+  yLabel="Current (mA)"
+  xMin={-7}
+  xMax={1}
+  yMin={-10}
+  yMax={10}
+  markers={[{ x: -6, label: "−V_Z" }, { x: 0.7, label: "≈0.7 V" }]}
+  height={300}
+/>
+
+<Callout type="mistake" title="Saying reverse bias makes the depletion region narrower">
+Reverse bias pulls carriers **away** from the junction, uncovering more ions: the region gets **wider**. Forward bias
+is the one that narrows it.
+</Callout>
+
+<Callout type="mistake" title="Assuming every breakdown is called Zener breakdown">
+Many people call any reverse breakdown "Zener". Physically, Zener breakdown (field pulling electrons out of bonds) is
+the usual mechanism below about 5 V; above about 7 V it is avalanche breakdown.
+</Callout>
+
+## Summary
+
+- **Forward bias** (+ to p): depletion region narrows, barrier falls, large current above the threshold.
+- **Reverse bias** (+ to n): depletion region widens, barrier rises, only a tiny temperature-dependent current.
+- At the **breakdown voltage** reverse current rises sharply. **Zener** breakdown (strong field breaks bonds) dominates
+  below 5 V; **avalanche** (impact ionisation chain reaction) above 7 V.
+- The I–V curve has forward, reverse and breakdown regions.
+
+## Practice
+
+<Question n={1} prompt="A battery's positive terminal is connected to the n side of a junction. Is it forward or reverse biased, and what happens to the depletion width?">
+  <Answer>**Reverse biased.** The depletion region **widens** and the barrier increases to $|V_0| + |V_{\text{ext}}|$.</Answer>
+</Question>
+
+<Question n={2} prompt="A junction breaks down at 12 V. Which breakdown mechanism is most likely?">
+  <Answer>**Avalanche** breakdown, since the breakdown voltage is above 7 V.</Answer>
+</Question>
+
+<Question n={3} prompt="Why does the reverse current of a diode depend on temperature?">
+  <Answer>
+    It is carried by **minority carriers**, which come from thermal generation. Higher temperature generates more of
+    them, so the reverse current rises.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="Explain 'avalanche multiplication' in one or two sentences.">
+  <Answer>
+    A carrier accelerated by the strong reverse field collides with an atom and knocks a valence electron free. The new
+    electron and hole are accelerated too and free more carriers, so the number of carriers grows in a chain reaction.
+  </Answer>
+</Question>

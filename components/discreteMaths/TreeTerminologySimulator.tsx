@@ -109,7 +109,7 @@ export default function TreeTerminologySimulator() {
     <div className="space-y-4">
       <ExplainerBox title="Family-tree words, applied to data structures">
         <p>
-          A rooted tree borrows its vocabulary straight from family trees: a node's{" "}
+          A rooted tree borrows its vocabulary straight from family trees: a node&apos;s{" "}
           <strong>parent</strong> is one level up, its <strong>children</strong> are one level
           down, its <strong>ancestors</strong> are every node on the path back to the root, and its{" "}
           <strong>descendants</strong> are everything reachable going down from it. Click any node

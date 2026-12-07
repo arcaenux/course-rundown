@@ -52,7 +52,7 @@ export default function FeedbackForm() {
               aria-pressed={useful === "yes"}
               className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 useful === "yes"
-                  ? "bg-accent text-white border-accent"
+                  ? "bg-accent text-accent-contrast border-accent"
                   : "bg-card text-body border-card-border hover:border-accent"
               }`}
             >
@@ -64,7 +64,7 @@ export default function FeedbackForm() {
               aria-pressed={useful === "no"}
               className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 useful === "no"
-                  ? "bg-accent text-white border-accent"
+                  ? "bg-accent text-accent-contrast border-accent"
                   : "bg-card text-body border-card-border hover:border-accent"
               }`}
             >
@@ -84,6 +84,7 @@ export default function FeedbackForm() {
             onChange={(e) => setComment(e.target.value)}
             placeholder="Your honest thoughts…"
             rows={4}
+            maxLength={2000}
             className="w-full rounded-xl border border-card-border px-3 py-2 text-sm"
           />
         </div>
@@ -97,7 +98,7 @@ export default function FeedbackForm() {
         <button
           type="submit"
           disabled={!useful || status === "submitting"}
-          className="px-5 py-2 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-5 py-2 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {status === "submitting" ? "Sending…" : "Send feedback"}
         </button>

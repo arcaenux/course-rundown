@@ -38,9 +38,11 @@ export default function ExamRoom({
   const [lastRecord, setLastRecord] = useState<ExamAttemptRecord | null>(null);
 
   useEffect(() => {
+    // Saved progress lives in localStorage, which only exists in the browser, so it is read
+    // after hydration; reading it during render would make the server and client HTML differ.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHistory(getHistory(storageKey));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [storageKey]);
 
   function handleStart(newConfig: ExamConfig) {
     const pool = bank.filter((q) => newConfig.topics.includes(q.topic));

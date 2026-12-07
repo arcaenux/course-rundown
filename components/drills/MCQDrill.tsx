@@ -78,7 +78,7 @@ export default function MCQDrill({ questions }: { questions: MCQ[] }) {
           <button
             type="button"
             onClick={retry}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             Retry
           </button>
@@ -103,7 +103,7 @@ export default function MCQDrill({ questions }: { questions: MCQ[] }) {
           const rec = answers[i];
           const isCurrent = i === index;
           let style = "border-card-border text-secondary hover:border-accent";
-          if (isCurrent) style = "border-accent bg-accent text-white font-semibold";
+          if (isCurrent) style = "border-accent bg-accent text-accent-contrast font-semibold";
           else if (rec) style = rec.correct ? "border-success bg-success/10 text-success" : "border-error bg-error/10 text-error";
           return (
             <button
@@ -127,8 +127,8 @@ export default function MCQDrill({ questions }: { questions: MCQ[] }) {
           const isChosen = currentAnswer?.selectedIndex === i;
           let style = "bg-card text-body border-card-border hover:border-accent";
           if (currentAnswer !== null) {
-            if (isCorrect) style = "bg-success text-white border-success";
-            else if (isChosen) style = "bg-error text-white border-error";
+            if (isCorrect) style = "bg-success text-accent-contrast border-success";
+            else if (isChosen) style = "bg-error text-accent-contrast border-error";
           }
           return (
             <button
@@ -177,7 +177,7 @@ export default function MCQDrill({ questions }: { questions: MCQ[] }) {
         <button
           type="button"
           onClick={finish}
-          className="ml-auto px-6 py-2 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+          className="ml-auto px-6 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
         >
           Finish quiz
         </button>

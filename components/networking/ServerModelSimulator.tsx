@@ -145,7 +145,7 @@ export default function ServerModelSimulator() {
             markInteracted();
           }}
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-            order === "table" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            order === "table" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           Table order (A, B, C, D)
@@ -157,7 +157,7 @@ export default function ServerModelSimulator() {
             markInteracted();
           }}
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-            order === "sjf" ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+            order === "sjf" ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
           }`}
         >
           Shortest job first

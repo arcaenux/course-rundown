@@ -66,15 +66,15 @@ export default function DHCPSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(stages.length - 1, i + 1)), 1000);
+    if (index >= stages.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(stages.length - 1, i + 1));
+    }, 1000);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -97,7 +97,7 @@ export default function DHCPSimulator() {
       <ExplainerBox title="Why does a device need DHCP at all?">
         <p>
           Every device needs an IP address to talk on a network, but nobody wants to type one in
-          by hand on every phone and laptop that joins a Wi-Fi network. DHCP is the network's
+          by hand on every phone and laptop that joins a Wi-Fi network. DHCP is the network&apos;s
           automatic &ldquo;welcome desk&rdquo;: a new device asks, and the server hands it a
           complete address configuration — IP, mask, gateway, DNS — good for a limited time,
           exactly like checking into a hotel room for a few nights.
@@ -108,7 +108,7 @@ export default function DHCPSimulator() {
         <button
           type="button"
           onClick={play}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           ▶ Play DORA
         </button>
@@ -124,12 +124,12 @@ export default function DHCPSimulator() {
         </button>
       </div>
 
-      <div className="relative rounded-2xl border border-card-border bg-muted p-6">
-        <div className="flex items-center justify-between">
+      <div className="relative rounded-2xl border border-card-border bg-muted p-4 sm:p-6">
+        <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
           <div className="rounded-xl border-2 border-accent bg-card px-4 py-3 text-sm font-mono font-semibold text-heading">
             Client
           </div>
-          <div className="flex-1 text-center px-4">
+          <div className="flex-1 text-center px-2 sm:px-4">
             {stage.arrow !== "none" && (
               <div className="text-sm font-mono text-accent">
                 {stage.arrow === "client-to-server" ? "— " + (stage.packetLabel ?? "") + " →" : "← " + (stage.packetLabel ?? "")}

@@ -1,0 +1,139 @@
+---
+title: "The ideal diode"
+slug: ideal-diode
+course: electronics
+module: diodes
+order: 1
+summary: "The simplest diode model: a short circuit when forward biased, an open circuit when reverse biased. Use it with the 'assume, solve, check' method to analyse circuits with several diodes."
+objectives:
+  - "Draw the diode symbol and name its anode and cathode"
+  - "State the ideal diode's behaviour in forward and reverse bias"
+  - "Explain why a diode circuit needs an external resistor"
+  - "Analyse a circuit with two ideal diodes by assuming states and checking for consistency"
+estimatedMinutes: 25
+prerequisites: ["electronics/pn-junction/biasing-and-breakdown"]
+tags: ["ideal diode", "diode symbol", "anode", "cathode", "diode analysis", "assumed states"]
+sourceSlides:
+  - "ELECTRO2-The diode2021.pdf"
+  - "THE diode2023.pdf"
+---
+
+## The diode
+
+A **diode** is a p–n junction with two terminals. It is the simplest and most fundamental **nonlinear** circuit
+element: like a resistor it has two terminals, but unlike a resistor its current is not proportional to its voltage.
+
+- The **anode** is the p side; the **cathode** is the n side.
+- The circuit symbol is an **arrow pointing into a bar**. The arrow shows the direction in which conventional current
+  flows when the diode conducts: anode → cathode.
+
+Its key property is that it **conducts in one direction and not the other**. Forward bias turns it on; reverse bias
+turns it off. Its most common use is in **rectifiers**.
+
+## The ideal diode model
+
+The ideal diode is the simplest possible model of that behaviour:
+
+| Bias | Ideal behaviour | Equivalent circuit |
+| --- | --- | --- |
+| Forward ($v_D$ tries to go above 0) | Conducts any current with **0 V** across it | **Short circuit** (closed switch) |
+| Reverse ($v_D$ below 0) | Carries **no current** | **Open circuit** (open switch) |
+
+<Chart
+  title="The ideal diode's i–v characteristic"
+  description="Two straight segments. For negative voltages the current is zero along the horizontal axis. At zero volts the current rises vertically: any positive current with zero voltage across the diode."
+  series={[{ name: "Ideal diode", data: [[-5, 0], [0, 0], [0, 10]] }]}
+  xLabel="Diode voltage v (V)"
+  yLabel="Diode current i (mA)"
+  xMin={-5}
+  xMax={2}
+  yMin={0}
+  yMax={10}
+  height={240}
+/>
+
+### The external circuit sets the values
+
+Because an ideal diode has no resistance when on, **something else must limit the current**, and when it is off,
+something else sets the voltage across it. That is the job of the resistor in series.
+
+<Callout type="example" title="One diode, two directions (from the slides)">
+
+A 10 V source, a 1 kΩ resistor and an ideal diode in series.
+
+**Diode forward biased (on).** The diode is a short, so all 10 V is across the resistor:
+$I = \dfrac{10\ \text{V}}{1\ \text{k}\Omega} = 10\ \text{mA}$, and $V_D = 0$.
+
+**Diode turned round (off)** with a 5 V source. No current flows, so there is no voltage across the resistor, and the
+whole source voltage appears across the diode: $I = 0$, $V_D = 5\ \text{V}$ (reverse).
+
+</Callout>
+
+## Analysing circuits with several diodes: assume, solve, check
+
+When you don't know which diodes are on, use this method:
+
+1. **Assume** a state for each diode (on = short, off = open).
+2. **Solve** the resulting linear circuit.
+3. **Check** each assumption: an "on" diode must carry current in the forward direction ($I_D \geq 0$); an "off" diode
+   must have reverse (or zero) voltage across it.
+4. If any check fails, change the assumption and repeat.
+
+<Callout type="example" title="Two ideal diodes (Sedra/Smith Example 3.2, on the slides)">
+
+**Circuit (a).** +10 V → 10 kΩ → D2 (anode to cathode) → node B → 5 kΩ → −10 V. Diode D1 runs from ground (anode) to
+node B (cathode) and carries current $I$; $V$ is the voltage at node B. Find $I$ and $V$.
+
+1. **Assume both diodes are on.** D1 is a short from ground to B, so $V_B = 0$ and $V = 0$.
+2. Current through the 10 kΩ and D2: $I_{D2} = \dfrac{10 - 0}{10\ \text{k}\Omega} = 1\ \text{mA}$.
+3. Node B (current in = current out): $I + I_{D2} = \dfrac{0 - (-10)}{5\ \text{k}\Omega} = 2\ \text{mA}$, so
+   $I = 1\ \text{mA}$.
+4. **Check:** both diode currents are positive (forward), so the assumption holds. **Answer: $I = 1$ mA, $V = 0$ V.**
+
+**Circuit (b): the resistors swapped** (5 kΩ on top, 10 kΩ to −10 V).
+
+1. **Assume both on:** $V_B = 0$, $I_{D2} = \dfrac{10}{5\ \text{k}\Omega} = 2\ \text{mA}$.
+2. Node B: $I + 2 = \dfrac{10}{10\ \text{k}\Omega} = 1\ \text{mA}$, so $I = -1$ mA.
+3. **Check fails:** D1 would carry current backwards, which is **impossible**.
+4. **New assumption: D1 off, D2 on.** Now one current flows from +10 V to −10 V through 15 kΩ:
+   $I_{D2} = \dfrac{10 - (-10)}{15\ \text{k}\Omega} = 1.33\ \text{mA}$.
+5. $V_B = -10 + 10\ \text{k}\Omega \times 1.33\ \text{mA} = 3.3\ \text{V}$.
+6. **Check:** D1 has anode at 0 V and cathode at 3.3 V, so it is reverse biased and off. ✓
+   **Answer: $I = 0$, $V = 3.3$ V.**
+
+</Callout>
+
+<Callout type="mistake" title="Never checking the assumption">
+The algebra will always give *a* number. If you skip step 3, you can report a negative current through an "on" diode,
+which is physically impossible. Always check the direction of current in on-diodes and the polarity across off-diodes.
+</Callout>
+
+<Callout type="tip" title="A good first guess">
+Look at which diode has the larger forward push on it. In circuit (b), the 5 kΩ on top lets more current reach node B
+than the 10 kΩ below can take away, which hints that B rises above ground and turns D1 off.
+</Callout>
+
+## Summary
+
+- Anode = p side, cathode = n side; conventional current flows anode → cathode when the diode conducts.
+- **Ideal diode:** forward biased → short circuit (0 V, any current); reverse biased → open circuit (no current).
+- The **external circuit** (usually a series resistor) sets the current when on and the voltage when off.
+- For several diodes: **assume, solve, check**, and change the assumption if a check fails.
+
+## Practice
+
+<Question n={1} prompt="A 6 V source drives an ideal diode (forward biased) in series with a 2 kΩ resistor. Find the current and the diode voltage.">
+  <Answer>$I = 6\ \text{V} / 2\ \text{k}\Omega = 3\ \text{mA}$, and $V_D = 0$ (ideal diode, on).</Answer>
+</Question>
+
+<Question n={2} prompt="The same diode is reversed. What are the current and the voltage across the diode now?">
+  <Answer>$I = 0$. No current means no drop across the resistor, so the diode has the full **6 V** across it (reverse polarity).</Answer>
+</Question>
+
+<Question n={3} prompt="In a multi-diode circuit you assumed diode D1 is on, and your solution gives I_D1 = −0.5 mA. What does that tell you?">
+  <Answer>The assumption is **wrong**: an on diode can't carry reverse current. Assume D1 is off and solve again.</Answer>
+</Question>
+
+<Question n={4} prompt="Which terminal of the diode symbol is the cathode, and which semiconductor type is it?">
+  <Answer>The **bar** end is the cathode. It is the **n**-type side.</Answer>
+</Question>

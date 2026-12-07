@@ -92,8 +92,8 @@ export default function FLSMLab() {
       <ExplainerBox title="FLSM vs VLSM — what's the difference?">
         <p>
           FLSM (Fixed Length Subnet Mask) uses the SAME mask for every subnet — simple, but every
-          subnet ends up the same size whether it needs 5 hosts or 500. It's the right tool when
-          your departments all need roughly similar numbers of hosts; when they don't, that's
+          subnet ends up the same size whether it needs 5 hosts or 500. It&apos;s the right tool when
+          your departments all need roughly similar numbers of hosts; when they don&apos;t, that&apos;s
           exactly when VLSM (varying the mask per subnet) avoids wasting addresses.
         </p>
       </ExplainerBox>
@@ -166,7 +166,7 @@ export default function FLSMLab() {
         <button
           type="button"
           onClick={check}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           Check my answer
         </button>

@@ -1,0 +1,48 @@
+{
+  "slug": "econs",
+  "title": "Economics II: Macroeconomics",
+  "code": "ECON 152",
+  "tagline": "Macroeconomics",
+  "order": 3,
+  "icon": "econs",
+  "description": "The circular flow, the multiplier, national income, unemployment, inflation, the Phillips curve, the balance of payments and exchange rates, with calculators and simulations for every concept.",
+  "modules": [
+    {
+      "slug": "national-income",
+      "title": "National income"
+    },
+    {
+      "slug": "macroeconomic-problems",
+      "title": "Growth, unemployment and inflation"
+    },
+    {
+      "slug": "open-economy",
+      "title": "The open economy"
+    },
+    {
+      "slug": "policy",
+      "title": "Money and policy"
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and drills"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "exam",
+      "title": "Exam room",
+      "description": "Timed, configurable MCQ practice with per-topic scoring and review."
+    },
+    {
+      "slug": "passco",
+      "title": "Passco quiz",
+      "description": "Deduplicated, re-verified past-exam questions with a question palette."
+    },
+    {
+      "slug": "lab",
+      "title": "Simulation lab",
+      "description": "One concept, one graph at a time: the business cycle, long-run growth and the output gap."
+    }
+  ]
+}

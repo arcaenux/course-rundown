@@ -70,7 +70,7 @@ export default function BigOGrowthChart() {
     <div className="space-y-4">
       <ExplainerBox title="Big-O is about the shape of the curve, not one number">
         <p>
-          These six functions all describe how an algorithm's work grows as the input size n
+          These six functions all describe how an algorithm&apos;s work grows as the input size n
           grows. The y-axis below uses a logarithmic scale — otherwise 2ⁿ and n! would instantly
           shoot off the top of the chart and hide everything else. Toggle functions on/off to
           compare their growth rates directly (mirrors Rosen 3.2, ordering-by-growth-rate style

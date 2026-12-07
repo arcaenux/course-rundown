@@ -34,7 +34,7 @@ export default function FrequencyDistributionBuilder() {
     <div className="space-y-4">
       <ExplainerBox title="How many classes should a frequency table have?">
         <p>
-          Raw data is just a wall of numbers — meaningless until it's grouped. Two rules do the
+          Raw data is just a wall of numbers — meaningless until it&apos;s grouped. Two rules do the
           grouping for you: pick the smallest number of classes k such that 2^k ≥ n (the number of
           data points), then set the class width to (highest − lowest) ÷ k, rounded up. Everything
           else — limits, boundaries, midpoints, frequencies — falls out mechanically once those two

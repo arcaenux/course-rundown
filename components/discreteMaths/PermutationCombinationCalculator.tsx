@@ -29,7 +29,7 @@ export default function PermutationCombinationCalculator() {
   }
 
   const valid = r >= 0 && n >= 0 && r <= n;
-  const { value, steps } = useMemo(() => {
+  const { steps } = useMemo(() => {
     if (!valid) return { value: 0, steps: [] as string[] };
     if (mode === "permutation") {
       const v = factorial(n) / factorial(n - r);

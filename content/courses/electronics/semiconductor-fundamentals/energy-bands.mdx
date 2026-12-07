@@ -1,0 +1,143 @@
+---
+title: "Energy bands: conductors, insulators and semiconductors"
+slug: energy-bands
+course: electronics
+module: semiconductor-fundamentals
+order: 1
+summary: "Why some solids conduct and others don't: allowed energy bands, the forbidden gap between them, and where silicon and germanium sit."
+objectives:
+  - "Explain how discrete atomic energy levels spread into bands in a solid"
+  - "Name the valence band, conduction band and band gap, and say what each one means"
+  - "Classify a material as a conductor, insulator or semiconductor from its band gap"
+  - "Quote the band gaps of silicon and germanium"
+estimatedMinutes: 20
+tags: ["band gap", "valence band", "conduction band", "electron volt", "silicon", "germanium"]
+sourceSlides:
+  - "ELECTRO1-Basic semiconductor theory2021std.pdf"
+  - "Basic semiconductor theory2025 2.pptx"
+---
+
+## Why this matters
+
+Diodes, transistors and integrated circuits are all made from **semiconductors**. Before we can explain how a diode
+lets current through in one direction only, we need a simple picture of how electrons behave inside a solid. That
+picture is the **energy band model**.
+
+## From energy levels to energy bands
+
+1. An isolated atom has **discrete energy levels**: an electron can only have certain energies, and the levels are
+   widely spaced.
+2. In a crystal, the atoms are packed close together and bonded. Silicon and germanium each have **four valence
+   electrons**, and each one is shared with a neighbouring atom in a **covalent bond**.
+3. Because the atoms are so close, their outer levels overlap and spread out into a **continuous range** of allowed
+   energies. This range is called a **band**.
+
+Two bands matter for electronics:
+
+- The **valence band**: the energies of electrons held in covalent bonds. At 0 K it is completely full.
+- The **conduction band**: higher energies. An electron here is free to move through the crystal and carry current.
+  At 0 K it is empty.
+
+Between them is a range of energies where **no electron states are allowed**: the **band gap** (or forbidden gap),
+written $E_g$. Its edges are $E_V$ (top of the valence band) and $E_C$ (bottom of the conduction band), so
+$E_g = E_C - E_V$.
+
+<Callout type="definition" title="The electron volt (eV)">
+Band gaps are measured in electron volts. One electron volt is the energy an electron gains (or loses) when it moves
+through a potential difference of 1 V: $1\ \text{eV} = 1.602 \times 10^{-19}\ \text{J}$.
+</Callout>
+
+<Mermaid
+  caption="The band model: an electron needs at least Eg of energy to jump from the valence band to the conduction band."
+  description="Three stacked regions. At the bottom, the full valence band with top edge EV. In the middle, the forbidden band gap Eg with no allowed states. At the top, the empty conduction band with bottom edge EC. An arrow shows an electron gaining energy Eg to jump up, leaving a hole behind."
+  chart={`flowchart TB
+  CB["Conduction band (empty at 0 K) · bottom edge E_C"]
+  GAP["Band gap E_g · no allowed states"]
+  VB["Valence band (full at 0 K) · top edge E_V"]
+  VB -- "electron gains ≥ E_g" --> CB
+  CB ~~~ GAP ~~~ VB`}
+/>
+
+## What happens as temperature rises
+
+At 0 K every covalent bond is intact, so the conduction band is empty and the material cannot conduct. As temperature
+rises, the atoms vibrate. **Thermal energy breaks some covalent bonds** and lifts those electrons into the conduction
+band.
+
+Each electron that jumps up leaves behind a **missing electron state** in the valence band. This is called a **hole**.
+A hole behaves like a positive charge carrier: its charge has the same size as an electron's but the opposite sign.
+
+## Conductors, insulators and semiconductors
+
+The size of the band gap decides how a material behaves:
+
+| Material | Band gap | What happens |
+| --- | --- | --- |
+| **Insulator** | Large | Electrons can't jump from the valence to the conduction band, so no current flows. |
+| **Semiconductor** | Moderate (about 1 eV) | Only a few electrons can jump up, leaving holes; a little current can flow. |
+| **Conductor (metal)** | Very small or none | Electrons move up easily by thermal excitation; current flows easily. |
+
+The slides give typical **resistivities** to show the scale: about $10^{-8}\ \Omega\,\text{m}$ for a conductor,
+$10^{4}\ \Omega\,\text{m}$ and above for an insulator, and around $10^{-1}\ \Omega\,\text{m}$ for a semiconductor.
+
+<Chart
+  title="Band gap of the two main elemental semiconductors"
+  description="A bar chart: silicon has a band gap of 1.2 eV and germanium 0.76 eV."
+  xType="category"
+  categories={["Silicon (Si)", "Germanium (Ge)"]}
+  series={[{ name: "Band gap (eV)", type: "bar", data: [1.2, 0.76] }]}
+  yLabel="Band gap Eg (eV)"
+  yMin={0}
+  height={240}
+/>
+
+Most semiconductor devices need a band gap of **about 1 eV** at room temperature, which is why **silicon (1.2 eV)** and
+**germanium (0.76 eV)** are the most widely used. Both are group IV elements. Compound semiconductors such as gallium
+arsenide (GaAs), gallium phosphide (GaP) and indium phosphide (InP) are also used.
+
+<Callout type="note" title="1.1 eV or 1.2 eV?">
+One slide quotes silicon's gap as 1.1 eV at room temperature and another as 1.2 eV. Both are used in textbooks; use
+the value your lecturer gives in the exam, and say which you used.
+</Callout>
+
+<Callout type="mistake" title="Thinking holes are particles that travel on their own">
+A hole is the *absence* of an electron in a bond. When a nearby bonded electron moves into the gap, the hole appears to
+move the other way. Treating it as a positive carrier is a useful model, not a separate particle.
+</Callout>
+
+## Summary
+
+- In a solid, atomic energy levels spread into **bands**. The **valence band** holds bonded electrons; the
+  **conduction band** holds free ones.
+- The **band gap** $E_g = E_C - E_V$ is the minimum energy needed to free an electron from a bond.
+- Large gap → insulator; small or no gap → conductor; moderate gap (about 1 eV) → semiconductor.
+- Silicon: 1.2 eV (1.1 eV on some slides). Germanium: 0.76 eV.
+- Freeing an electron leaves a **hole**, which acts as a positive charge carrier.
+
+## Practice
+
+<Question n={1} prompt="Why can't pure silicon conduct at 0 K?">
+  <Answer>
+    At 0 K every valence electron is held in a covalent bond, so the valence band is full and the conduction band is
+    empty. There are no free electrons or holes to carry current.
+  </Answer>
+</Question>
+
+<Question n={2} prompt="Germanium's band gap is smaller than silicon's. At the same temperature, which one has more free electrons, and why?">
+  <Answer>
+    **Germanium.** A smaller gap (0.76 eV against 1.2 eV) means less energy is needed to break a bond, so thermal
+    energy frees more electrons.
+  </Answer>
+</Question>
+
+<Question n={3} prompt="Convert a band gap of 1.2 eV into joules.">
+  <Answer>
+    $1.2 \times 1.602 \times 10^{-19} = 1.92 \times 10^{-19}\ \text{J}$.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="A material has a resistivity of about 10⁻⁸ Ω·m. Is it a conductor, an insulator or a semiconductor?">
+  <Answer>
+    A **conductor**: that is the order of resistivity the slides give for metals.
+  </Answer>
+</Question>

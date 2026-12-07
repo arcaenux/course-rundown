@@ -58,7 +58,7 @@ export default function SetOperationsVenn() {
     <div className="space-y-4">
       <ExplainerBox title="A Venn diagram is just a picture of which list each item is on">
         <p>
-          Every element is either in A only, in B only, in both, or in neither. That's it — every
+          Every element is either in A only, in B only, in both, or in neither. That&apos;s it — every
           set operation (union, intersection, difference, complement) is just a different way of
           asking &ldquo;which of those four regions do I want?&rdquo; Edit the sets below (comma-
           separated) and watch the diagram and the results update live.

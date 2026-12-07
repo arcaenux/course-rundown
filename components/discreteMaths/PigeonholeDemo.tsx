@@ -120,7 +120,7 @@ export default function PigeonholeDemo() {
           markInteracted();
         }}
         disabled={shown >= pigeons}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Drop more pigeons ({Math.min(shown, pigeons)}/{pigeons} placed)
       </button>

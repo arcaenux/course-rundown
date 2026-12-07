@@ -42,7 +42,7 @@ export default function DispersionCalculator() {
           extremes). Mean deviation averages how far every point sits from the mean. Variance and
           standard deviation do the same thing but square the distances first (which punishes big
           outliers harder) — and there are two versions: population (divide by n) when you have the
-          entire population, sample (divide by n−1) when you're estimating from a sample.
+          entire population, sample (divide by n−1) when you&apos;re estimating from a sample.
         </p>
       </ExplainerBox>
 

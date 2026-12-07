@@ -1,0 +1,39 @@
+{
+  "slug": "cpp",
+  "title": "C++ & Object-Oriented Programming",
+  "tagline": "Basics → OOP",
+  "order": 1,
+  "icon": "cpp",
+  "description": "Foundations through polymorphism, with interactive simulations for pointers, memory, inheritance and vtables. Every idea shows correct code, the real compiler error, and a plain-language why.",
+  "modules": [
+    {
+      "slug": "foundations",
+      "title": "Foundations"
+    },
+    {
+      "slug": "object-oriented-programming",
+      "title": "Object-oriented programming"
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and drills"
+    }
+  ],
+  "practice": [
+    {
+      "slug": "exam",
+      "title": "Exam room",
+      "description": "Timed, configurable MCQ practice across the whole syllabus, with per-topic scoring and a review mode."
+    },
+    {
+      "slug": "passco",
+      "title": "Passco cheatsheet",
+      "description": "Real past-exam questions with answers and explanations. Filter by type, click to reveal."
+    },
+    {
+      "slug": "code-lab",
+      "title": "Code completion lab",
+      "description": "Fill in the missing piece of scenario-based C++ snippets, with hints, progress tracking and a weak-topics mode."
+    }
+  ]
+}

@@ -172,8 +172,8 @@ export default function IPConfigSimulator() {
         <p>
           Two devices on the same network can only reach each other directly if their IP
           addresses land in the same &ldquo;street&rdquo; (network portion, decided by their
-          subnet mask), and each device's own gateway address is a real address on its OWN street
-          — otherwise it's like giving someone directions to a door that isn't actually on their
+          subnet mask), and each device&apos;s own gateway address is a real address on its OWN street
+          — otherwise it&apos;s like giving someone directions to a door that isn&apos;t actually on their
           road.
         </p>
       </ExplainerBox>
@@ -194,7 +194,7 @@ export default function IPConfigSimulator() {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <DeviceForm label="Device A" value={a} onChange={setA} />
         <DeviceForm label="Device B" value={b} onChange={setB} />
       </div>
@@ -202,7 +202,7 @@ export default function IPConfigSimulator() {
       <button
         type="button"
         onClick={test}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         Test connection
       </button>

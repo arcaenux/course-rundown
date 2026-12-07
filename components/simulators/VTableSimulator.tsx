@@ -31,7 +31,6 @@ interface Arrow {
 
 function DispatchDiagram({ isVirtual }: { isVirtual: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const boxRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [arrows, setArrows] = useState<Arrow[]>([]);
 
   const pairs = isVirtual
@@ -49,8 +48,8 @@ function DispatchDiagram({ isVirtual }: { isVirtual: boolean }) {
       const containerRect = container.getBoundingClientRect();
       const next: Arrow[] = [];
       for (const pair of pairs) {
-        const fromEl = boxRefs.current.get(pair.from);
-        const toEl = boxRefs.current.get(pair.to);
+        const fromEl = container.querySelector<HTMLElement>(`[data-box="${pair.from}"]`);
+        const toEl = container.querySelector<HTMLElement>(`[data-box="${pair.to}"]`);
         if (fromEl && toEl) {
           const fromRect = fromEl.getBoundingClientRect();
           const toRect = toEl.getBoundingClientRect();
@@ -79,10 +78,7 @@ function DispatchDiagram({ isVirtual }: { isVirtual: boolean }) {
   function box(id: string, label: string, sub?: string, highlight?: boolean) {
     return (
       <div
-        ref={(el) => {
-          if (el) boxRefs.current.set(id, el);
-          else boxRefs.current.delete(id);
-        }}
+        data-box={id}
         className={`rounded-lg border-2 px-3 py-2 text-sm font-mono bg-card text-center ${
           highlight ? "border-accent" : "border-card-border"
         }`}
@@ -184,7 +180,7 @@ export default function VTableSimulator() {
           aria-pressed={isVirtual}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
             isVirtual
-              ? "bg-accent text-white border-accent"
+              ? "bg-accent text-accent-contrast border-accent"
               : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >

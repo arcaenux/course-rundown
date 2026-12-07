@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+
+// Fails a test if the page logs an error or throws. 404 responses are expected in one test,
+// and the browser logs those as console errors, so they are ignored.
+const problems = new WeakMap<object, string[]>();
+
+test.beforeEach(async ({ page }) => {
+  const list: string[] = [];
+  problems.set(page, list);
+  page.on("pageerror", (e) => list.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("404")) list.push(m.text());
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  expect(problems.get(page)).toEqual([]);
+});
+
+test("home → course → lesson", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Browse courses" }).click();
+  await expect(page).toHaveURL("/courses");
+
+  await page.getByRole("link", { name: /Introductory Electronics/ }).first().click();
+  await expect(page).toHaveURL("/courses/electronics");
+  await expect(page.getByRole("heading", { level: 1, name: "Introductory Electronics" })).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: /Energy bands/ }).first().click();
+  await expect(page).toHaveURL("/courses/electronics/semiconductor-fundamentals/energy-bands");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Energy bands");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Introductory Electronics");
+});
+
+test("previous and next links walk through a course across modules", async ({ page }) => {
+  await page.goto("/courses/electronics/semiconductor-fundamentals/doping");
+  const nav = page.getByRole("navigation", { name: "Lesson navigation" });
+
+  await nav.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL("/courses/electronics/pn-junction/junction-formation");
+
+  await page.getByRole("navigation", { name: "Lesson navigation" }).locator('a[rel="prev"]').click();
+  await expect(page).toHaveURL("/courses/electronics/semiconductor-fundamentals/doping");
+
+  await page.goto("/courses/electronics/semiconductor-fundamentals/energy-bands");
+  await expect(page.getByRole("navigation", { name: "Lesson navigation" }).locator('a[rel="prev"]')).toHaveCount(0);
+});
+
+test("search finds a lesson from the header", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Search lessons/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Search lessons" });
+  await dialog.getByRole("combobox", { name: "Search lessons" }).fill("bridge rectifier");
+  const first = dialog.getByRole("option").first();
+  await expect(first).toContainText("Rectifiers");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/courses/electronics/diode-applications/rectifiers");
+});
+
+test("the search page keeps the query in the URL", async ({ page }) => {
+  await page.goto("/search?q=subnet");
+  await expect(page.getByRole("combobox", { name: "Search lessons" })).toHaveValue("subnet");
+  await expect(page.getByRole("option").first()).toBeVisible();
+});
+
+test("old URLs redirect to their new home", async ({ page, request }) => {
+  const res = await request.get("/cpp", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers()["location"]).toBe("/courses/cpp");
+
+  await page.goto("/econs/lab/growth");
+  await expect(page).toHaveURL("/courses/econs/practice/lab/growth");
+
+  // Old in-page anchors are mapped on the client.
+  await page.goto("/cpp#part-4");
+  await expect(page).toHaveURL("/courses/cpp/object-oriented-programming/abstraction");
+});
+
+test("marking a lesson complete is remembered", async ({ page }) => {
+  await page.goto("/courses/electronics/diodes/ideal-diode");
+  const button = page.getByRole("button", { name: "Mark as complete" });
+  await button.click();
+  await expect(page.getByRole("button", { name: /Completed/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Completed/ })).toBeVisible();
+});
+
+test("unknown pages show the 404 page", async ({ page }) => {
+  const res = await page.goto("/courses/electronics/diodes/not-a-lesson");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("practice answers stay hidden until asked for", async ({ page }) => {
+  await page.goto("/courses/electronics/diodes/ideal-diode");
+  const details = page.locator("details", { hasText: "Show answer" }).first();
+  await expect(details).not.toHaveAttribute("open", "");
+  await details.getByText("Show answer").click();
+  await expect(details).toHaveAttribute("open", "");
+});

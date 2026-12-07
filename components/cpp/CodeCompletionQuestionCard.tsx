@@ -182,7 +182,7 @@ export default function CodeCompletionQuestionCard({
           <button
             type="button"
             onClick={handleCheck}
-            className="px-6 py-2 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+            className="px-6 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
           >
             Check answer
           </button>

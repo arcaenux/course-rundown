@@ -1,0 +1,164 @@
+---
+title: "The real diode: the diode equation"
+slug: real-diode-characteristic
+course: electronics
+module: diodes
+order: 2
+summary: "A real silicon diode follows the exponential Shockley equation. Learn the thermal voltage, the cut-in voltage, the 60 mV-per-decade rule and how temperature changes the reverse current."
+objectives:
+  - "Write the diode equation and name every symbol"
+  - "Calculate the thermal voltage VT at a given temperature"
+  - "Use the 2.3nVT per decade rule to relate two points on the curve"
+  - "State the cut-in and turn-on voltages for silicon and germanium"
+  - "Describe how temperature affects the reverse saturation current"
+estimatedMinutes: 30
+prerequisites: ["electronics/diodes/ideal-diode"]
+tags: ["Shockley equation", "diode equation", "thermal voltage", "saturation current", "ideality factor", "cut-in voltage", "turn-on voltage"]
+sourceSlides:
+  - "ELECTRO2-The diode2021.pdf"
+  - "THE diode2023.pdf"
+---
+
+import DiodeIVExplorer from "@/components/electronics/DiodeIVExplorer";
+
+## Three regions
+
+A real diode's i–v characteristic has three regions:
+
+1. **Forward-bias region:** $v > 0$.
+2. **Reverse-bias region:** $-V_{\text{ZK}} < v < 0$.
+3. **Breakdown region:** $v < -V_{\text{ZK}}$, where $V_{\text{ZK}}$ is the breakdown ("knee") voltage.
+
+This lesson is about the first two, where the diode behaves according to one equation.
+
+## The diode (Shockley) equation
+
+$$
+i = I_S\left(e^{v / nV_T} - 1\right)
+$$
+
+| Symbol | Meaning |
+| --- | --- |
+| $i$, $v$ | Diode current and voltage |
+| $I_S$ | **Saturation current**: tiny (around $10^{-15}$ A for a small silicon diode), proportional to the junction area, and strongly dependent on temperature |
+| $n$ | **Ideality factor**: between 1 and 2, depending on the material and construction |
+| $V_T$ | **Thermal voltage**, $V_T = \dfrac{kT}{q}$ |
+
+$k$ is Boltzmann's constant, $T$ the absolute temperature of the junction and $q$ the electron charge. At room
+temperature $V_T \approx 25$ mV (the slides give **25.2 mV**; using $T = 300$ K gives 25.9 mV).
+
+### Forward bias: the exponential
+
+When $i \gg I_S$, the "−1" is negligible:
+
+$$
+i \approx I_S\, e^{v/nV_T} \qquad\Longleftrightarrow\qquad v = nV_T \ln\frac{i}{I_S}
+$$
+
+Current grows **exponentially** with voltage. Because $I_S$ is so small, the current is negligible below about
+**0.5 V** for silicon. This is the **cut-in voltage**. Once the diode conducts properly, its voltage stays close to a
+**turn-on voltage**:
+
+$$
+V_{D(\text{on})} \approx 0.7\ \text{V (silicon)} \qquad V_{D(\text{on})} \approx 0.25\ \text{V (germanium)}
+$$
+
+### Reverse bias: a tiny constant current
+
+If $v$ is negative and a few times larger than $V_T$ (25 mV), the exponential term becomes negligible and
+
+$$
+i \approx -I_S
+$$
+
+The reverse current is essentially constant and tiny. In real diodes it is larger than $I_S$ (because of leakage), and
+it **doubles for every 10 °C rise in temperature**.
+
+<DiodeIVExplorer />
+
+## The 60 mV-per-decade rule
+
+Take two points on the forward curve, $(V_1, I_1)$ and $(V_2, I_2)$. Dividing their equations:
+
+$$
+\frac{I_2}{I_1} = e^{(V_2 - V_1)/nV_T}
+\quad\Rightarrow\quad
+V_2 - V_1 = nV_T \ln\frac{I_2}{I_1} = 2.3\,nV_T \log_{10}\frac{I_2}{I_1}
+$$
+
+For a **decade** (a factor of 10) change in current, $\log_{10} 10 = 1$, so the voltage changes by $2.3nV_T$:
+
+- about **60 mV** for $n = 1$
+- about **120 mV** for $n = 2$
+
+This is why the diode voltage hardly changes while the current changes a lot: a tenfold increase in current only adds
+60–120 mV.
+
+<Callout type="example" title="Using the decade rule">
+
+A silicon diode with $n = 1$ carries 1 mA at 0.700 V. What voltage does it need for 10 mA, and for 100 mA?
+
+1. One decade (1 → 10 mA): $V = 0.700 + 0.060 = 0.760\ \text{V}$.
+2. Two decades (1 → 100 mA): $V = 0.700 + 2 \times 0.060 = 0.820\ \text{V}$.
+
+</Callout>
+
+<Callout type="example" title="Finding the current from the voltage change">
+
+The same diode's voltage falls from 0.700 V to 0.640 V. What is the new current?
+
+$\Delta V = -0.060$ V, which is −1 decade for $n = 1$. The current falls by a factor of 10: **0.1 mA**.
+
+</Callout>
+
+## Temperature effects
+
+- $V_T = kT/q$ grows with temperature.
+- $I_S$ grows strongly with temperature (it comes from thermally generated minority carriers).
+- The reverse current roughly **doubles every 10 °C**.
+
+Try the temperature slider in the explorer: at a fixed $I_S$, a higher temperature makes the curve **less** steep, but
+in a real diode the rising $I_S$ shifts the curve to the left, so a hot diode conducts at a lower voltage.
+
+<Callout type="mistake" title="Using ln and log₁₀ interchangeably">
+$v = nV_T \ln(i/I_S)$ uses the **natural** log. The 2.3 factor appears only when you switch to $\log_{10}$
+($\ln x = 2.3 \log_{10} x$). Mixing them makes your answer 2.3 times too big or too small.
+</Callout>
+
+<Callout type="mistake" title="Using 0.7 V for every diode">
+0.7 V is a good figure for a conducting **silicon** diode. Germanium diodes turn on at about 0.25 V, and LEDs at about
+2 V.
+</Callout>
+
+## Summary
+
+- Diode equation: $i = I_S(e^{v/nV_T} - 1)$, with $V_T = kT/q \approx 25$ mV at room temperature and $1 \le n \le 2$.
+- Forward: current is exponential; negligible below the **0.5 V cut-in**; a conducting silicon diode drops about
+  **0.7 V** (germanium about 0.25 V).
+- Reverse: $i \approx -I_S$, tiny and constant; it doubles every 10 °C.
+- A decade of current changes the voltage by $2.3nV_T$: about 60 mV ($n = 1$) or 120 mV ($n = 2$).
+
+## Practice
+
+<Question n={1} prompt="Calculate VT at 27 °C. Use k = 1.38 × 10⁻²³ J/K and q = 1.6 × 10⁻¹⁹ C.">
+  <Answer>
+    $T = 300$ K. $V_T = \dfrac{1.38 \times 10^{-23} \times 300}{1.6 \times 10^{-19}} = 0.0259\ \text{V} \approx 25.9\ \text{mV}$.
+  </Answer>
+</Question>
+
+<Question n={2} prompt="A diode with n = 2 carries 2 mA at 0.68 V. Estimate the voltage at 20 mA.">
+  <Answer>
+    One decade with $n = 2$: $\Delta V \approx 120$ mV. So $V \approx 0.68 + 0.12 = 0.80$ V.
+  </Answer>
+</Question>
+
+<Question n={3} prompt="A diode's reverse current is 10 nA at 25 °C. Estimate it at 55 °C.">
+  <Answer>A 30 °C rise is three lots of 10 °C, so it doubles three times: $10 \times 2^3 = 80$ nA.</Answer>
+</Question>
+
+<Question n={4} prompt="Why can the '−1' in the diode equation be dropped in forward bias but not near v = 0?">
+  <Answer>
+    In forward bias $e^{v/nV_T}$ is huge (e.g. $e^{28}$ at 0.7 V), so subtracting 1 makes no difference. Near
+    $v = 0$, $e^{v/nV_T} \approx 1$, and the "−1" is what makes the current exactly zero at zero volts.
+  </Answer>
+</Question>

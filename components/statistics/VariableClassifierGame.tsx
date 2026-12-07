@@ -56,7 +56,7 @@ export default function VariableClassifierGame() {
           (quantitative), or does it just sort things into categories
           (qualitative)? Then ask the follow-up: for qualitative, is there a
           natural rank (ordinal) or not (nominal)? For quantitative, could a
-          value exist between any two values you'd measure (continuous), or
+          value exist between any two values you&apos;d measure (continuous), or
           are you always counting whole, separate units (discrete)? This is
           the actual group assignment from the course, made interactive.
         </p>
@@ -115,7 +115,7 @@ export default function VariableClassifierGame() {
               <button
                 type="button"
                 onClick={next}
-                className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+                className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
               >
                 {index + 1 === variableClassificationBank.length ? "See results" : "Next item"}
               </button>
@@ -130,7 +130,7 @@ export default function VariableClassifierGame() {
           <button
             type="button"
             onClick={restart}
-            className="px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+            className="px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors"
           >
             Restart
           </button>

@@ -55,7 +55,7 @@ export default function TruthTableSimulator() {
           combinations of p and q and false for others — or it might turn out to be true no
           matter what (a <strong>tautology</strong>), or false no matter what (a{" "}
           <strong>contradiction</strong>). A truth table simply checks every possible
-          combination, mechanically, so there's no doubt.
+          combination, mechanically, so there&apos;s no doubt.
         </p>
       </ExplainerBox>
 

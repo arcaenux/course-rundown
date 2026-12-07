@@ -75,15 +75,15 @@ export default function BusinessCycleSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= phases.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(phases.length - 1, i + 1)), 1400);
+    if (index >= phases.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= phases.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(phases.length - 1, i + 1));
+    }, 1400);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -117,7 +117,7 @@ export default function BusinessCycleSimulator() {
         <button
           type="button"
           onClick={play}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           ▶ Play the cycle
         </button>

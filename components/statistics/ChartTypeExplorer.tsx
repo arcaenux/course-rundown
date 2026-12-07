@@ -96,14 +96,16 @@ function PieChart() {
   const cx = width / 2;
   const cy = height / 2;
   const r = 100;
-  let cumulativeAngle = -Math.PI / 2;
+  // Start angle of each slice: the running total of the slices before it.
+  const startAngles = dist.classes.map(
+    (_, i) => -Math.PI / 2 + dist.classes.slice(0, i).reduce((sum, c) => sum + c.relativeFrequency * 2 * Math.PI, 0)
+  );
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-64">
       {dist.classes.map((c, i) => {
         const angle = c.relativeFrequency * 2 * Math.PI;
-        const startAngle = cumulativeAngle;
-        const endAngle = cumulativeAngle + angle;
-        cumulativeAngle = endAngle;
+        const startAngle = startAngles[i];
+        const endAngle = startAngle + angle;
         const x1 = cx + r * Math.cos(startAngle);
         const y1 = cy + r * Math.sin(startAngle);
         const x2 = cx + r * Math.cos(endAngle);

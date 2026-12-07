@@ -51,8 +51,8 @@ export default function ExamReview({
                   const isCorrect = optIndex === q.correctIndex;
                   const isChosen = optIndex === selected;
                   let style = "bg-card text-body border-card-border";
-                  if (isCorrect) style = "bg-success text-white border-success";
-                  else if (isChosen) style = "bg-error text-white border-error";
+                  if (isCorrect) style = "bg-success text-accent-contrast border-success";
+                  else if (isChosen) style = "bg-error text-accent-contrast border-error";
                   return (
                     <div
                       key={optIndex}

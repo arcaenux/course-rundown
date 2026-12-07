@@ -98,11 +98,12 @@ function useAutoPlay(length: number, delay: number) {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(length - 1, i + 1)), delay);
+    if (index >= length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= length - 1) setPlaying(false);
+      setIndex((i) => Math.min(length - 1, i + 1));
+    }, delay);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
@@ -152,12 +153,12 @@ export default function ArraySearchSortSimulator() {
           checking lockers one by one until you find what you want (or run out of lockers).{" "}
           <strong>Sorting</strong> means rearranging the values inside those lockers into order —
           bubble sort does this by repeatedly comparing two neighbours and swapping them if
-          they're the wrong way round, letting the biggest value &ldquo;bubble&rdquo; to the end
+          they&apos;re the wrong way round, letting the biggest value &ldquo;bubble&rdquo; to the end
           each pass.
         </p>
       </ExplainerBox>
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => {
@@ -165,7 +166,7 @@ export default function ArraySearchSortSimulator() {
             markInteracted();
           }}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-            mode === "search" ? "bg-accent text-white border-accent" : "bg-card text-body border-card-border hover:border-accent"
+            mode === "search" ? "bg-accent text-accent-contrast border-accent" : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >
           Linear search
@@ -177,7 +178,7 @@ export default function ArraySearchSortSimulator() {
             markInteracted();
           }}
           className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-            mode === "sort" ? "bg-accent text-white border-accent" : "bg-card text-body border-card-border hover:border-accent"
+            mode === "sort" ? "bg-accent text-accent-contrast border-accent" : "bg-card text-body border-card-border hover:border-accent"
           }`}
         >
           Bubble sort
@@ -203,20 +204,20 @@ export default function ArraySearchSortSimulator() {
             <button
               type="button"
               onClick={playSearch}
-              className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+              className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
             >
               ▶ Play search
             </button>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             {initialArray.map((val, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
+                  className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     searchStage.index === i
                       ? searchStage.found
-                        ? "border-success bg-success text-white"
+                        ? "border-success bg-success text-accent-contrast"
                         : "border-accent bg-card text-heading"
                       : "border-card-border bg-card text-body"
                   }`}
@@ -268,18 +269,18 @@ export default function ArraySearchSortSimulator() {
           <button
             type="button"
             onClick={playSort}
-            className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+            className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
           >
             ▶ Play bubble sort
           </button>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             {sortStage.arr.map((val, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
+                  className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     i >= sortStage.sortedFrom
-                      ? "border-success bg-success text-white"
+                      ? "border-success bg-success text-accent-contrast"
                       : sortStage.compare && (sortStage.compare[0] === i || sortStage.compare[1] === i)
                       ? "border-accent-warm bg-accent-warm-bg text-heading"
                       : "border-card-border bg-card text-body"

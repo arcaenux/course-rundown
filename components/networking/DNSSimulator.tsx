@@ -91,15 +91,15 @@ export default function DNSSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(stages.length - 1, i + 1)), 1300);
+    if (index >= stages.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(stages.length - 1, i + 1));
+    }, 1300);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -136,7 +136,7 @@ export default function DNSSimulator() {
       <button
         type="button"
         onClick={play}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         ▶ Play DNS resolution
       </button>
@@ -162,7 +162,7 @@ export default function DNSSimulator() {
               )}
               <div
                 className={`rounded-xl border-2 px-3 py-2 text-xs font-mono text-center transition-colors ${
-                  stage.talkingTo === s.key ? "border-accent bg-accent text-white" : "border-card-border bg-card text-heading"
+                  stage.talkingTo === s.key ? "border-accent bg-accent text-accent-contrast" : "border-card-border bg-card text-heading"
                 }`}
               >
                 {s.label}

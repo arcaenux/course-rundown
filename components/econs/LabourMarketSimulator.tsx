@@ -97,7 +97,7 @@ export default function LabourMarketSimulator() {
             type="button"
             onClick={() => selectScenario(s.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              scenarioId === s.id ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+              scenarioId === s.id ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
             }`}
           >
             {s.label}

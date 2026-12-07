@@ -53,7 +53,7 @@ export default function PasscoCheatsheet({
               onClick={() => setActiveSection(null)}
               className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 activeSection === null
-                  ? "bg-accent text-white border-accent"
+                  ? "bg-accent text-accent-contrast border-accent"
                   : "bg-card text-body border-card-border hover:border-accent"
               }`}
             >
@@ -69,7 +69,7 @@ export default function PasscoCheatsheet({
                   onClick={() => setActiveSection(s.id)}
                   className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                     activeSection === s.id
-                      ? "bg-accent text-white border-accent"
+                      ? "bg-accent text-accent-contrast border-accent"
                       : "bg-card text-body border-card-border hover:border-accent"
                   }`}
                 >

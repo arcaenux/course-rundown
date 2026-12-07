@@ -22,8 +22,8 @@ interface Stage {
 
 const chipStyles: Record<string, string> = {
   FRAME: "bg-secondary text-white",
-  IP: "bg-accent-warm text-white",
-  TCP: "bg-accent text-white",
+  IP: "bg-accent-warm text-accent-contrast",
+  TCP: "bg-accent text-accent-contrast",
   DATA: "bg-heading text-white",
 };
 
@@ -143,17 +143,15 @@ export default function EncapsulationSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
+    if (index >= stages.length - 1) return;
     timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
       setIndex((i) => Math.min(stages.length - 1, i + 1));
     }, 1200);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -228,7 +226,7 @@ export default function EncapsulationSimulator() {
         <button
           type="button"
           onClick={play}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
         >
           ▶ Play the full journey
         </button>

@@ -120,7 +120,7 @@ export default function PracticeBankQuestionCard({
           type="button"
           onClick={submitMulti}
           disabled={picked.size === 0}
-          className="px-6 py-2 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Submit selection
         </button>

@@ -1,0 +1,42 @@
+// Total number of practice questions across every bank. Server-only: imported by
+// the home page (a Server Component), so none of these banks ship to the browser.
+import "server-only";
+import { examBank } from "./examBank";
+import { passcoBank } from "./passcoBank";
+import { mcqBank } from "./mcqBank";
+import { codeCompletionBank } from "./cpp/codeCompletionBank";
+import { networkingQuizBank } from "./networking/quizBank";
+import { csm152PracticeBank } from "./networking/practiceBank";
+import { networkingMcqBank } from "./networking/mcqBank";
+import { midsemBank } from "./networking/midsemBank";
+import { econsExamBank } from "./econs/examBank";
+import { econsPasscoBank } from "./econs/passcoBank";
+import { econsMcqBank } from "./econs/mcqBank";
+import { discreteMathsQuizBank } from "./discreteMaths/quizBank";
+import { discreteMathsPasscoBank } from "./discreteMaths/passcoBank";
+import { discreteMathsMcqBank } from "./discreteMaths/mcqBank";
+import { statisticsExamBank } from "./statistics/examBank";
+import { statisticsMcqBank } from "./statistics/mcqBank";
+import { commSkillsPastQuestions } from "./commSkills/pastQuestions";
+import { commSkillsConceptQuestions } from "./commSkills/conceptBank";
+
+export const totalQuestionCount = [
+  examBank,
+  passcoBank,
+  mcqBank,
+  codeCompletionBank,
+  networkingQuizBank,
+  csm152PracticeBank,
+  networkingMcqBank,
+  midsemBank,
+  econsExamBank,
+  econsPasscoBank,
+  econsMcqBank,
+  discreteMathsQuizBank,
+  discreteMathsPasscoBank,
+  discreteMathsMcqBank,
+  statisticsExamBank,
+  statisticsMcqBank,
+  commSkillsPastQuestions,
+  commSkillsConceptQuestions,
+].reduce((sum, bank) => sum + bank.length, 0);

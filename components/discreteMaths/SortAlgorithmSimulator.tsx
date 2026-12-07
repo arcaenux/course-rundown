@@ -76,7 +76,7 @@ export default function SortAlgorithmSimulator() {
         <p>
           Bubble sort walks left to right and swaps any adjacent out-of-order pair, letting the
           largest unsorted value &ldquo;bubble&rdquo; to the end each pass. Insertion sort instead
-          grows a sorted prefix one element at a time, sliding each new element left until it's in
+          grows a sorted prefix one element at a time, sliding each new element left until it&apos;s in
           the right spot — like sorting a hand of playing cards. Step through both on the same
           array (Rosen 3.1, Examples 4 &amp; 5).
         </p>
@@ -138,7 +138,7 @@ export default function SortAlgorithmSimulator() {
           type="button"
           onClick={() => go(1)}
           disabled={clampedIndex === frames.length - 1}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next ▶
         </button>

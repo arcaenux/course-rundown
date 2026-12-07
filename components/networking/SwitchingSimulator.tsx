@@ -76,15 +76,15 @@ export default function SwitchingSimulator() {
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= stages.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    timeoutRef.current = setTimeout(() => setIndex((i) => Math.min(stages.length - 1, i + 1)), 1300);
+    if (index >= stages.length - 1) return;
+    timeoutRef.current = setTimeout(() => {
+      // Stop on the last step from the timer, not synchronously in the effect.
+      if (index + 1 >= stages.length - 1) setPlaying(false);
+      setIndex((i) => Math.min(stages.length - 1, i + 1));
+    }, 1300);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, index]);
 
   function play() {
@@ -112,8 +112,8 @@ export default function SwitchingSimulator() {
         <p>
           A switch is like a smart mail room clerk with no directory at first. Every time mail
           comes FROM an office, the clerk notes down &ldquo;oh, that office is behind this
-          door&rdquo; — that's how the table gets built, just by watching senders, not by asking
-          anyone directly. If a delivery's destination isn't in the notebook yet, the only safe
+          door&rdquo; — that&apos;s how the table gets built, just by watching senders, not by asking
+          anyone directly. If a delivery&apos;s destination isn&apos;t in the notebook yet, the only safe
           option is to slip a copy under every other door and let the right office keep it.
         </p>
       </ExplainerBox>
@@ -121,7 +121,7 @@ export default function SwitchingSimulator() {
       <button
         type="button"
         onClick={play}
-        className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+        className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors"
       >
         ▶ Play switching &amp; MAC learning
       </button>
@@ -132,7 +132,7 @@ export default function SwitchingSimulator() {
             <div
               key={p.n}
               className={`rounded-xl border-2 px-2 sm:px-3 py-2 text-xs font-mono text-center transition-colors ${
-                stage.activePorts.includes(p.n) ? "border-accent bg-accent text-white" : "border-card-border bg-card text-heading"
+                stage.activePorts.includes(p.n) ? "border-accent bg-accent text-accent-contrast" : "border-card-border bg-card text-heading"
               }`}
             >
               <div className="font-semibold">Port {p.n}</div>

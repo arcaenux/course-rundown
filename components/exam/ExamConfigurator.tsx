@@ -58,7 +58,7 @@ export default function ExamConfigurator({
       {history.length > 0 && (
         <div className="rounded-2xl border border-card-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-accent text-white text-xs font-semibold px-3 py-1">
+            <span className="rounded-full bg-accent text-accent-contrast text-xs font-semibold px-3 py-1">
               Level {level}
             </span>
             <span className="text-sm text-secondary">{xp} XP earned across all attempts</span>
@@ -168,7 +168,7 @@ export default function ExamConfigurator({
           type="button"
           onClick={handleStart}
           disabled={topics.size === 0 || availableCount === 0}
-          className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Start exam
         </button>

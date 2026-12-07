@@ -68,7 +68,7 @@ export default function PhillipsCurveSimulator() {
             type="button"
             onClick={() => selectPoint(i)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              index === i ? "bg-accent text-white" : "bg-muted text-body hover:text-accent"
+              index === i ? "bg-accent text-accent-contrast" : "bg-muted text-body hover:text-accent"
             }`}
           >
             U={p.u}%
@@ -77,7 +77,7 @@ export default function PhillipsCurveSimulator() {
         <button
           type="button"
           onClick={toggleShift}
-          className="px-3 py-1.5 rounded-full bg-accent-warm text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+          className="px-3 py-1.5 rounded-full bg-accent-warm text-accent-contrast text-xs font-semibold hover:opacity-90 transition-opacity"
         >
           {shiftOut ? "Undo stagflation shift" : "Shift curve out (stagflation)"}
         </button>

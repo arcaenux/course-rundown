@@ -81,8 +81,8 @@ export default function AccessControlGrid() {
                         className={`w-full rounded-full px-3 py-1.5 text-sm font-medium border transition-colors ${
                           isSelected
                             ? cell.allowed
-                              ? "bg-success text-white border-success"
-                              : "bg-error text-white border-error"
+                              ? "bg-success text-accent-contrast border-success"
+                              : "bg-error text-accent-contrast border-error"
                             : cell.allowed
                             ? "bg-card text-success border-success/40 hover:border-success"
                             : "bg-card text-error border-error/40 hover:border-error"

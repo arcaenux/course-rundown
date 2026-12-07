@@ -1,57 +1,88 @@
 @import "tailwindcss";
 
-/* The theme-init script in layout.tsx always sets an explicit data-theme
-   attribute (from localStorage, or resolved from system preference), so a
-   plain attribute selector is enough — this also makes Tailwind's dark:
-   variant usable for one-off cases (e.g. fixed decorative hues) beyond the
-   --color-* tokens below. */
+/* The theme-init script in app/layout.tsx always sets an explicit data-theme
+   attribute (saved choice, or the system preference), so an attribute selector
+   is enough and Tailwind's dark: variant follows it too. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* ─── Design tokens ─────────────────────────────────────────────────────────
+   Every colour, radius and shadow used by the UI comes from here. Components
+   use the Tailwind names generated in @theme below (bg-card, text-heading …). */
 :root {
-  --page: #f5f4fb;
-  --muted: #edebf8;
+  --page: #f6f5fb;
+  --muted: #eeecf8;
   --card: #ffffff;
-  --card-border: #e3e0f2;
-  --heading: #1a1625;
-  --body: #4a4458;
-  --secondary: #857e99;
-  --accent: #0056d2;
-  --accent-hover: #00419e;
-  --accent-warm: #f59e0b;
+  --card-border: #e1ddf0;
+  --heading: #17141f;
+  --body: #3f3a4d;
+  --secondary: #625b73; /* ≥ 4.5:1 on --page and --card */
+  --accent: #0b57d0;
+  --accent-hover: #0842a0;
+  --accent-contrast: #ffffff;
+  --accent-bg: #e8f0fe;
+  --accent-warm: #b45309;
   --accent-warm-bg: #fef3e2;
   --success: #15803d;
-  --error: #d93025;
+  --success-bg: #e7f6ec;
+  --error: #c5221f;
   --error-bg: #fce8e6;
+  --warning: #a15c07;
+  --warning-bg: #fff4dc;
+  --info: #0b57d0;
+  --info-bg: #e8f0fe;
   --code-bg: #f6f8fa;
-  /* code-bg stays a fixed light "island" in both themes (see below), so text
-     placed on it needs its own fixed-dark colors instead of --heading/--body/
-     --secondary/--success/--error, which flip to light in dark mode and would
-     become unreadable against a background that never darkens. */
-  --code-text: #1a1625;
-  --code-text-secondary: #6b6478;
-  --code-success: #15803d;
-  --code-success-bg: #dcfce7;
-  --code-error: #d93025;
-  --code-error-bg: #fce8e6;
+  --code-text: #1f2328;
+  --code-text-secondary: #59636e;
+  --code-success: #116329;
+  --code-success-bg: #dafbe1;
+  --code-error: #b3261e;
+  --code-error-bg: #ffebe9;
+  --focus: #0b57d0;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgb(23 20 31 / 0.06);
+  --shadow-md: 0 10px 24px rgb(23 20 31 / 0.08);
+  --shadow-lg: 0 24px 60px rgb(23 20 31 / 0.18);
+  --header-height: 4rem;
+  color-scheme: light;
 }
 
-/* Dark palette — code-bg is intentionally NOT overridden here, so code blocks
-   (tuned for a light syntax theme) stay a consistent light "island" in both modes. */
 :root[data-theme="dark"] {
-  --page: #131120;
-  --muted: #1a1729;
-  --card: #1e1b2e;
-  --card-border: #322c47;
+  --page: #121019;
+  --muted: #1b1826;
+  --card: #1e1b2b;
+  --card-border: #343047;
   --heading: #f3f1fa;
-  --body: #cac4dd;
-  --secondary: #948da6;
-  --accent: #5b93ff;
-  --accent-hover: #7ba5ff;
+  --body: #d0cbe0;
+  --secondary: #a8a1bb;
+  --accent: #7aa7ff;
+  --accent-hover: #9dbcff;
+  --accent-contrast: #0b1020;
+  --accent-bg: rgb(122 167 255 / 0.14);
   --accent-warm: #ffb454;
-  --accent-warm-bg: rgba(255, 180, 84, 0.14);
+  --accent-warm-bg: rgb(255 180 84 / 0.14);
   --success: #4ade80;
+  --success-bg: rgb(74 222 128 / 0.12);
   --error: #f87171;
-  --error-bg: rgba(248, 113, 113, 0.14);
+  --error-bg: rgb(248 113 113 / 0.14);
+  --warning: #fbbf24;
+  --warning-bg: rgb(251 191 36 / 0.12);
+  --info: #7aa7ff;
+  --info-bg: rgb(122 167 255 / 0.14);
+  --code-bg: #161b22;
+  --code-text: #e6edf3;
+  --code-text-secondary: #9198a1;
+  --code-success: #56d364;
+  --code-success-bg: rgb(46 160 67 / 0.18);
+  --code-error: #ff7b72;
+  --code-error-bg: rgb(248 81 73 / 0.18);
+  --focus: #9dbcff;
+  --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-md: 0 10px 24px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -64,11 +95,18 @@
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-bg: var(--accent-bg);
   --color-accent-warm: var(--accent-warm);
   --color-accent-warm-bg: var(--accent-warm-bg);
   --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --color-error: var(--error);
   --color-error-bg: var(--error-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
   --color-code-bg: var(--code-bg);
   --color-code-text: var(--code-text);
   --color-code-text-secondary: var(--code-text-secondary);
@@ -77,17 +115,164 @@
   --color-code-error: var(--code-error);
   --color-code-error-bg: var(--code-error-bg);
 
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+html {
+  /* Keeps anchored headings and focused elements clear of the sticky header (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
 body {
   background-color: var(--page);
   color: var(--body);
   font-family: var(--font-sans);
+  /* Long unbroken strings (e.g. "a/b/c/d", IP addresses) wrap instead of widening the page. */
+  overflow-wrap: break-word;
+}
+
+/* Form controls have a large built-in minimum width; let them shrink inside flex rows on phones. */
+input,
+select,
+textarea {
+  min-width: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Shiki dual-theme code ─────────────────────────────────────────────────
+   Shiki writes light colours inline and dark ones as --shiki-dark variables. */
+[data-theme="dark"] .shiki,
+[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+/* ─── Lesson typography ─────────────────────────────────────────────────────
+   Styles Markdown written in lessons. Interactive components keep their own
+   classes, so these rules only target elements MDX generates from Markdown. */
+@layer components {
+  .prose-lesson {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--body);
+  }
+  .prose-lesson > * + * {
+    margin-top: 1.25rem;
+  }
+  .prose-lesson h2 {
+    margin-top: 3rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 650;
+    color: var(--heading);
+  }
+  .prose-lesson h3 {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .prose-lesson h4 {
+    margin-top: 1.5rem;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .prose-lesson a:not([class]) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-lesson strong {
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .prose-lesson ul:not([class]) {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .prose-lesson ol:not([class]) {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .prose-lesson li + li {
+    margin-top: 0.4rem;
+  }
+  .prose-lesson :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--muted);
+    color: var(--heading);
+  }
+  .prose-lesson pre {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--card-border);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .prose-lesson table:not([class]) {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .prose-lesson table:not([class]) th,
+  .prose-lesson table:not([class]) td {
+    border: 1px solid var(--card-border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-lesson table:not([class]) th {
+    background: var(--muted);
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .prose-lesson blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    color: var(--secondary);
+  }
+  .prose-lesson .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
+  .prose-lesson hr {
+    border-color: var(--card-border);
+    margin: 2.5rem 0;
+  }
 }

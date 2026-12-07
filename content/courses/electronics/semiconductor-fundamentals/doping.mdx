@@ -1,0 +1,175 @@
+---
+title: "Doping: n-type and p-type semiconductors"
+slug: doping
+course: electronics
+module: semiconductor-fundamentals
+order: 3
+summary: "Adding tiny, controlled amounts of impurity turns silicon into n-type or p-type material. Learn donors, acceptors, majority and minority carriers, and the mass-action law np = ni²."
+objectives:
+  - "Explain how a pentavalent donor creates n-type silicon and a trivalent acceptor creates p-type silicon"
+  - "Place donor and acceptor levels on the energy band diagram"
+  - "Identify majority and minority carriers in each type"
+  - "Use np = ni² to find carrier concentrations in doped silicon"
+estimatedMinutes: 30
+prerequisites: ["electronics/semiconductor-fundamentals/intrinsic-semiconductors"]
+tags: ["doping", "extrinsic", "donor", "acceptor", "n-type", "p-type", "majority carrier", "minority carrier", "mass-action law"]
+sourceSlides:
+  - "ELECTRO1-Basic semiconductor theory2021std.pdf"
+  - "Basic semiconductor theory2025 2.pptx"
+---
+
+## What doping is
+
+**Doping** is adding very small, well-controlled amounts of impurity atoms to a semiconductor. A doped semiconductor is
+called **extrinsic**. Doping lets us set the resistivity over a very wide range, and it gives us material where **one
+kind of carrier dominates**.
+
+For silicon (group IV), the impurities come from **group III** and **group V** of the periodic table.
+
+It takes very little: silicon has about $5 \times 10^{22}$ atoms/cm³, and typical doping levels are about
+$10^{15}$ atoms/cm³, roughly one impurity atom for every 50 million silicon atoms.
+
+## n-type: donor impurities (group V)
+
+1. A **pentavalent** atom (group V: **phosphorus P, arsenic As, antimony Sb**) replaces a silicon atom in the crystal.
+2. It has **five** outer electrons. Four form covalent bonds with neighbouring silicon atoms.
+3. The fifth electron is not in a bond, so very little energy frees it. It becomes a free electron.
+4. The impurity atom has **donated** an electron, so it is called a **donor**. Having lost that electron it is a fixed
+   **positive ion**. The crystal as a whole stays electrically neutral.
+
+The result is **n-type** silicon: *n* for the negative charge of the extra electrons.
+
+## p-type: acceptor impurities (group III)
+
+1. A **trivalent** atom (group III: **boron B, aluminium Al, gallium Ga, indium In**) replaces a silicon atom.
+2. It has only **three** outer electrons, so one bond is incomplete: there is a **vacancy**.
+3. Little energy is needed for a nearby electron to move into that vacancy. This leaves a hole where the electron came
+   from, and that hole can move on through the crystal.
+4. The impurity **accepts** an electron, so it is called an **acceptor**, and it becomes a fixed **negative ion**.
+
+The result is **p-type** silicon, where holes (positive carriers) dominate.
+
+<Graph
+  title="Which impurity makes which type"
+  description="Group V donors (phosphorus, arsenic, antimony) added to silicon make n-type material, where electrons are the majority carriers. Group III acceptors (boron, aluminium, gallium, indium) make p-type material, where holes are the majority carriers."
+  direction="vertical"
+  height={320}
+  nodes={[
+    { id: "si", label: "Pure silicon", detail: "group IV, 4 valence e⁻", row: 0, col: 1 },
+    { id: "v", label: "Add group V", detail: "P, As, Sb (donors)", row: 1, col: 0 },
+    { id: "iii", label: "Add group III", detail: "B, Al, Ga, In (acceptors)", row: 1, col: 2 },
+    { id: "n", label: "n-type", detail: "majority: electrons", row: 2, col: 0 },
+    { id: "p", label: "p-type", detail: "majority: holes", row: 2, col: 2 },
+  ]}
+  edges={[
+    { from: "si", to: "v" },
+    { from: "si", to: "iii" },
+    { from: "v", to: "n", label: "extra electron" },
+    { from: "iii", to: "p", label: "missing electron" },
+  ]}
+/>
+
+## Donor and acceptor levels on the band diagram
+
+- A donor's extra electron sits at an energy level $E_D$ **just below the conduction band**: about **0.045 eV** below
+  $E_C$ for phosphorus. Very little energy lifts it into the conduction band.
+- An acceptor creates an empty level $E_A$ **just above the valence band**: about **0.044 eV** above $E_V$ for boron.
+  Valence electrons easily move up into it, leaving holes behind.
+
+Both gaps are far smaller than silicon's 1.1–1.2 eV band gap, which is why nearly every dopant atom is ionised at room
+temperature.
+
+## Majority and minority carriers
+
+| | n-type | p-type |
+| --- | --- | --- |
+| Majority carriers | electrons | holes |
+| Minority carriers | holes (thermally generated) | electrons (thermally generated) |
+
+- The **majority** carrier concentration is set by the **impurity** and does not depend on temperature.
+- The **minority** carrier concentration is **strongly affected by temperature**, because minority carriers come from
+  thermal generation.
+- If the temperature gets high enough, thermally generated carriers outnumber the dopant carriers and the material
+  behaves like an intrinsic semiconductor again.
+
+## The mass-action law: np = ni²
+
+In thermal equilibrium, the product of electron and hole concentrations is **always** equal to $n_i^2$, whatever the
+doping:
+
+$$
+n\,p = n_i^2
+$$
+
+So adding electrons (donors) **reduces** the number of holes, and the other way round. With donor concentration
+$N_D \gg n_i$ (n-type) or acceptor concentration $N_A \gg n_i$ (p-type):
+
+| | Majority | Minority |
+| --- | --- | --- |
+| n-type | $n_n \approx N_D$ | $p_n = \dfrac{n_i^2}{N_D}$ |
+| p-type | $p_p \approx N_A$ | $n_p = \dfrac{n_i^2}{N_A}$ |
+
+<Callout type="example" title="Hole concentration in n-type silicon (from the slides, after C. Hu)">
+
+**Question.** What is the hole concentration in n-type silicon with $10^{15}\ \text{cm}^{-3}$ donors? Use
+$n_i = 1.5 \times 10^{10}\ \text{cm}^{-3}$.
+
+1. Nearly every donor gives one free electron: $n \approx N_D = 10^{15}\ \text{cm}^{-3}$.
+2. Use $np = n_i^2$: $p = \dfrac{n_i^2}{n} = \dfrac{(1.5 \times 10^{10})^2}{10^{15}} = \dfrac{2.25 \times 10^{20}}{10^{15}}$.
+3. $p = 2.25 \times 10^{5}\ \text{cm}^{-3}$.
+
+Doping has raised the electron count by about $10^{5}$ times and **lowered** the hole count by the same factor.
+(Hu's original uses $n_i \approx 10^{10}$, which gives $p = 10^{5}\ \text{cm}^{-3}$.)
+
+If the temperature then rises by 60 °C, $n$ stays at $10^{15}$ (set by doping), but $n_i$ rises, so $p$ increases by a
+factor of about 2300.
+
+</Callout>
+
+<Callout type="mistake" title="Saying n-type silicon is negatively charged">
+The "n" refers to the **majority carrier**, not the overall charge. Every free electron came from a neutral donor atom
+that is now a positive ion, so the material is still **electrically neutral**.
+</Callout>
+
+<Callout type="mistake" title="Using np = ni² when a voltage is applied">
+The law holds in **thermal equilibrium** only. Once an external voltage drives current (as in a biased diode), the
+carrier concentrations near the junction no longer obey it.
+</Callout>
+
+## Summary
+
+- Doping adds tiny, controlled amounts of group III or group V atoms to silicon.
+- Group V **donors** (P, As, Sb) → **n-type**: free electrons are the majority carriers. Donor level about 0.045 eV
+  below $E_C$.
+- Group III **acceptors** (B, Al, Ga, In) → **p-type**: holes are the majority carriers. Acceptor level about 0.044 eV
+  above $E_V$.
+- Majority concentration ≈ doping level (temperature-independent); minority concentration comes from $np = n_i^2$ and
+  rises with temperature.
+- Doped silicon conducts far better than intrinsic silicon, and p–n junctions are made from it.
+
+## Practice
+
+<Question n={1} prompt="Silicon is doped with arsenic. Is it n-type or p-type, and what is the majority carrier?">
+  <Answer>Arsenic is group V, a **donor**, so the silicon is **n-type** and **electrons** are the majority carrier.</Answer>
+</Question>
+
+<Question n={2} prompt="A p-type silicon wafer has p = 10¹⁷ cm⁻³. Using ni = 1.5 × 10¹⁰ cm⁻³, find n.">
+  <Answer>
+    $n = \dfrac{n_i^2}{p} = \dfrac{2.25 \times 10^{20}}{10^{17}} = 2.25 \times 10^{3}\ \text{cm}^{-3}$.
+    (With Hu's $n_i \approx 10^{10}$, $n = 10^{3}\ \text{cm}^{-3}$.)
+  </Answer>
+</Question>
+
+<Question n={3} prompt="Why does heating doped silicon change the minority-carrier concentration much more than the majority one?">
+  <Answer>
+    The majority concentration is fixed by the number of dopant atoms. The minority carriers come only from thermal
+    generation, so they follow $n_i^2$, which rises steeply with temperature.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="Why is boron called an acceptor?">
+  <Answer>
+    Boron has three valence electrons, so one bond is incomplete. It **accepts** an electron from a neighbouring bond
+    to complete it, becoming a negative ion and leaving a hole that can move.
+  </Answer>
+</Question>

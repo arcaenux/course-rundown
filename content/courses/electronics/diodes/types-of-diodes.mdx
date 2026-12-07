@@ -1,0 +1,124 @@
+---
+title: "Types of diodes"
+slug: types-of-diodes
+course: electronics
+module: diodes
+order: 4
+summary: "Rectifier, signal, Zener, light-emitting, photo- and varactor diodes: what each is optimised for and where it is used, plus how to size an LED's series resistor."
+objectives:
+  - "Name six types of diode and the property each one is designed around"
+  - "Match each diode type to a typical application"
+  - "Calculate a current-limiting resistor for an LED"
+estimatedMinutes: 15
+prerequisites: ["electronics/diodes/real-diode-characteristic"]
+tags: ["rectifier diode", "signal diode", "Zener diode", "LED", "photodiode", "varactor", "optoelectronics"]
+sourceSlides:
+  - "THE diode2023.pdf"
+  - "ELECTRO2-The diode2021.pdf"
+---
+
+## One junction, many jobs
+
+Most diode applications use the diode's ability to **pass current in one direction**. Others use a different property,
+such as its breakdown voltage, its light output or its capacitance. Each type of diode is built to make one of these
+properties as useful as possible.
+
+| Type | Designed for | Typical use |
+| --- | --- | --- |
+| **Rectifier diode** | Carrying the **high currents** needed in power supplies | Converting AC to DC in power supplies |
+| **Signal diode** | **Speed**, at low current | Low-current and switching circuits |
+| **Zener diode** | Conducting in **reverse** at a precise **breakdown voltage** | Voltage regulation in power supplies |
+| **Light-emitting diode (LED)** | Giving off **light** when electrons and holes recombine at a forward-biased junction | Displays, indicators, lighting |
+| **Photodiode** | Generating carriers from **light** | Detecting light |
+| **Varactor** | Acting as a **voltage-controlled capacitor** | Tuning circuits, voltage-controlled oscillators |
+
+## Rectifier diodes
+
+Every system that runs from the AC mains has an internal **DC power supply**. Rectifier diodes are its key building
+block: they convert the input sine wave into a **unipolar** (one-direction) output. See the
+[rectifiers lesson](/courses/electronics/diode-applications/rectifiers).
+
+## Signal diodes
+
+Optimised for **speed** rather than current. They are used in low-current and switching applications.
+
+## Zener diodes
+
+Designed to operate in the **breakdown region**: they conduct in reverse at a precise breakdown voltage $V_Z$, and the
+voltage stays nearly constant over a wide range of current. That makes them useful for simple **voltage regulation**.
+See the [filters and regulators lesson](/courses/electronics/diode-applications/filters-and-regulators).
+
+## Light-emitting diodes (LEDs)
+
+An LED is an **optoelectronic** device that produces light when current flows through it in the forward direction.
+
+- It is made from more exotic materials than ordinary silicon diodes, so its forward drop is typically about **2 V**
+  instead of about 0.6–0.7 V.
+- When an electron crosses the junction and recombines, it loses energy by emitting a **photon of light** rather than
+  by heating the lattice.
+- The **material sets the colour** (the frequency of the light).
+- The slides quote an efficiency of about **30%**, against about 10% for an incandescent bulb. LEDs also last longer
+  and use less power, which is why they have largely replaced incandescent sources.
+
+An LED **must have a current-limiting resistor in series**. Allow about **2 V** across the LED and aim for **1–10 mA**.
+
+<Callout type="example" title="Sizing an LED resistor">
+
+An LED is to run from a 5 V supply at 10 mA.
+
+1. Voltage across the resistor: $5 - 2 = 3\ \text{V}$.
+2. $R = \dfrac{3\ \text{V}}{10\ \text{mA}} = 300\ \Omega$.
+3. Choose the next standard value up (330 Ω), giving about 9 mA, still within 1–10 mA.
+
+</Callout>
+
+## Photodiodes
+
+Shining light on a semiconductor creates **electron–hole pairs**, which increases the number of free carriers and so
+its conductivity. Photodiodes are optimised to take advantage of this, so the current through them depends on the light
+falling on them.
+
+## Varactor diodes
+
+A reverse-biased junction's depletion region acts like the insulating gap of a capacitor, and its width changes with the
+reverse voltage. Varactors use this as a **voltage-controlled capacitor** rather than as a rectifier. They appear in
+parametric amplifiers and oscillators, and in **voltage-controlled oscillators** in phase-locked loops and frequency
+synthesisers. For example, TV tuners use varactors to tune to different stations electronically.
+
+<Callout type="mistake" title="Connecting an LED straight across a supply">
+Because current rises exponentially with voltage, an LED connected directly across a supply with no resistor will draw a
+huge current and burn out. The series resistor sets the current.
+</Callout>
+
+<Callout type="mistake" title="Mixing up LEDs and photodiodes">
+An LED turns **current into light** (forward biased). A photodiode turns **light into current** (light generates
+electron–hole pairs).
+</Callout>
+
+## Summary
+
+- **Rectifier:** high current, for power supplies. **Signal:** fast, low current, switching.
+- **Zener:** works in reverse breakdown at a precise voltage, for regulation.
+- **LED:** light from recombination; about 2 V drop; needs a series resistor; aim for 1–10 mA.
+- **Photodiode:** light → electron–hole pairs → current. **Varactor:** voltage-controlled capacitance, for tuning.
+
+## Practice
+
+<Question n={1} prompt="Which diode type would you choose for a 1 A power-supply rectifier, and which for a fast low-current switching circuit?">
+  <Answer>A **rectifier diode** for the 1 A supply (high current); a **signal diode** for fast low-current switching.</Answer>
+</Question>
+
+<Question n={2} prompt="Find the series resistor for an LED on a 9 V battery at 5 mA, assuming a 2 V LED drop.">
+  <Answer>$R = \dfrac{9 - 2}{5\ \text{mA}} = 1.4\ \text{k}\Omega$ (use 1.5 kΩ, giving about 4.7 mA).</Answer>
+</Question>
+
+<Question n={3} prompt="Which diode works deliberately in reverse breakdown, and why is that useful?">
+  <Answer>
+    The **Zener diode**. In breakdown its voltage stays almost constant over a wide range of current, so it can hold a
+    voltage steady: a simple regulator.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="What property of a varactor changes with the reverse voltage across it?">
+  <Answer>Its **capacitance**: the depletion width changes with reverse voltage, so the capacitance does too.</Answer>
+</Question>

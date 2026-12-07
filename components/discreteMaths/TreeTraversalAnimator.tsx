@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ExplainerBox from "../ExplainerBox";
 import { trackInteract } from "@/lib/track";
 
@@ -177,7 +177,7 @@ export default function TreeTraversalAnimator() {
           type="button"
           onClick={() => go(1)}
           disabled={clampedIndex === sequence.length - 1}
-          className="px-4 py-1.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-full bg-accent text-accent-contrast text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next ▶
         </button>

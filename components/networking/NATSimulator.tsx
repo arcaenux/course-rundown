@@ -42,7 +42,7 @@ export default function NATSimulator() {
           someone in the office calls out, the receptionist notes down &ldquo;extension 12 is on
           line 3,&rdquo; dials out using the single shared line, and when the reply comes back on
           line 3, correctly forwards it to extension 12 — even though the outside world only ever
-          saw one phone number for the whole building. That's exactly how a home router lets many
+          saw one phone number for the whole building. That&apos;s exactly how a home router lets many
           private devices (192.168.x.x) share one public IP address.
         </p>
       </ExplainerBox>
@@ -55,7 +55,7 @@ export default function NATSimulator() {
                 key={c}
                 type="button"
                 onClick={() => sendRequest(c)}
-                className="rounded-xl border-2 border-accent bg-card px-3 py-2 text-sm font-mono text-heading hover:bg-accent hover:text-white transition-colors"
+                className="rounded-xl border-2 border-accent bg-card px-3 py-2 text-sm font-mono text-heading hover:bg-accent hover:text-accent-contrast transition-colors"
               >
                 {c} — send request
               </button>

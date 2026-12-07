@@ -46,8 +46,8 @@ export default function QuartilePercentileFinder() {
       <ExplainerBox title="Position tells you WHERE a value sits in the pack">
         <p>
           Quartiles split ranked data into 4 equal chunks, percentiles into 100. Q1 is the 25th
-          percentile, Q2 (the median) is the 50th, Q3 is the 75th. For grouped data, there's no
-          single "17th value" to point at directly — instead you interpolate: find the class that
+          percentile, Q2 (the median) is the 50th, Q3 is the 75th. For grouped data, there&apos;s no
+          single &quot;17th value&quot; to point at directly — instead you interpolate: find the class that
           contains the target rank, then estimate a fractional position inside it.
         </p>
       </ExplainerBox>
