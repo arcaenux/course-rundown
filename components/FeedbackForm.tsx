@@ -84,6 +84,7 @@ export default function FeedbackForm() {
             onChange={(e) => setComment(e.target.value)}
             placeholder="Your honest thoughts…"
             rows={4}
+            maxLength={2000}
             className="w-full rounded-xl border border-card-border px-3 py-2 text-sm"
           />
         </div>
