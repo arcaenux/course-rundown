@@ -1,0 +1,186 @@
+---
+title: "Diode circuit analysis: iterative, piecewise-linear and constant-drop"
+slug: diode-circuit-models
+course: electronics
+module: diodes
+order: 3
+summary: "Three ways to find the current and voltage in a diode circuit, all applied to the same 5 V, 1 kΩ example from the slides: iterative analysis, the piecewise-linear model and the constant-voltage-drop model."
+objectives:
+  - "Write the load-line equation for a diode in series with a resistor"
+  - "Solve a diode circuit by iteration using the decade rule"
+  - "Solve the same circuit with the piecewise-linear and constant-voltage-drop models"
+  - "Choose a model that is accurate enough for the job"
+estimatedMinutes: 35
+prerequisites: ["electronics/diodes/real-diode-characteristic"]
+tags: ["iterative analysis", "piecewise-linear model", "constant-voltage-drop model", "load line", "diode models"]
+sourceSlides:
+  - "ELECTRO2-The diode2021.pdf"
+  - "THE diode2023.pdf"
+---
+
+## The problem
+
+Because the diode equation is exponential, a circuit with a diode and a resistor can't be solved with one line of
+algebra. The slides solve **one example three ways**:
+
+> Find $I_D$ and $V_D$ for a diode in series with $R = 1\ \text{k}\Omega$ across $V_{\text{DD}} = 5\ \text{V}$. The diode
+> carries 1 mA at 0.7 V, and its voltage changes by **0.1 V for every decade** change in current.
+
+Kirchhoff's voltage law around the loop gives the **load-line** equation, which every method uses:
+
+$$
+V_{\text{DD}} = I_D R + V_D \quad\Rightarrow\quad I_D = \frac{V_{\text{DD}} - V_D}{R}
+$$
+
+"0.1 V per decade" means $2.3nV_T = 0.1$ V (so this diode has $n \approx 2$).
+
+## Method 1: iterative analysis
+
+Alternate between the load line and the diode's decade rule until the numbers stop changing.
+
+The diode rule: $V_2 = V_1 + 0.1 \log_{10}\dfrac{I_2}{I_1}$.
+
+<Callout type="example" title="Iteration">
+
+**Start:** guess $V_D = 0.7$ V.
+
+**Iteration 1**
+
+1. Load line: $I_D = \dfrac{5 - 0.7}{1\ \text{k}\Omega} = 4.3\ \text{mA}$.
+2. Diode rule, from (0.7 V, 1 mA) to 4.3 mA: $V_D = 0.7 + 0.1 \log_{10}\dfrac{4.3}{1} = 0.763\ \text{V}$.
+
+**Iteration 2**
+
+1. Load line: $I_D = \dfrac{5 - 0.763}{1\ \text{k}\Omega} = 4.237\ \text{mA}$.
+2. Diode rule, from (0.763 V, 4.3 mA): $V_D = 0.763 + 0.1 \log_{10}\dfrac{4.237}{4.3} = 0.762\ \text{V}$.
+
+The values barely changed, so stop. **$I_D = 4.237$ mA, $V_D = 0.762$ V.**
+
+</Callout>
+
+<Chart
+  title="The iterative solution converging on the intersection of the load line and the diode curve"
+  description="The load line falls from 5 mA at 0 volts towards 0 mA at 5 volts; near the operating point it is almost flat around 4.2 to 4.3 milliamps. The diode curve, which passes through 1 mA at 0.7 volts and rises 0.1 volts per decade, crosses the load line at about 0.762 volts and 4.24 milliamps."
+  series={[
+    { name: "Load line I = (5 − V)/1 kΩ", data: [[0.6, 4.4], [0.65, 4.35], [0.7, 4.3], [0.75, 4.25], [0.8, 4.2], [0.85, 4.15]] },
+    { name: "Diode: 1 mA at 0.7 V, 0.1 V/decade", data: [[0.6, 0.1], [0.65, 0.316], [0.7, 1], [0.72, 1.585], [0.74, 2.512], [0.76, 3.981], [0.77, 5.012], [0.78, 6.31]], smooth: true },
+  ]}
+  xLabel="Diode voltage V_D (V)"
+  yLabel="Current I_D (mA)"
+  xMin={0.6}
+  xMax={0.85}
+  yMin={0}
+  yMax={7}
+  markers={[{ x: 0.762, label: "0.762 V" }]}
+  height={300}
+/>
+
+## Method 2: the piecewise-linear model
+
+Replace the curve with **two straight lines**:
+
+$$
+i_D = 0 \ \ \text{for } v_D \le V_{D0}, \qquad i_D = \frac{v_D - V_{D0}}{r_D} \ \ \text{for } v_D \ge V_{D0}
+$$
+
+So a conducting diode is modelled as a **battery $V_{D0}$ in series with a small resistance $r_D$**. $V_{D0}$ is where the
+straight line meets the voltage axis and $r_D$ is the inverse of its slope. The slides use $V_{D0} = 0.65$ V and
+$r_D = 20\ \Omega$.
+
+<Callout type="example" title="Piecewise-linear solution">
+
+Loop equation with the battery-plus-resistor model:
+
+1. $I_D = \dfrac{V_{\text{DD}} - V_{D0}}{R + r_D} = \dfrac{5 - 0.65}{1\ \text{k}\Omega + 0.02\ \text{k}\Omega} = 4.26\ \text{mA}$.
+2. $V_D = V_{D0} + I_D r_D = 0.65 + 4.26\ \text{mA} \times 20\ \Omega = 0.735\ \text{V}$.
+
+</Callout>
+
+## Method 3: the constant-voltage-drop model
+
+The quickest model: a conducting diode is just a **0.7 V drop** (a battery, no resistance).
+
+<Callout type="example" title="Constant-voltage-drop solution">
+$I_D = \dfrac{5 - 0.7}{1\ \text{k}\Omega} = 4.3\ \text{mA}$, with $V_D = 0.7$ V.
+</Callout>
+
+## Comparing the three
+
+| Method | $I_D$ | $V_D$ | Effort |
+| --- | --- | --- | --- |
+| Iterative (exponential model) | 4.237 mA | 0.762 V | Most work |
+| Piecewise-linear | 4.26 mA | 0.735 V | Medium |
+| Constant 0.7 V drop | 4.3 mA | 0.7 V | One line |
+
+<Chart
+  title="Current predicted by each method"
+  description="A bar chart: iterative 4.237 mA, piecewise-linear 4.26 mA, constant drop 4.3 mA. They differ by less than 2 percent."
+  xType="category"
+  categories={["Iterative", "Piecewise-linear", "Constant drop"]}
+  series={[{ name: "I_D (mA)", type: "bar", data: [4.237, 4.26, 4.3] }]}
+  yLabel="I_D (mA)"
+  yMin={4}
+  yMax={4.35}
+  height={240}
+/>
+
+All three currents agree within about 1.5%, because the supply (5 V) is much bigger than the diode drop. In design,
+**rapid** analysis with a simple model is what you need; for final confirmation, engineers use a circuit simulator such
+as **SPICE**.
+
+<Mermaid
+  caption="Which model to use."
+  description="A decision flow. If the supply voltage is much larger than 0.7 volts and you need a quick answer, use the constant-drop model. If you need the diode voltage more accurately, use the piecewise-linear model. If you need the most accurate hand answer, iterate with the exponential model. For final confirmation, simulate in SPICE."
+  chart={`flowchart TD
+  Q{"How accurate must it be?"}
+  Q -- "quick estimate, V_DD ≫ 0.7 V" --> C["Constant 0.7 V drop"]
+  Q -- "better V_D" --> P["Piecewise-linear (V_D0 + r_D)"]
+  Q -- "best by hand" --> I["Iterate with the exponential model"]
+  Q -- "final design check" --> S["SPICE simulation"]`}
+/>
+
+<Callout type="mistake" title="Stopping the iteration after the first step">
+The first iteration gives $I_D = 4.3$ mA, but that came from the **guessed** $V_D = 0.7$ V. You must recompute the
+current with the improved $V_D$ (0.763 V) and check the result has settled.
+</Callout>
+
+<Callout type="mistake" title="Forgetting r_D in the loop">
+In the piecewise-linear model the diode's $r_D$ is in series with $R$, so the current is
+$(V_{\text{DD}} - V_{D0}) / (R + r_D)$, not $(V_{\text{DD}} - V_{D0}) / R$.
+</Callout>
+
+## Summary
+
+- Load line: $I_D = (V_{\text{DD}} - V_D)/R$.
+- **Iterative:** guess $V_D$, get $I_D$ from the load line, update $V_D$ with the decade rule, repeat until it settles.
+  Example: 4.237 mA, 0.762 V.
+- **Piecewise-linear:** diode = $V_{D0}$ in series with $r_D$. Example ($V_{D0} = 0.65$ V, $r_D = 20\ \Omega$): 4.26 mA, 0.735 V.
+- **Constant drop:** diode = 0.7 V. Example: 4.3 mA.
+- Use the simplest model that is accurate enough.
+
+## Practice
+
+<Question n={1} prompt="Using the constant-voltage-drop model, find I_D for V_DD = 12 V and R = 2.2 kΩ.">
+  <Answer>$I_D = \dfrac{12 - 0.7}{2.2\ \text{k}\Omega} = 5.14\ \text{mA}$.</Answer>
+</Question>
+
+<Question n={2} prompt="Repeat Q1 with the piecewise-linear model (V_D0 = 0.65 V, r_D = 20 Ω). Also find V_D.">
+  <Answer>
+    $I_D = \dfrac{12 - 0.65}{2200 + 20} = \dfrac{11.35}{2220} = 5.11\ \text{mA}$;
+    $V_D = 0.65 + 5.11\ \text{mA} \times 20\ \Omega = 0.752\ \text{V}$.
+  </Answer>
+</Question>
+
+<Question n={3} prompt="For the slides' example, do one iteration starting from V_D = 0.8 V instead of 0.7 V. Where does it head?">
+  <Answer>
+    $I_D = (5 - 0.8)/1\ \text{k}\Omega = 4.2$ mA. Then from (0.7 V, 1 mA):
+    $V_D = 0.7 + 0.1\log_{10}(4.2) = 0.762$ V. It reaches the same answer: the iteration converges from either side.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="When would the constant-drop model give a badly wrong answer?">
+  <Answer>
+    When the supply voltage is **small**, close to the diode drop (for example $V_{\text{DD}} = 1$ V). Then the exact value
+    of $V_D$ is a large fraction of the supply, and a small error in $V_D$ makes a big error in the current.
+  </Answer>
+</Question>

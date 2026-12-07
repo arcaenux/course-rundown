@@ -1,0 +1,137 @@
+---
+title: "Intrinsic semiconductors and carrier concentration"
+slug: intrinsic-semiconductors
+course: electronics
+module: semiconductor-fundamentals
+order: 2
+summary: "Pure silicon: how heat creates electron–hole pairs, why generation and recombination balance, and how to calculate the intrinsic carrier concentration ni."
+objectives:
+  - "Describe thermal generation and recombination of electron–hole pairs"
+  - "Explain why n = p = ni in an intrinsic semiconductor"
+  - "Use ni² = BT³ exp(−Eg/kT) to estimate ni"
+  - "Explain why a semiconductor's resistance falls as temperature rises"
+estimatedMinutes: 25
+prerequisites: ["electronics/semiconductor-fundamentals/energy-bands"]
+tags: ["intrinsic", "electron-hole pair", "generation", "recombination", "ni", "thermal equilibrium"]
+sourceSlides:
+  - "ELECTRO1-Basic semiconductor theory2021std.pdf"
+  - "Basic semiconductor theory2025 2.pptx"
+---
+
+## What "intrinsic" means
+
+An **intrinsic semiconductor** is one that has **not been doped**: pure silicon is the standard example. All of its
+free carriers come from the silicon itself.
+
+## Generation and recombination
+
+1. **At low temperature** all covalent bonds are intact. No electrons are free, so the conductivity is zero.
+2. **At room temperature** there is enough thermal energy to break some bonds. Each broken bond produces **one free
+   electron and one hole**: an **electron–hole pair (EHP)**. This is **generation**.
+3. A free electron can wander through the crystal. A hole attracts a neighbouring bonded electron; when that electron
+   moves in, the hole has effectively moved. Both movements carry current.
+4. Sometimes a free electron falls back into a hole and both disappear. This is **recombination**.
+
+<Mermaid
+  caption="Generation and recombination balance each other in thermal equilibrium."
+  description="A cycle: a covalent bond absorbs thermal energy and breaks, generating a free electron and a hole. The free electron and hole later recombine, restoring the bond. In thermal equilibrium the generation rate equals the recombination rate."
+  chart={`flowchart LR
+  B["Intact covalent bond"] -- "thermal energy (generation)" --> P["Free electron + hole"]
+  P -- "recombination" --> B`}
+/>
+
+<Callout type="definition" title="Thermal equilibrium">
+Steady state with no extra energy source (no applied voltage, no light). Generation and recombination still happen,
+but **their rates are equal**, so the electron and hole concentrations stay constant.
+</Callout>
+
+Because carriers are always created in pairs, an intrinsic semiconductor has equal numbers of each:
+
+$$
+n = p = n_i
+$$
+
+where $n$ is the free-electron concentration, $p$ the hole concentration and $n_i$ the **intrinsic carrier
+concentration** (carriers per cm³).
+
+## How many carriers? The ni formula
+
+The slides give
+
+$$
+n_i^2 = B\,T^3\,e^{-E_g/kT}
+$$
+
+| Symbol | Meaning | Value for silicon |
+| --- | --- | --- |
+| $B$ | Material-dependent constant | $1.08 \times 10^{31}\ \text{K}^{-3}\,\text{cm}^{-6}$ |
+| $T$ | Absolute temperature | kelvin |
+| $E_g$ | Band gap | 1.1–1.2 eV (see the band-gap lesson) |
+| $k$ | Boltzmann's constant | $8.62 \times 10^{-5}\ \text{eV/K}$ |
+
+For silicon at **300 K** (room temperature) this gives $n_i \approx 1.5 \times 10^{10}\ \text{cm}^{-3}$.
+
+<Callout type="example" title="Checking ni for silicon at 300 K">
+
+1. $kT = 8.62 \times 10^{-5} \times 300 = 0.02586\ \text{eV}$.
+2. Take $E_g = 1.1\ \text{eV}$: $E_g / kT = 1.1 / 0.02586 \approx 42.5$, so $e^{-42.5} \approx 3.4 \times 10^{-19}$.
+3. $T^3 = 300^3 = 2.7 \times 10^{7}$.
+4. $n_i^2 = 1.08 \times 10^{31} \times 2.7 \times 10^{7} \times 3.4 \times 10^{-19} \approx 9.8 \times 10^{19}$.
+5. $n_i = \sqrt{9.8 \times 10^{19}} \approx 1.0 \times 10^{10}\ \text{cm}^{-3}$.
+
+That is the same order of magnitude as the quoted $1.5 \times 10^{10}$. The answer is **very sensitive** to $E_g$:
+using $E_g = 1.2\ \text{eV}$ instead gives about $1.4 \times 10^{9}$. In exams, use the constants given in the
+question.
+
+</Callout>
+
+Silicon has about $5 \times 10^{22}$ atoms per cm³, so at room temperature **fewer than one atom in a trillion**
+contributes a free electron. That is why pure silicon conducts so poorly.
+
+## Temperature makes it conduct better
+
+The exponential term means $n_i$ rises **very quickly** with temperature (another slide gives
+$n_i \approx 1.08 \times 10^{10}$ at 300 K and $1.54 \times 10^{15}$ at 600 K, from a slightly different formula).
+More carriers means more current, so the **resistance of an intrinsic semiconductor decreases as temperature
+increases**. This is a **negative temperature coefficient**, the opposite of a metal.
+
+<Callout type="mistake" title="Mixing up ni and ni²">
+The formula gives $n_i^2$. Forgetting the square root at the end gives an answer around $10^{20}$, which is wildly too
+large. If your $n_i$ for silicon is not around $10^{10}\ \text{cm}^{-3}$ at room temperature, check this first.
+</Callout>
+
+## The problem with intrinsic material
+
+Thermally generated carriers are **few**, so very little current flows. For real devices we need far more carriers,
+and we need to control their number. That is what **doping** does, which is the next lesson.
+
+## Summary
+
+- Intrinsic = pure, undoped semiconductor.
+- Heat breaks bonds and creates **electron–hole pairs**. Recombination removes them. In thermal equilibrium the two
+  rates are equal.
+- In intrinsic material $n = p = n_i$, with $n_i^2 = BT^3 e^{-E_g/kT}$. For Si at 300 K, $n_i \approx 1.5 \times 10^{10}\ \text{cm}^{-3}$.
+- $n_i$ rises sharply with temperature, so resistance falls: a negative temperature coefficient.
+
+## Practice
+
+<Question n={1} prompt="In intrinsic silicon at 300 K, what is the hole concentration p?">
+  <Answer>
+    $p = n_i \approx 1.5 \times 10^{10}\ \text{cm}^{-3}$. Carriers are created in pairs, so $p = n$.
+  </Answer>
+</Question>
+
+<Question n={2} prompt="State what happens to the generation and recombination rates in thermal equilibrium.">
+  <Answer>They are **equal**, so the carrier concentrations do not change even though both processes continue.</Answer>
+</Question>
+
+<Question n={3} prompt="Why does the resistance of a piece of pure silicon fall when it is heated?">
+  <Answer>
+    Heating breaks more covalent bonds, so $n_i$ (and therefore the number of free electrons and holes) rises
+    sharply. More carriers means more current for the same voltage: lower resistance.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="Using ni = 1.5 × 10¹⁰ cm⁻³, compute the product n·p for intrinsic silicon at 300 K.">
+  <Answer>$n p = n_i^2 = (1.5 \times 10^{10})^2 = 2.25 \times 10^{20}\ \text{cm}^{-6}$.</Answer>
+</Question>

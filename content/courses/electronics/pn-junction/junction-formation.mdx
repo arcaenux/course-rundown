@@ -1,0 +1,141 @@
+---
+title: "How a p–n junction forms"
+slug: junction-formation
+course: electronics
+module: pn-junction
+order: 1
+summary: "Join p-type and n-type silicon and four things happen: diffusion, a space-charge region, drift, and equilibrium. The result is a depletion layer with a built-in barrier voltage."
+objectives:
+  - "Describe the four steps that form a p–n junction: diffusion, space charge, drift and equilibrium"
+  - "Explain why the depletion region has no free carriers"
+  - "Explain why the diffusion and drift currents are equal on open circuit"
+  - "Quote the typical barrier voltage and depletion width for silicon"
+estimatedMinutes: 25
+prerequisites: ["electronics/semiconductor-fundamentals/doping"]
+tags: ["p–n junction", "diffusion", "drift", "depletion region", "barrier potential", "space charge", "Fermi level"]
+sourceSlides:
+  - "ELECTRO1-Basic semiconductor theory2021std.pdf"
+  - "Basic semiconductor theory2025 2.pptx"
+---
+
+## The junction
+
+A **p–n junction** is the boundary formed where p-type and n-type silicon meet in a single crystal. It is the heart of
+the diode and of nearly every other semiconductor device. Here we look at the junction on **open circuit**: nothing
+connected to it.
+
+## Four steps to equilibrium
+
+<Mermaid
+  caption="The four steps in forming a p–n junction."
+  description="A flow of four steps. One, diffusion: majority carriers cross the boundary. Two, space charge: uncovered fixed ions form a charged depletion region. Three, drift: the region's electric field sweeps minority carriers back across. Four, equilibrium: diffusion current equals drift current."
+  chart={`flowchart LR
+  A["1 · Diffusion<br/>majority carriers cross"] --> B["2 · Space charge<br/>fixed ions uncovered"]
+  B --> C["3 · Drift<br/>field sweeps minority carriers"]
+  C --> D["4 · Equilibrium<br/>I_D = I_S"]`}
+/>
+
+### 1. Diffusion
+
+The p side has many holes and the n side has many free electrons. Carriers spread from where they are concentrated to
+where they are scarce, so **holes diffuse from p to n** and **electrons diffuse from n to p**. Both movements are a
+current from the p side to the n side: the **diffusion current** $I_D$.
+
+### 2. Space charge region
+
+- Electrons leaving the n side uncover **fixed positive donor ions** near the junction.
+- Holes leaving the p side (or, equivalently, electrons filling holes there) uncover **fixed negative acceptor ions**.
+
+So a thin layer forms with **positive charge on the n side** and **negative charge on the p side**. It contains no free
+electrons or holes: it is **depleted** of free carriers, hence the name **depletion region** (or depletion layer).
+Outside it, both sides are still neutral.
+
+### 3. Drift
+
+The fixed charges set up an **electric field** across the depletion region, pointing from the n side to the p side.
+This field opposes further diffusion: it sets up a **potential barrier** $V_0$.
+
+The same field **sweeps minority carriers** across the junction: holes thermally generated on the n side and electrons
+on the p side. This is the **drift current** $I_S$, flowing in the opposite direction to $I_D$.
+
+### 4. Equilibrium
+
+The process is self-correcting:
+
+- If $I_D$ exceeds $I_S$, more ions are uncovered, the depletion layer **widens**, $V_0$ **rises** and $I_D$ falls.
+- If $I_S$ exceeds $I_D$, less charge is uncovered, the layer **narrows**, $V_0$ **falls** and $I_D$ rises.
+
+It settles when the two currents are equal. With no external circuit there can be no net current, so
+
+$$
+I_D = I_S \quad \text{(open circuit)}
+$$
+
+## Size of the barrier and the depletion region
+
+For silicon, the figures in the Sedra/Smith slides are:
+
+| Quantity | Typical value |
+| --- | --- |
+| Barrier (built-in) voltage $V_0$ | 0.6 – 0.8 V |
+| Depletion width $W_{\text{dep}}$ | 0.1 – 1 µm |
+
+The barrier depends on doping: $V_0 = V_T \ln\!\left(\dfrac{N_A N_D}{n_i^2}\right)$, where $V_T$ is the thermal
+voltage (about 25 mV at room temperature).
+
+<Callout type="note" title="Different barrier values on different slides">
+One slide (based on older textbook text) says the barrier is "of the order of 0.1 to 0.3 V". The Sedra/Smith slides
+give 0.6–0.8 V for silicon, which matches the ~0.7 V a silicon diode needs before it conducts well. Use the value your
+lecturer asks for.
+</Callout>
+
+## The energy band view
+
+The **Fermi level** has the same value throughout a system in equilibrium. Before joining, the Fermi level is near the
+conduction band in n-type material and near the valence band in p-type material. After joining, the bands **bend**
+across the junction so that the Fermi levels line up. The size of that bend is the barrier $qV_0$ that electrons on the
+n side must climb to reach the p side.
+
+<Callout type="mistake" title="Thinking the depletion region is empty of charge">
+It is empty of **free carriers** (mobile electrons and holes), but it is full of **fixed ions**: positive donors on the
+n side and negative acceptors on the p side. Those fixed charges create the electric field.
+</Callout>
+
+<Callout type="mistake" title="Getting the currents backwards">
+Diffusion is driven by **majority** carriers moving down a concentration gradient. Drift is driven by the junction's
+field acting on **minority** carriers. They flow in opposite directions.
+</Callout>
+
+## Summary
+
+- Joining p- and n-type silicon causes **diffusion** of majority carriers across the boundary.
+- This uncovers fixed ions, forming a **depletion region** with a built-in field and barrier $V_0$.
+- The field causes a **drift** current of minority carriers in the opposite direction.
+- At **equilibrium** on open circuit, $I_D = I_S$. For silicon $V_0 \approx 0.6\text{–}0.8$ V and
+  $W_{\text{dep}} \approx 0.1\text{–}1$ µm.
+- In band terms, the Fermi level is flat across the junction and the bands bend by $qV_0$.
+
+## Practice
+
+<Question n={1} prompt="Which side of the depletion region carries positive charge, and why?">
+  <Answer>
+    The **n side**. Electrons have diffused away, leaving the fixed donor atoms as **positive ions**.
+  </Answer>
+</Question>
+
+<Question n={2} prompt="On open circuit, the diffusion current across a junction is 2 nA. What is the drift current?">
+  <Answer>
+    **2 nA in the opposite direction.** With no external circuit the net current must be zero, so $I_S = I_D$.
+  </Answer>
+</Question>
+
+<Question n={3} prompt="If diffusion current briefly exceeds drift current, what happens to the depletion width and barrier voltage?">
+  <Answer>
+    More fixed charge is uncovered, so the depletion region **widens** and $V_0$ **increases**. That reduces diffusion
+    until $I_D = I_S$ again.
+  </Answer>
+</Question>
+
+<Question n={4} prompt="Name the four steps in forming a p–n junction, in order.">
+  <Answer>Diffusion → space charge region → drift → equilibrium.</Answer>
+</Question>

@@ -1,0 +1,186 @@
+---
+title: "Filters and voltage regulators"
+slug: filters-and-regulators
+course: electronics
+module: diode-applications
+order: 2
+summary: "Smoothing rectified DC with a capacitor-input filter, then holding it steady with a Zener regulator or an IC regulator (78XX, 79XX, LM317)."
+objectives:
+  - "Explain how a capacitor-input filter reduces ripple"
+  - "Describe what makes a Zener diode a voltage regulator and size its series resistor"
+  - "Read a 78XX/79XX part number and state its input headroom requirement"
+  - "Calculate the output of an LM317 adjustable regulator"
+estimatedMinutes: 35
+prerequisites: ["electronics/diode-applications/rectifiers"]
+tags: ["filter", "capacitor-input filter", "ripple", "voltage regulator", "Zener regulator", "IC regulator", "7805", "LM317"]
+sourceSlides:
+  - "ELECTRO3-Rectifier_circuits.pdf"
+---
+
+import RectifierExplorer from "@/components/electronics/RectifierExplorer";
+
+## Smoothing out the bumps: the capacitor-input filter
+
+Even a full-wave rectifier gives a bumpy output. Putting a **capacitor across the load** smooths it.
+
+A capacitor stores charge. It acts like a **reservoir** that supplies current to the load during the low spots:
+
+1. **Charging:** as the rectified voltage rises towards its peak, the diode conducts and charges the capacitor up to
+   the peak voltage.
+2. **Discharging:** after the peak, the input falls faster than the capacitor can discharge, so the diode is reverse
+   biased and turns off. The capacitor alone supplies the load, and its voltage falls slowly.
+3. At the next peak the diode conducts again and **tops the capacitor up**.
+
+The small up-and-down that remains is the **ripple**. The slower the capacitor discharges (a larger load time constant
+$R_L C$), the smaller the ripple.
+
+<Callout type="tip" title="Try it">
+In the explorer below, tick **Capacitor-input filter** and move the R·C slider. Compare half-wave and bridge at the
+same R·C: the full-wave output is topped up **twice as often**, so its ripple is smaller.
+</Callout>
+
+<RectifierExplorer />
+
+The voltage regulator then smooths out the ripple that remains.
+
+## Why regulate?
+
+A filtered supply still has ripple, and its output changes when the mains voltage changes or the load draws more
+current. A **voltage regulator** holds the output steady.
+
+## The Zener regulator
+
+A Zener diode in reverse breakdown keeps an almost constant voltage $V_Z$ over a wide range of current. The **high
+slope** of its breakdown characteristic (a large change in current for a tiny change in voltage) is what makes it a
+decent regulator. Zener diodes can be bought with specific breakdown voltages. They are good for **rough** regulation
+in non-critical applications.
+
+**Circuit:** $V_{\text{in}}$ → series resistor $R_1$ → output node. The Zener (reverse biased) and the load $R_{\text{load}}$ are
+both connected from the output node to ground, so $V_{\text{out}} = V_Z$.
+
+<Graph
+  title="Zener regulator: where the current goes"
+  description="The input voltage drives current through the series resistor R1 to the output node. At the output node the current splits: some goes through the Zener diode to ground, and the rest goes through the load resistor to ground. The output voltage equals the Zener voltage."
+  direction="vertical"
+  height={330}
+  nodes={[
+    { id: "vin", label: "V_in", detail: "unregulated", row: 0, col: 1 },
+    { id: "r1", label: "R₁", detail: "series resistor", row: 1, col: 1 },
+    { id: "out", label: "Output node", detail: "V_out = V_Z", row: 2, col: 1 },
+    { id: "z", label: "Zener", detail: "carries I_Z", row: 3, col: 0 },
+    { id: "rl", label: "R_load", detail: "carries V_out / R_load", row: 3, col: 2 },
+  ]}
+  edges={[
+    { from: "vin", to: "r1" },
+    { from: "r1", to: "out", label: "(V_in − V_out)/R₁" },
+    { from: "out", to: "z" },
+    { from: "out", to: "rl" },
+  ]}
+/>
+
+**Condition for it to work:** keep some minimum current $I_Z$ (say a few mA) flowing through the Zener. The current
+through $R_1$ must supply both the Zener and the load:
+
+$$
+\frac{V_{\text{in}} - V_{\text{out}}}{R_1} = I_Z + \frac{V_{\text{out}}}{R_{\text{load}}}
+$$
+
+Since everything else is known, this sets the requirement on $R_1$.
+
+<Callout type="example" title="Sizing R1">
+
+$V_{\text{in}} = 12$ V, a 5.1 V Zener, a 1 kΩ load, and we want at least $I_Z = 5$ mA in the Zener.
+
+1. Load current: $\dfrac{5.1\ \text{V}}{1\ \text{k}\Omega} = 5.1\ \text{mA}$.
+2. Current needed through $R_1$: $5 + 5.1 = 10.1\ \text{mA}$.
+3. $R_1 = \dfrac{12 - 5.1}{10.1\ \text{mA}} = \dfrac{6.9}{10.1\ \text{mA}} = 683\ \Omega$.
+
+Choose a slightly **smaller** standard value (e.g. 680 Ω) so the Zener gets at least 5 mA.
+
+</Callout>
+
+<Callout type="warning" title="When the Zener stops regulating">
+If the load current rises too much, there isn't enough current left for the Zener. The output node drops **below
+breakdown**, the Zener switches off, and you are left with just a voltage divider of $R_1$ and the load: no
+regulation.
+</Callout>
+
+## IC regulators
+
+An **integrated circuit (IC)** regulator can trim a ripply voltage down to a precise, rock-steady value. ICs are whole
+circuits (resistors, capacitors, diodes, transistors and often Zeners) in one small package.
+
+### Fixed regulators: 78XX and 79XX
+
+- **LM78XX** gives a **positive** output; **LM79XX** gives a **negative** output.
+- **XX is the voltage:** 7805 is +5 V, 7815 is +15 V, 7915 is −15 V.
+- The input typically needs to be **more than 3 V above** the regulated output.
+
+### Adjustable regulators: LM317 and LM337
+
+The **LM317** (positive) and **LM337** (negative) are versatile adjustable regulators: 1.2–37 V output and up to 1.5 A.
+Two resistors set the output:
+
+$$
+V_{\text{out}} = 1.25\left(1 + \frac{R_2}{R_1}\right) + I_{\text{adj}} R_2
+$$
+
+$I_{\text{adj}}$ is a small current out of the adjust pin; the $I_{\text{adj}}R_2$ term is often small enough to ignore in a first
+estimate.
+
+<Callout type="example" title="LM317 output">
+
+$R_1 = 240\ \Omega$, $R_2 = 720\ \Omega$, ignoring $I_{\text{adj}}$:
+
+$V_{\text{out}} = 1.25\left(1 + \dfrac{720}{240}\right) = 1.25 \times 4 = 5.0\ \text{V}$.
+
+</Callout>
+
+<Callout type="note" title="Check the datasheet">
+On some regulator packages the metal housing is **not** ground. Always check the pin-out on the datasheet before
+mounting one on a heat sink.
+</Callout>
+
+<Callout type="mistake" title="Feeding a 7805 from 6 V">
+A 78XX regulator needs its input more than about 3 V above its output. A 7805 needs roughly 8 V or more at the
+**lowest point of the ripple**, not just at the peak.
+</Callout>
+
+## Summary
+
+- **Capacitor-input filter:** charges to the peak, then supplies the load between peaks. A larger $R_L C$ means less
+  ripple; full-wave ripple is smaller than half-wave.
+- **Zener regulator:** $V_{\text{out}} = V_Z$, with $\dfrac{V_{\text{in}} - V_{\text{out}}}{R_1} = I_Z + \dfrac{V_{\text{out}}}{R_{\text{load}}}$. It needs a
+  minimum Zener current and stops regulating if the load takes too much.
+- **78XX / 79XX:** fixed positive / negative; XX = volts; input more than 3 V above output.
+- **LM317 / LM337:** adjustable 1.2–37 V, up to 1.5 A; $V_{\text{out}} = 1.25(1 + R_2/R_1) + I_{\text{adj}}R_2$.
+
+## Practice
+
+<Question n={1} prompt="What output does a 7912 give?">
+  <Answer>**−12 V** (79XX is the negative series; XX = 12).</Answer>
+</Question>
+
+<Question n={2} prompt="What is the minimum input voltage for a 7815?">
+  <Answer>More than about **18 V** (the input must be more than 3 V above the 15 V output).</Answer>
+</Question>
+
+<Question n={3} prompt="An LM317 has R1 = 240 Ω. What R2 gives 12 V (ignore I_adj)?">
+  <Answer>
+    $12 = 1.25(1 + R_2/240)$ → $1 + R_2/240 = 9.6$ → $R_2 = 8.6 \times 240 = 2064\ \Omega$ (about 2.1 kΩ).
+  </Answer>
+</Question>
+
+<Question n={4} prompt="A Zener regulator has Vin = 15 V, V_Z = 9 V, R_load = 900 Ω and needs I_Z ≥ 4 mA. Find the largest R1.">
+  <Answer>
+    Load current $= 9/900 = 10$ mA. Total $= 14$ mA. $R_1 = \dfrac{15 - 9}{14\ \text{mA}} = 429\ \Omega$; use a smaller
+    standard value such as 390 Ω.
+  </Answer>
+</Question>
+
+<Question n={5} prompt="Why does increasing the filter capacitor reduce the ripple?">
+  <Answer>
+    A larger capacitor stores more charge, so it discharges more slowly into the load between peaks. The voltage falls
+    less before the next peak tops it up: smaller ripple.
+  </Answer>
+</Question>

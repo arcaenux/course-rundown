@@ -1,0 +1,197 @@
+---
+title: "Rectifiers: half-wave, centre-tapped and bridge"
+slug: rectifiers
+course: electronics
+module: diode-applications
+order: 1
+summary: "How diodes turn AC into one-direction DC: the DC power supply chain, the half-wave rectifier, the centre-tapped and bridge full-wave rectifiers, and how to choose a diode's peak inverse voltage (PIV)."
+objectives:
+  - "Explain why electronic equipment needs a DC power supply and name its stages"
+  - "Trace current through half-wave, centre-tapped and bridge rectifiers on each half-cycle"
+  - "Calculate the peak output voltage allowing for diode drops"
+  - "Explain peak inverse voltage and choose a diode with a safe PIV rating"
+estimatedMinutes: 35
+prerequisites: ["electronics/diodes/diode-circuit-models"]
+tags: ["rectifier", "half-wave", "full-wave", "centre-tapped", "bridge rectifier", "PIV", "peak inverse voltage", "DC power supply"]
+sourceSlides:
+  - "ELECTRO3-Rectifier_circuits.pdf"
+  - "INTRODUCTORY ELECTRONICS (ML360).pdf"
+---
+
+import RectifierExplorer from "@/components/electronics/RectifierExplorer";
+
+## AC and DC
+
+| | Direct current (DC) | Alternating current (AC) |
+| --- | --- | --- |
+| Flow | One direction (unidirectional) | Changes direction cyclically |
+| Sources | Batteries, dynamos, **rectified AC** | Alternators, the mains in houses |
+| Shape | Usually constant | Usually a sine wave |
+| Typical use | Low voltages | High voltages, power distribution |
+
+For a sine wave of peak $V_p$, the RMS value is $V_{\text{RMS}} = \dfrac{V_p}{\sqrt{2}}$.
+
+AC is a good way to **distribute** power, but most electronic devices need **DC**. Simple loads like bulbs, toasters,
+heaters and fans don't care about polarity. Devices built from diodes and transistors do, which is why battery
+orientation matters. Diodes **rectify** the AC: they let it through in one direction only.
+
+## The DC power supply
+
+Every system that runs from the mains has an internal DC power supply:
+
+<Graph
+  title="The stages of a DC power supply"
+  description="AC mains feeds a transformer, which changes the voltage. The rectifier turns AC into pulsating DC. The filter smooths the pulses into DC with ripple. The regulator removes the remaining ripple and holds the output steady for the load."
+  height={220}
+  nodes={[
+    { id: "ac", label: "AC mains", detail: "sine wave" },
+    { id: "tx", label: "Transformer", detail: "steps voltage down" },
+    { id: "rect", label: "Rectifier", detail: "pulsating DC" },
+    { id: "filt", label: "Filter", detail: "DC with ripple" },
+    { id: "reg", label: "Regulator", detail: "steady DC" },
+  ]}
+  edges={[
+    { from: "ac", to: "tx" },
+    { from: "tx", to: "rect" },
+    { from: "rect", to: "filt" },
+    { from: "filt", to: "reg" },
+  ]}
+/>
+
+This lesson covers the **rectifier**. The next lesson covers the **filter** and **regulator**.
+
+## The half-wave rectifier
+
+One diode in series with the load resistor.
+
+1. **Positive half-cycle:** the diode is **forward biased** and conducts, so current flows through the load and the
+   load voltage follows the input (minus the diode drop).
+2. **Negative half-cycle:** the diode is **reverse biased**. No current flows, so the load voltage is **zero**.
+
+With the constant-drop model, the peak output is
+
+$$
+V_{p(\text{out})} = V_{p(\text{in})} - 0.7\ \text{V}
+$$
+
+The output is a series of positive half-sine pulses at the **same frequency** as the input. It wastes half of every
+cycle and is very bumpy: far from a good DC source.
+
+## Peak inverse voltage (PIV)
+
+When choosing a diode for a rectifier, two ratings matter:
+
+1. **Current handling:** set by the largest current the diode is expected to conduct.
+2. **Peak inverse voltage (PIV):** the largest reverse voltage the diode must withstand **without breaking down**.
+
+It is prudent to choose a diode whose reverse breakdown voltage is **at least 50% greater** than the expected PIV.
+
+<Callout type="example" title="PIV of a half-wave rectifier">
+
+At the negative peak of the input, the diode is off, so no current flows and the load voltage is 0. The whole input
+voltage appears across the diode:
+
+$$
+\text{PIV} = V_{p(\text{in})}
+$$
+
+For a 17 V peak input, PIV = 17 V. With the 50% margin, choose a diode rated for at least $1.5 \times 17 = 25.5$ V.
+
+</Callout>
+
+## Full-wave rectifiers
+
+A full-wave rectifier passes current to the load in the **same direction on both half-cycles**, so it uses the whole
+input cycle. The output pulses come **twice per input cycle**: twice the input frequency.
+
+### Centre-tapped (CT) full-wave rectifier
+
+The transformer's secondary winding is **centre tapped**, giving two equal voltages across its two halves. Two diodes
+are used.
+
+1. **Positive half-cycle:** the top of the secondary is positive. **D1** is forward biased and **D2** reverse biased.
+   Current flows through D1 and the load.
+2. **Negative half-cycle:** the bottom of the secondary is positive. **D2** is forward biased and **D1** reverse
+   biased. Current flows through D2 and the load **in the same direction**.
+
+Only one diode conducts at a time, so the output peak is (half the secondary peak) − 0.7 V.
+
+### Bridge full-wave rectifier
+
+Four diodes in a bridge, with no centre tap needed.
+
+1. **One half-cycle:** one pair of opposite diodes conducts (the slides label them A and D).
+2. **Other half-cycle:** the other pair conducts (B and C).
+
+Either way, current flows through the load in the same direction. Because **two diodes** are always in the current
+path:
+
+$$
+V_{p(\text{out})} = V_{p(\text{in})} - 1.4\ \text{V}
+$$
+
+<Mermaid
+  caption="The three rectifiers compared."
+  description="Half-wave: one diode, conducts on half the cycle, output frequency equals input frequency, one diode drop. Centre-tapped full-wave: two diodes and a centre-tapped transformer, one diode drop, output at twice the input frequency. Bridge full-wave: four diodes, two diode drops, output at twice the input frequency, no centre tap needed."
+  chart={`flowchart LR
+  subgraph HW["Half-wave"]
+    h["1 diode · half of each cycle<br/>f_out = f_in · 1 drop (0.7 V)"]
+  end
+  subgraph CT["Centre-tapped full-wave"]
+    c["2 diodes + CT transformer<br/>f_out = 2 f_in · 1 drop"]
+  end
+  subgraph BR["Bridge full-wave"]
+    b["4 diodes, no centre tap<br/>f_out = 2 f_in · 2 drops (1.4 V)"]
+  end`}
+/>
+
+<RectifierExplorer />
+
+### PIV of the full-wave rectifiers (derived from the circuits)
+
+- **Bridge:** the two non-conducting diodes are each connected across the input, so each sees about $V_{p(\text{in})}$ in
+  reverse: PIV ≈ $V_{p(\text{out})} + 0.7$ V.
+- **Centre-tapped:** when D1 conducts, the cathode of D2 sits at the output peak while its anode is at the opposite
+  peak of the other half-winding, so D2 sees about **twice** the half-winding peak: PIV ≈ $2V_{p(\text{out})} + 0.7$ V.
+
+The centre-tapped circuit needs diodes with roughly double the PIV rating of a bridge for the same output.
+
+<Callout type="mistake" title="Forgetting the second diode drop in a bridge">
+In a bridge, current always passes through **two** diodes, so subtract **1.4 V**, not 0.7 V, from the peak input.
+</Callout>
+
+<Callout type="mistake" title="Choosing a diode with PIV rating exactly equal to the expected PIV">
+Supply voltages vary and spikes happen. Choose a diode whose breakdown rating is at least **50% above** the expected PIV.
+</Callout>
+
+## Summary
+
+- AC is easy to distribute; electronics need DC. A DC power supply is transformer → rectifier → filter → regulator.
+- **Half-wave:** one diode, conducts on positive half-cycles; $V_{p(\text{out})} = V_{p(\text{in})} - 0.7$ V; PIV = $V_{p(\text{in})}$.
+- **Centre-tapped full-wave:** two diodes, one conducting per half-cycle; output at twice the input frequency.
+- **Bridge full-wave:** four diodes, two conducting per half-cycle; $V_{p(\text{out})} = V_{p(\text{in})} - 1.4$ V.
+- Choose diodes by **current** and **PIV**, with PIV rating at least 50% above the expected value.
+
+## Practice
+
+<Question n={1} prompt="A half-wave rectifier has a 15 V peak input. Find the peak output with a silicon diode, and the PIV.">
+  <Answer>$V_{p(\text{out})} = 15 - 0.7 = 14.3$ V. PIV = $V_{p(\text{in})}$ = 15 V.</Answer>
+</Question>
+
+<Question n={2} prompt="A bridge rectifier is fed with a 12 V rms secondary. Find the peak output.">
+  <Answer>
+    $V_{p(\text{in})} = 12\sqrt{2} = 16.97$ V. $V_{p(\text{out})} = 16.97 - 1.4 = 15.57$ V ≈ 15.6 V.
+  </Answer>
+</Question>
+
+<Question n={3} prompt="The mains frequency is 50 Hz. What is the output pulse frequency of a half-wave and of a full-wave rectifier?">
+  <Answer>Half-wave: **50 Hz**. Full-wave (CT or bridge): **100 Hz**, two pulses per input cycle.</Answer>
+</Question>
+
+<Question n={4} prompt="The expected PIV in a circuit is 40 V. What minimum reverse breakdown rating should the diode have?">
+  <Answer>At least 50% more: $1.5 \times 40 = 60$ V.</Answer>
+</Question>
+
+<Question n={5} prompt="In a centre-tapped rectifier, which diode conducts when the bottom end of the secondary is positive?">
+  <Answer>**D2** (the lower diode). D1 is reverse biased. Current still flows through the load in the same direction.</Answer>
+</Question>
