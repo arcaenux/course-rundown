@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/lesson/Breadcrumbs";
-import PageHeader from "@/components/layout/PageHeader";
+import CourseIcon from "@/components/course/CourseIcon";
 import CourseProgress from "@/components/course/CourseProgress";
 import ModuleList from "@/components/course/ModuleList";
 import LegacyHashRedirect from "@/components/lesson/LegacyHashRedirect";
@@ -27,17 +27,45 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
   if (!course) notFound();
   const lessons = getCourseLessons(course);
   const modulesWithLessons = course.modules.filter((m) => m.lessons.length > 0);
+  const minutes = lessons.reduce((n, l) => n + l.estimatedMinutes, 0);
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <LegacyHashRedirect map={getLegacyAnchorMap(course)} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Courses", href: "/courses" }, { label: course.title }]} />
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-10">
-          <PageHeader eyebrow={course.code ?? course.tagline} title={course.title}>
-            {course.description}
-          </PageHeader>
+          <header className="relative overflow-hidden rounded-[var(--radius-lg)] border border-card-border bg-card p-6 shadow-[var(--shadow-sm)] sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <span data-tint={course.icon} className="course-tile flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-md)]">
+                <CourseIcon name={course.icon} size={28} />
+              </span>
+              <div className="min-w-0 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
+                  {course.code ? `${course.code} · ${course.tagline}` : course.tagline}
+                </p>
+                <h1 className="text-3xl font-bold tracking-tight text-heading sm:text-4xl">{course.title}</h1>
+                <p className="max-w-3xl text-lg leading-relaxed text-body">{course.description}</p>
+                <ul className="flex flex-wrap gap-2 pt-1 text-xs font-medium text-secondary" aria-label="Course at a glance">
+                  <li className="rounded-full bg-muted px-3 py-1">
+                    {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
+                  </li>
+                  {modulesWithLessons.length > 0 && (
+                    <li className="rounded-full bg-muted px-3 py-1">
+                      {modulesWithLessons.length} module{modulesWithLessons.length === 1 ? "" : "s"}
+                    </li>
+                  )}
+                  {minutes > 0 && <li className="rounded-full bg-muted px-3 py-1">about {Math.round(minutes / 60)} h of study</li>}
+                  {course.practice.length > 0 && (
+                    <li className="rounded-full bg-muted px-3 py-1">
+                      {course.practice.length} practice tool{course.practice.length === 1 ? "" : "s"}
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
+          </header>
 
           <section aria-labelledby="lessons-heading" className="space-y-5">
             <h2 id="lessons-heading" className="text-2xl font-semibold text-heading">
@@ -79,7 +107,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
                   <li key={p.slug}>
                     <Link
                       href={`/courses/${course.slug}/practice/${p.slug}`}
-                      className="block rounded-[var(--radius-md)] border border-card-border bg-card p-4 transition-colors hover:border-accent"
+                      className="block rounded-[var(--radius-md)] border border-card-border bg-card p-4 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-heading"
                     >
                       <span className="block font-medium text-heading">{p.title} →</span>
                       <span className="mt-1 block text-sm text-body">{p.description}</span>
