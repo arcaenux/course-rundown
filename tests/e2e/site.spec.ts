@@ -99,3 +99,14 @@ test("practice answers stay hidden until asked for", async ({ page }) => {
   await details.getByText("Show answer").click();
   await expect(details).toHaveAttribute("open", "");
 });
+
+test("the dashboard offers the last opened lesson and counts completions", async ({ page }) => {
+  await page.goto("/courses/electronics/diodes/ideal-diode");
+  await page.getByRole("button", { name: "Mark as complete" }).click();
+  await page.goto("/");
+  const banner = page.getByRole("region", { name: /./ }).filter({ hasText: "Pick up where you left off" });
+  await expect(banner.getByRole("heading", { level: 2 })).toHaveText("The real diode: the diode equation");
+  await expect(page.getByRole("region", { name: "Your numbers" })).toContainText("Lessons done1");
+  await page.getByRole("button", { name: "In progress" }).click();
+  await expect(page.getByRole("region", { name: "Your courses" }).getByRole("article")).toHaveCount(1);
+});
