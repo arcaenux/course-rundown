@@ -194,7 +194,7 @@ export default function IPConfigSimulator() {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <DeviceForm label="Device A" value={a} onChange={setA} />
         <DeviceForm label="Device B" value={b} onChange={setB} />
       </div>

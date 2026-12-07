@@ -99,19 +99,19 @@ export default function ARPSimulator() {
         ▶ Play ARP request/reply
       </button>
 
-      <div className="rounded-2xl border border-card-border bg-muted p-6">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl border border-card-border bg-muted p-4 sm:p-6">
+        <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
           <div className="rounded-xl border-2 border-accent bg-card px-4 py-3 text-sm font-mono font-semibold text-heading text-center">
             Host A
             <div className="text-xs text-secondary font-normal">192.168.1.10</div>
           </div>
-          <div className="flex-1 text-center px-4 text-sm font-mono text-accent">
+          <div className="flex-1 text-center px-2 sm:px-4 text-sm font-mono text-accent">
             {stage.arrow === "broadcast" && "— ARP Request (broadcast) →"}
             {stage.arrow === "reply" && "← ARP Reply (unicast)"}
           </div>
           <div className="rounded-xl border-2 border-accent-warm bg-card px-4 py-3 text-sm font-mono font-semibold text-heading text-center">
             Host B
-            <div className="text-xs text-secondary font-normal">192.168.1.20 / BB:BB:BB:BB:BB:BB</div>
+            <div className="text-xs text-secondary font-normal break-all">192.168.1.20 / BB:BB:BB:BB:BB:BB</div>
           </div>
         </div>
       </div>

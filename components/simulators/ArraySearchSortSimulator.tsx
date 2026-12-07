@@ -158,7 +158,7 @@ export default function ArraySearchSortSimulator() {
         </p>
       </ExplainerBox>
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => {
@@ -210,11 +210,11 @@ export default function ArraySearchSortSimulator() {
             </button>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             {initialArray.map((val, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
+                  className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     searchStage.index === i
                       ? searchStage.found
                         ? "border-success bg-success text-accent-contrast"
@@ -274,11 +274,11 @@ export default function ArraySearchSortSimulator() {
             ▶ Play bubble sort
           </button>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             {sortStage.arr.map((val, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
+                  className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-lg border-2 font-mono text-sm font-semibold transition-colors ${
                     i >= sortStage.sortedFrom
                       ? "border-success bg-success text-accent-contrast"
                       : sortStage.compare && (sortStage.compare[0] === i || sortStage.compare[1] === i)
