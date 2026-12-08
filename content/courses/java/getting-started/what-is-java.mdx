@@ -1,0 +1,172 @@
+---
+title: "What Java is and how a program runs"
+slug: what-is-java
+course: java
+module: getting-started
+order: 1
+summary: "Java is an object-oriented language whose programs compile to bytecode and run on the Java Virtual Machine. Learn the JDK, JRE and JVM, why Java is platform independent, its key features, and what keywords are."
+objectives:
+  - "Describe the path from a .java source file to a running program"
+  - "Tell the JDK, the JRE and the JVM apart"
+  - "Explain why compiled Java runs on any operating system"
+  - "List Java's key features and the parts of an object-oriented language"
+  - "Say what a keyword is and name common ones"
+estimatedMinutes: 20
+tags: ["java", "jvm", "jdk", "jre", "bytecode", "javac", "platform independent", "keywords", "oop"]
+---
+
+## A program is a set of instructions
+
+A **program** is a list of instructions for the computer. The computer itself only understands **machine code**: long
+patterns of 0s and 1s that are different for every kind of processor. Nobody wants to write that, so we write in a
+**programming language** like Java, which reads almost like English, and let a tool translate it.
+
+Java was created at Sun Microsystems (team led by James Gosling) and released in 1995. Oracle owns it today. It is used for
+Android apps, banking and business systems, web servers, and a lot of university teaching.
+
+## From source code to a running program
+
+Running a Java program takes **two steps**:
+
+<Graph
+  title="How a Java program runs"
+  description="You write Hello.java. The compiler javac turns it into Hello.class, which holds bytecode. The java command starts the Java Virtual Machine, which loads the bytecode and runs it on your computer."
+  direction="horizontal"
+  height={200}
+  nodes={[
+    { id: "src", label: "Hello.java", detail: "source code you write", row: 0, col: 0 },
+    { id: "class", label: "Hello.class", detail: "bytecode", row: 0, col: 1 },
+    { id: "jvm", label: "JVM", detail: "runs the bytecode", row: 0, col: 2 },
+    { id: "out", label: "Output", detail: "on your screen", row: 0, col: 3 },
+  ]}
+  edges={[
+    { from: "src", to: "class", label: "javac" },
+    { from: "class", to: "jvm", label: "java" },
+    { from: "jvm", to: "out" },
+  ]}
+/>
+
+1. **Compile.** `javac Hello.java` checks your code for mistakes and translates it into **bytecode**, saved in
+   `Hello.class`. If there is a mistake (a **compile error**), no `.class` file is made.
+2. **Run.** `java Hello` starts the **Java Virtual Machine (JVM)**, which loads the bytecode and carries it out.
+
+```bash
+javac Hello.java     # step 1: compile (creates Hello.class)
+java Hello           # step 2: run (no ".class" on the end)
+```
+
+**Bytecode** is not machine code for any real processor. It is machine code for an imaginary computer, the JVM. Every
+operating system (Windows, macOS, Linux, Android) has its own JVM, and each one knows how to run the same bytecode.
+
+> **Write once, run anywhere.** The same `Hello.class` runs on any computer with a JVM, without being compiled again. This
+> is called **platform independence** (or **portability**). A C++ program, by contrast, is compiled straight into machine
+> code for one system, and must be recompiled for another.
+
+## JDK, JRE and JVM
+
+These three names confuse almost everyone at first. They fit inside each other:
+
+| Name | Stands for | What it is | Who needs it |
+| --- | --- | --- | --- |
+| **JVM** | Java Virtual Machine | The program that runs bytecode | Everyone (it's inside the JRE) |
+| **JRE** | Java Runtime Environment | The JVM plus the standard class library (ready-made code like `Scanner` and `String`) | Anyone who only **runs** Java programs |
+| **JDK** | Java Development Kit | The JRE plus tools for programmers: the compiler `javac`, the debugger, `javadoc` | Anyone who **writes** Java programs: you |
+
+A simple way to remember: **JDK ⊃ JRE ⊃ JVM**. To write programs you install the JDK.
+
+## The Java language environment
+
+Besides the JDK you usually use an **IDE** (Integrated Development Environment) such as IntelliJ IDEA, Eclipse, NetBeans or
+VS Code. An IDE is an editor that also compiles and runs your program at the press of a button, colours your code and
+underlines mistakes as you type. Underneath, it still calls `javac` and `java`.
+
+The **Java API** (Application Programming Interface), also called the class library, is the huge collection of
+ready-made classes that come with Java. They are grouped into **packages**:
+
+| Package | Holds | Example classes |
+| --- | --- | --- |
+| `java.lang` | The basics, imported automatically | `String`, `Math`, `System`, `Integer` |
+| `java.util` | Utilities | `Scanner`, `ArrayList`, `Random` |
+| `java.io` | Input and output, **including files** | `File`, `PrintWriter`, `FileReader`, `IOException` |
+
+## Key features of Java
+
+| Feature | What it means for you |
+| --- | --- |
+| **Object-oriented** | Programs are built from objects that hold data and the methods that work on it (module 8). |
+| **Platform independent** | Bytecode runs on any JVM: write once, run anywhere. |
+| **Simple** | Syntax like C/C++ but without pointers or manual memory freeing. |
+| **Robust** | Strong type checking at compile time and exception handling at run time catch many errors. |
+| **Secure** | Programs run inside the JVM, which checks bytecode and limits what it can do. |
+| **Automatic memory management** | The **garbage collector** frees objects you no longer use, so you never `delete` anything. |
+| **Multithreaded** | A program can do several things at once. |
+| **Interpreted and compiled** | Compiled to bytecode, then the JVM interprets it (and compiles hot parts to machine code as it runs). |
+
+## Parts of an object-oriented language
+
+An object-oriented programming (OOP) language organises a program around **objects**. The words you will meet all
+semester:
+
+- **Class**: a blueprint that describes what data an object holds and what it can do. Example: a `Student` class.
+- **Object**: one actual thing made from a class, with its own data. Example: the student Ama, ID 812.
+- **Field** (attribute, instance variable): a piece of data an object holds, like `idNum` or `gpa`.
+- **Method**: an action an object can perform, like `getGpa()`.
+- The four big ideas, each with its own lesson later:
+  **encapsulation** (hiding data behind methods), **inheritance** (a class built on another class),
+  **polymorphism** (one method name working differently for different objects), and **abstraction** (showing only what
+  matters).
+
+## Keywords
+
+A **keyword** (reserved word) is a word that already means something to Java, so you can't use it as a name for your own
+variable, method or class. Java has about 50. The ones you will use this semester:
+
+| Group | Keywords |
+| --- | --- |
+| Types | `int`, `double`, `char`, `boolean`, `long`, `float`, `byte`, `short`, `void` |
+| Decisions and loops | `if`, `else`, `switch`, `case`, `default`, `while`, `do`, `for`, `break`, `continue`, `return` |
+| Classes and objects | `class`, `new`, `this`, `super`, `extends`, `implements`, `interface`, `abstract`, `static`, `final` |
+| Access | `public`, `private`, `protected` |
+| Exceptions | `try`, `catch`, `finally`, `throw`, `throws` |
+| Packages | `package`, `import` |
+
+`true`, `false` and `null` look like keywords too. Strictly they are **literals** (fixed values), but you can't use them
+as names either.
+
+Java is **case-sensitive**: `class` is a keyword but `Class` is not, and `total`, `Total` and `TOTAL` are three different
+names.
+
+<Callout type="mistake" title="Running the .class file by its file name">
+After `javac Hello.java`, you run it with `java Hello`, not `java Hello.class`. The `java` command wants the **class
+name**, and it finds the file itself.
+</Callout>
+
+<Callout type="mistake" title="Calling the JVM a compiler">
+`javac` is the compiler. The JVM does not compile your source code; it **runs** the bytecode that `javac` produced.
+</Callout>
+
+## Summary
+
+- Source code (`.java`) → `javac` → bytecode (`.class`) → `java` starts the JVM → output.
+- Bytecode runs on any computer with a JVM: **platform independence**.
+- **JDK** (tools for programmers) contains the **JRE** (what runs programs), which contains the **JVM**.
+- Java is object-oriented, portable, robust, secure, and manages memory for you.
+- Keywords are reserved and can't be used as names. Java is case-sensitive.
+
+## Practice
+
+<Question n={1} prompt="What file does javac produce from Payroll.java, and what is inside it?">
+  <Answer>**Payroll.class**, which holds **bytecode**: instructions for the Java Virtual Machine, not for a real processor.</Answer>
+</Question>
+
+<Question n={2} prompt="A friend only wants to run a Java game on their laptop. Do they need the JDK?">
+  <Answer>No. Running needs only the **JRE** (which contains the JVM). The JDK is for people who write and compile programs.</Answer>
+</Question>
+
+<Question n={3} prompt="Why can the same .class file run on Windows and on Linux?">
+  <Answer>Because it holds bytecode for the JVM, not machine code for one processor. Each system has its own JVM that understands the same bytecode.</Answer>
+</Question>
+
+<Question n={4} prompt="Which of these can be used as a variable name: class, Class, total2, 2total, super?">
+  <Answer>**Class** and **total2**. `class` and `super` are keywords; `2total` starts with a digit, which isn't allowed (next lessons).</Answer>
+</Question>

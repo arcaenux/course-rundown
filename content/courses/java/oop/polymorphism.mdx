@@ -1,0 +1,222 @@
+---
+title: "Polymorphism"
+slug: polymorphism
+course: java
+module: oop
+order: 4
+summary: "Polymorphism lets one method name work appropriately for objects of different subclasses. Learn superclass references to subclass objects, dynamic binding, arrays of mixed objects, abstract classes, and how the four OOP ideas fit together."
+objectives:
+  - "Define polymorphism and give an example"
+  - "Store a subclass object in a superclass reference and predict which method runs"
+  - "Explain dynamic binding and what the reference type limits"
+  - "Use an abstract class and abstract method to force subclasses to override"
+  - "Summarise encapsulation, inheritance, polymorphism and abstraction"
+estimatedMinutes: 35
+prerequisites: ["java/oop/inheritance"]
+tags: ["polymorphism", "dynamic binding", "late binding", "upcasting", "superclass reference", "abstract class", "abstract method", "override", "abstraction", "oop"]
+---
+
+## The idea
+
+**Polymorphism** ("many forms") is the ability of **one method name to work appropriately for objects of different
+classes** derived from the same parent class. You write `shape.area()`, and a circle computes πr², a rectangle computes
+width × height: same call, the right behaviour for each object.
+
+It rests on two things you already know: inheritance and overriding.
+
+## A superclass reference can hold a subclass object
+
+Because a `Dog` **is an** `Animal`, a variable of type `Animal` may refer to a `Dog` object:
+
+```java
+Animal pet = new Dog("Rex");   // allowed: every Dog is an Animal
+```
+
+When you call an overridden method through that reference, Java runs the version belonging to the object's **actual**
+class, decided **while the program runs**. This is **dynamic binding** (or late binding).
+
+```java
+class Shape {
+    public double area() {
+        return 0;
+    }
+
+    public String describe() {
+        return getClass().getSimpleName() + " with area " + String.format("%.2f", area());
+    }
+}
+
+class Circle extends Shape {
+    private double radius;
+
+    public Circle(double radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    public double area() {
+        return Math.PI * radius * radius;
+    }
+}
+
+class Rectangle extends Shape {
+    private double width, height;
+
+    public Rectangle(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    public double area() {
+        return width * height;
+    }
+}
+
+public class Shapes {
+    public static void main(String[] args) {
+        Shape[] shapes = {new Circle(1), new Rectangle(3, 4), new Circle(2.5)};
+        double total = 0;
+        for (Shape s : shapes) {
+            System.out.println(s.describe());   // each object uses its own area()
+            total += s.area();
+        }
+        System.out.printf("Total area: %.2f%n", total);
+    }
+}
+```
+
+**Output:**
+
+```text
+Circle with area 3.14
+Rectangle with area 12.00
+Circle with area 19.63
+Total area: 34.78
+```
+
+Look at what didn't happen: the loop never asks "is this a circle or a rectangle?". It just calls `area()`, and each
+object answers correctly. Add a `Triangle` subclass tomorrow and this loop works unchanged. That is the payoff of
+polymorphism.
+
+Even `describe()`, written once in `Shape`, calls the right `area()`: inside it, `area()` is called on the actual object.
+
+## What the reference type limits
+
+The **reference type** decides which methods you're **allowed** to call; the **object type** decides which version
+**runs**.
+
+```java
+Animal pet = new Dog("Rex");
+pet.speak();     // OK: Animal has speak(); Dog's version runs
+pet.fetch();     // error: cannot find symbol (the Animal type has no fetch method)
+```
+
+The compiler only knows `pet` is "some `Animal`", so it only allows `Animal` methods. To use `fetch()` you'd need a `Dog`
+reference.
+
+## Abstract classes
+
+`Shape.area()` returning 0 is a bit silly: there's no such thing as a plain shape. Make the class and the method
+**abstract**:
+
+```java
+abstract class Employee {
+    protected String name;
+
+    public Employee(String name) {
+        this.name = name;
+    }
+
+    public abstract double pay();          // no body: every subclass MUST provide one
+
+    public void payslip() {
+        System.out.printf("%-6s GHS %.2f%n", name, pay());
+    }
+}
+
+class SalariedEmployee extends Employee {
+    private double monthly;
+
+    public SalariedEmployee(String name, double monthly) {
+        super(name);
+        this.monthly = monthly;
+    }
+
+    @Override
+    public double pay() {
+        return monthly;
+    }
+}
+
+class HourlyEmployee extends Employee {
+    private double rate;
+    private int hours;
+
+    public HourlyEmployee(String name, double rate, int hours) {
+        super(name);
+        this.rate = rate;
+        this.hours = hours;
+    }
+
+    @Override
+    public double pay() {
+        return rate * hours;
+    }
+}
+
+public class Payroll {
+    public static void main(String[] args) {
+        Employee[] staff = {
+            new SalariedEmployee("Ama", 3500),
+            new HourlyEmployee("Kofi", 25.5, 120)
+        };
+        for (Employee e : staff) {
+            e.payslip();
+        }
+        // new Employee("X");   // error: Employee is abstract; cannot be instantiated
+    }
+}
+```
+
+**Output:**
+
+```text
+Ama    GHS 3500.00
+Kofi   GHS 3060.00
+```
+
+- An **abstract method** has a header and no body. Any class with one must be declared `abstract`.
+- You **can't create objects** of an abstract class, but you can use it as a reference type.
+- A concrete subclass **must override** every abstract method, or be abstract itself.
+
+## The four pillars together
+
+| Pillar | Meaning | Java tools |
+| --- | --- | --- |
+| **Encapsulation** | bundle data with its methods; hide the data | `private` fields, public getters and setters |
+| **Inheritance** | build a class on an existing one (is-a) | `extends`, `super` |
+| **Polymorphism** | one method name, the right behaviour for each subclass | overriding + superclass references, dynamic binding |
+| **Abstraction** | show what an object does, hide how | abstract classes and methods, interfaces |
+
+## Summary
+
+- Polymorphism: one method name works appropriately for objects of different subclasses of the same parent.
+- A superclass reference can refer to a subclass object. The **reference type** limits which methods you may call; the
+  **object type** chooses which version runs (dynamic binding).
+- Loops over arrays of superclass references let one piece of code handle every subclass.
+- An abstract method has no body; its class is abstract and can't be instantiated; subclasses must override it.
+
+## Practice
+
+<Question n={1} prompt="What is the ability of one method name to work appropriately for different derived-class objects of the same parent class called?">
+  <Answer>**Polymorphism.**</Answer>
+</Question>
+
+<Question n={2} prompt="Shape s = new Circle(2); Which area() runs for s.area(), and why?">
+  <Answer>`Circle`'s, because the object really is a `Circle`; Java picks the method from the object's actual class while running (dynamic binding).</Answer>
+</Question>
+
+<Question n={3} prompt={'Can you write Employee e = new Employee("Esi"); when Employee is abstract? Can you write Employee e = new HourlyEmployee("Esi", 20, 10); ?'}>
+  <Answer>No to the first: an abstract class can't be instantiated. Yes to the second: an abstract type can be the **reference** type for a concrete subclass object.</Answer>
+</Question>

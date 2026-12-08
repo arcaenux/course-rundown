@@ -1,0 +1,221 @@
+---
+title: "Identifiers, variables, constants and data types"
+slug: variables-and-data-types
+course: java
+module: basics
+order: 1
+summary: "A variable is a named box that holds one value of one type. Learn the naming rules for identifiers, Java's eight primitive types, String, declaring and initialising variables, and constants with final."
+objectives:
+  - "Apply the rules and conventions for naming identifiers"
+  - "Choose the right primitive type for a value and know its size"
+  - "Declare, initialise and update variables"
+  - "Declare constants with final and explain why they help"
+  - "Tell primitive types apart from reference types like String"
+estimatedMinutes: 30
+prerequisites: ["java/getting-started/first-program"]
+tags: ["identifier", "variable", "constant", "final", "data type", "primitive", "int", "double", "char", "boolean", "String", "literal"]
+---
+
+## What a variable is
+
+A **variable** is a named storage location in memory. Picture a labelled box: the label is the variable's **name**, the
+box can hold one **value** at a time, and the box's shape (its **data type**) decides what kind of value fits in it.
+
+```java
+public class Boxes {
+    public static void main(String[] args) {
+        int age;              // declaration: make a box called age that holds whole numbers
+        age = 19;             // assignment: put 19 in the box
+        System.out.println(age);
+
+        age = 20;             // the old value is replaced, not added to
+        System.out.println(age);
+
+        double gpa = 3.45;    // declare and initialise in one line
+        int x = 5, y = 10;    // several of the same type at once
+        System.out.println(gpa + " " + x + " " + y);
+    }
+}
+```
+
+**Output:**
+
+```text
+19
+20
+3.45 5 10
+```
+
+- **Declaring** a variable gives it a type and a name: `int age;`
+- **Assigning** puts a value in it: `age = 19;`. The `=` sign means "store", not "equals" as in maths.
+- **Initialising** is the first assignment. You can do it in the declaration: `double gpa = 3.45;`
+- A variable must have a value before you read it. Java refuses to compile `int n; System.out.println(n);`
+  (*variable n might not have been initialized*).
+
+## Identifiers: naming rules
+
+An **identifier** is any name you make up: for a variable, method or class.
+
+**Rules** (break one and it won't compile):
+
+1. Use only letters, digits, `_` and `$`.
+2. It **must not start with a digit**.
+3. It must not be a keyword (`int`, `class`, `public`…) or `true`, `false`, `null`.
+4. No spaces.
+5. Case matters: `score` and `Score` are different identifiers.
+
+| Name | Valid? | Why |
+| --- | --- | --- |
+| `studentAge` | ✓ | letters only |
+| `total_2` | ✓ | letters, digit, underscore |
+| `$price` | ✓ | `$` is allowed (but rarely used) |
+| `2ndPlace` | ✗ | starts with a digit |
+| `student age` | ✗ | contains a space |
+| `class` | ✗ | keyword |
+| `my-name` | ✗ | `-` is the minus operator |
+
+**Conventions** (Java compiles without them, but every Java programmer follows them):
+
+| Kind of name | Style | Examples |
+| --- | --- | --- |
+| Variables and methods | **camelCase**: start small, capital at each new word | `balanceOwed`, `getGpa` |
+| Classes | **PascalCase**: every word capitalised | `Student`, `PreferredCustomer` |
+| Constants | **UPPER_CASE** with underscores | `MAX_STUDENTS`, `PASS_MARK` |
+
+Choose names that say what the value means: `balanceOwed` beats `b`.
+
+## The eight primitive data types
+
+A **primitive type** holds a simple value directly in the box. Java has exactly eight:
+
+| Type | Holds | Size | Range (roughly) | Example literal |
+| --- | --- | --- | --- | --- |
+| `byte` | whole number | 1 byte | −128 to 127 | `(byte) 100` |
+| `short` | whole number | 2 bytes | −32 768 to 32 767 | `(short) 3000` |
+| **`int`** | whole number | 4 bytes | about ±2.1 billion | `42` |
+| `long` | whole number | 8 bytes | about ±9.2 × 10¹⁸ | `9000000000L` |
+| `float` | decimal | 4 bytes | about 7 significant digits | `3.14f` |
+| **`double`** | decimal | 8 bytes | about 15 significant digits | `3.14` |
+| **`char`** | one character | 2 bytes | Unicode characters | `'A'` |
+| **`boolean`** | true or false | — | `true`, `false` | `true` |
+
+You will use the four in bold almost all the time: `int` for counting, `double` for measuring and money, `char` for a
+single letter, `boolean` for yes/no.
+
+- A whole-number literal like `42` is an `int`. Add `L` for a `long`: `9000000000L`.
+- A decimal literal like `3.14` is a `double`. Add `f` for a `float`: `3.14f`. (`float f = 3.14;` does not compile.)
+- A `char` uses **single** quotes: `'A'`. Text uses **double** quotes: `"A"` is a `String`, not a `char`.
+
+```java
+public class Types {
+    public static void main(String[] args) {
+        int students = 120;
+        long population = 34_000_000L;   // underscores make big numbers readable
+        double price = 12.50;
+        char grade = 'A';
+        boolean passed = true;
+        String course = "CSM 281";
+
+        System.out.println(students + " students in " + course);
+        System.out.println("Ghana: about " + population + " people");
+        System.out.println("Price: " + price + ", grade " + grade + ", passed? " + passed);
+        System.out.println("Largest int: " + Integer.MAX_VALUE);
+    }
+}
+```
+
+**Output:**
+
+```text
+120 students in CSM 281
+Ghana: about 34000000 people
+Price: 12.5, grade A, passed? true
+Largest int: 2147483647
+```
+
+Notice `12.50` prints as `12.5`: a `double` stores the number, not the way you typed it.
+
+## String: a reference type
+
+`String` (capital S) holds text. It is not a primitive type: it is a **class**, and a `String` variable holds a
+**reference** to (the address of) a `String` object somewhere in memory. Every type that isn't one of the eight
+primitives is a **reference type**: `String`, `Scanner`, arrays, and every class you write.
+
+```java
+String name = "Ama";
+System.out.println(name.length());        // 3
+System.out.println(name.toUpperCase());   // AMA
+System.out.println(name.charAt(0));       // A   (positions start at 0)
+System.out.println(name.equals("Ama"));   // true: compare Strings with equals, not ==
+```
+
+A reference variable that refers to no object holds the special value `null`.
+
+## Constants with final
+
+A **constant** is a variable whose value can never change after it is set. Mark it `final`:
+
+```java
+public class Constants {
+    public static void main(String[] args) {
+        final double VAT_RATE = 0.15;
+        final int PASS_MARK = 50;
+
+        double price = 200.0;
+        System.out.println("VAT: " + price * VAT_RATE);
+        System.out.println("Pass mark: " + PASS_MARK);
+        // PASS_MARK = 40;   // error: cannot assign a value to final variable PASS_MARK
+    }
+}
+```
+
+**Output:**
+
+```text
+VAT: 30.0
+Pass mark: 50
+```
+
+Why use constants?
+
+- The name explains the number: `price * VAT_RATE` is clearer than `price * 0.15` (a "magic number").
+- If the rate changes, you change **one** line.
+- The compiler stops anyone from changing it by accident.
+
+<Callout type="mistake" title="Using a char where you meant a String (or the other way round)">
+`char c = "A";` doesn't compile: double quotes make a `String`. `String s = 'Ama';` doesn't compile either: single quotes
+hold exactly **one** character.
+</Callout>
+
+<Callout type="mistake" title="Comparing Strings with ==">
+`==` on two `String` variables asks "are these the same object in memory?", which can be false even when the text is
+the same. Use `a.equals(b)` to compare the text.
+</Callout>
+
+## Summary
+
+- A variable has a **type**, a **name** and a **value**. Declare it, then assign; `=` means store.
+- Identifiers: letters, digits, `_`, `$`; no leading digit, no spaces, no keywords; case-sensitive.
+- Conventions: `camelCase` variables and methods, `PascalCase` classes, `UPPER_CASE` constants.
+- Eight primitives: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`. Use `int`, `double`, `char`,
+  `boolean` most.
+- `String` and all classes are **reference types**. Compare Strings with `equals`.
+- `final` makes a constant.
+
+## Practice
+
+<Question n={1} prompt="Which are valid identifiers? totalMarks, 3rdYear, first name, _count, double, Double">
+  <Answer>Valid: `totalMarks`, `_count`, `Double` (a class name, but legal). Invalid: `3rdYear` (starts with a digit), `first name` (space), `double` (keyword).</Answer>
+</Question>
+
+<Question n={2} prompt="Pick a type for each: number of students in a hall; the price of a meal pack; whether a student has paid fees; a student's grade letter.">
+  <Answer>`int`, `double`, `boolean`, `char`.</Answer>
+</Question>
+
+<Question n={3} prompt="Why does float rate = 0.5; fail to compile, and how do you fix it?">
+  <Answer>`0.5` is a `double` literal (8 bytes), which doesn't fit a `float` (4 bytes) without a cast. Write `0.5f`, or use `double`.</Answer>
+</Question>
+
+<Question n={4} prompt="What is wrong with: final int MAX = 10; MAX = MAX + 1;">
+  <Answer>`MAX` is `final`, so it can't be assigned again: *cannot assign a value to final variable MAX*.</Answer>
+</Question>

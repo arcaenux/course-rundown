@@ -1,0 +1,265 @@
+---
+title: "Operators: arithmetic, assignment, relational and logical"
+slug: operators
+course: java
+module: basics
+order: 2
+summary: "How Java calculates and compares: + − * / %, integer division, compound assignment like += and -=, ++ and -- before and after a variable, relational operators, &&, || and !, and the order Java evaluates them in."
+objectives:
+  - "Predict the result of integer and decimal division and of %"
+  - "Use compound assignment operators, including inside another expression"
+  - "Tell prefix ++x from postfix x++"
+  - "Write conditions with relational and logical operators"
+  - "Apply operator precedence to evaluate an expression by hand"
+estimatedMinutes: 35
+prerequisites: ["java/basics/variables-and-data-types"]
+tags: ["operators", "arithmetic", "modulus", "integer division", "compound assignment", "increment", "decrement", "relational", "logical", "precedence", "short-circuit"]
+---
+
+## Arithmetic operators
+
+| Operator | Meaning | Example | Result |
+| --- | --- | --- | --- |
+| `+` | add | `7 + 2` | `9` |
+| `-` | subtract | `7 - 2` | `5` |
+| `*` | multiply | `7 * 2` | `14` |
+| `/` | divide | `7 / 2` | `3` (!) |
+| `%` | remainder (modulus) | `7 % 2` | `1` |
+
+### Integer division throws away the fraction
+
+When **both** sides of `/` are whole numbers (`int`), the answer is a whole number too: Java simply **drops** the decimal
+part (it does not round). If either side is a `double`, you get a decimal answer.
+
+```java
+public class Division {
+    public static void main(String[] args) {
+        System.out.println(7 / 2);      // int / int
+        System.out.println(7.0 / 2);    // double / int
+        System.out.println(7 / 2.0);    // int / double
+        System.out.println(-7 / 2);     // drops the fraction toward zero
+        System.out.println(7 % 2);      // remainder
+        System.out.println(17 % 5);
+        System.out.println(4 % 7);      // 7 goes into 4 zero times, remainder 4
+    }
+}
+```
+
+**Output:**
+
+```text
+3
+3.5
+3.5
+-3
+1
+2
+4
+```
+
+`%` is more useful than it looks:
+
+- `n % 2 == 0` is true exactly when `n` is **even**.
+- `n % 10` gives the **last digit** of `n`; `n / 10` removes it.
+- `totalSeconds / 60` and `totalSeconds % 60` split seconds into minutes and seconds.
+
+<Callout type="mistake" title="Averages that come out whole">
+`int total = 7, count = 2; double avg = total / count;` gives `3.0`, not `3.5`. The division happens first, between two
+`int`s, and only the whole-number answer `3` is then stored in the `double`. Fix: `(double) total / count`. The type
+conversion lesson explains why.
+</Callout>
+
+## Assignment and compound assignment
+
+`=` stores the value on the right into the variable on the left. **Compound assignment** operators combine a calculation
+with storing:
+
+| Operator | Same as | If `x` is 10, afterwards `x` is |
+| --- | --- | --- |
+| `x += 3` | `x = x + 3` | 13 |
+| `x -= 3` | `x = x - 3` | 7 |
+| `x *= 3` | `x = x * 3` | 30 |
+| `x /= 3` | `x = x / 3` | 3 |
+| `x %= 3` | `x = x % 3` | 1 |
+
+An assignment is also an **expression**: it has a value, the value just stored. That is why it can sit inside a bigger
+expression. Exam papers love this:
+
+```java
+public class CompoundInside {
+    public static void main(String[] args) {
+        int x = 10;
+        int y = (x += x);          // x becomes 20, and the whole (x += x) is worth 20
+        System.out.println(x + " " + y);
+
+        int z = 3;
+        System.out.println(z += 2);   // stores 5 in z, then prints 5
+        System.out.println(z);
+    }
+}
+```
+
+**Output:**
+
+```text
+20 20
+5
+5
+```
+
+## Increment and decrement: ++ and --
+
+`x++` and `++x` both add 1 to `x`; `x--` and `--x` both subtract 1. On a line of their own (`x++;` or `--x;`) they do
+exactly the same thing. The difference shows only when the value is **used** in the same expression:
+
+- **Prefix** `++x`: add 1 **first**, then use the new value.
+- **Postfix** `x++`: use the **current** value, then add 1.
+
+```java
+public class PlusPlus {
+    public static void main(String[] args) {
+        int a = 5;
+        int b = a++;   // b gets 5, then a becomes 6
+        System.out.println("a=" + a + " b=" + b);
+
+        int c = 5;
+        int d = ++c;   // c becomes 6, then d gets 6
+        System.out.println("c=" + c + " d=" + d);
+
+        int n = 3;
+        System.out.println(n--);   // prints 3, then n becomes 2
+        System.out.println(n);
+    }
+}
+```
+
+**Output:**
+
+```text
+a=6 b=5
+c=6 d=6
+3
+2
+```
+
+## Relational operators: comparing values
+
+A comparison gives a `boolean`: `true` or `false`.
+
+| Operator | Meaning | `7 ? 5` gives |
+| --- | --- | --- |
+| `==` | equal to | `7 == 5` → `false` |
+| `!=` | not equal to | `7 != 5` → `true` |
+| `>` | greater than | `7 > 5` → `true` |
+| `<` | less than | `7 < 5` → `false` |
+| `>=` | greater than or equal to | `7 >= 5` → `true` |
+| `<=` | less than or equal to | `7 <= 5` → `false` |
+
+<Callout type="mistake" title="= is not ==">
+`=` **stores** a value; `==` **compares** two values. `if (score = 50)` doesn't compile in Java (an `int` is not a
+`boolean`), which saves you from a classic C bug. Also note `!=` has no space: `x ! = 0` on a printed exam paper means
+`x != 0`.
+</Callout>
+
+## Logical operators: combining conditions
+
+| Operator | Name | True when |
+| --- | --- | --- |
+| `&&` | AND | **both** sides are true |
+| `\|\|` | OR | **at least one** side is true |
+| `!` | NOT | the condition is false (it flips true and false) |
+
+| `a` | `b` | `a && b` | `a \|\| b` | `!a` |
+| --- | --- | --- | --- | --- |
+| true | true | true | true | false |
+| true | false | false | true | false |
+| false | true | false | true | true |
+| false | false | false | false | true |
+
+```java
+int mark = 67;
+boolean passedWithB = mark >= 60 && mark < 70;   // true: both hold
+boolean failedOrTop = mark < 50 || mark >= 80;   // false: neither holds
+boolean notPassed = !(mark >= 50);               // false
+```
+
+**Short-circuit evaluation.** `&&` stops as soon as the left side is `false` (the answer can only be false), and `||`
+stops as soon as the left side is `true`. That lets you guard a risky check:
+
+```java
+if (count != 0 && total / count > 50)   // the division only runs when count isn't 0
+```
+
+## Operator precedence
+
+When an expression has several operators, Java follows an order, just like BODMAS in maths. Highest first:
+
+| Level | Operators |
+| --- | --- |
+| 1 | `( )` brackets |
+| 2 | `++` `--` `!` unary `-`, casts like `(int)` |
+| 3 | `*` `/` `%` |
+| 4 | `+` `-` |
+| 5 | `<` `<=` `>` `>=` |
+| 6 | `==` `!=` |
+| 7 | `&&` |
+| 8 | `\|\|` |
+| 9 | `=` `+=` `-=` `*=` `/=` `%=` (these go right to left) |
+
+Operators on the same level go **left to right** (except assignment). When in doubt, add brackets; they cost nothing and
+make your meaning clear.
+
+```java
+public class Precedence {
+    public static void main(String[] args) {
+        System.out.println(2 + 3 * 4);        // * first
+        System.out.println((2 + 3) * 4);      // brackets first
+        System.out.println(10 - 4 - 3);       // left to right: (10 - 4) - 3
+        System.out.println(20 / 4 * 2);       // left to right: (20 / 4) * 2
+        System.out.println(5 + 10 % 3);       // % first
+        System.out.println(3 > 2 && 2 > 5 || 1 == 1);   // && before ||
+    }
+}
+```
+
+**Output:**
+
+```text
+14
+20
+3
+10
+6
+true
+```
+
+## Summary
+
+- `/` between two `int`s drops the fraction; make one side a `double` to keep it. `%` gives the remainder.
+- `x += 3` means `x = x + 3`. An assignment has a value, so `y = (x += x)` and `println(z += 2)` both work.
+- `++x` changes first then uses; `x++` uses then changes.
+- `==`, `!=`, `<`, `<=`, `>`, `>=` give a `boolean`. `&&` needs both, `||` needs one, `!` flips; `&&` and `||`
+  short-circuit.
+- Precedence: brackets, unary, `* / %`, `+ -`, comparisons, `&&`, `||`, assignment.
+
+## Practice
+
+<Question n={1} prompt="Evaluate: 17 / 5, 17 % 5, 17.0 / 5, 5 / 17, 5 % 17.">
+  <Answer>`3`, `2`, `3.4`, `0`, `5`.</Answer>
+</Question>
+
+<Question n={2} prompt="int x = 4; int y = x++ + ++x; What are x and y?">
+  <Answer>`x++` gives 4 and makes x 5; then `++x` makes x 6 and gives 6. So **y = 4 + 6 = 10** and **x = 6**.</Answer>
+</Question>
+
+<Question n={3} prompt="int x = 10; x -= 2; x *= 3; x %= 7; What is x now?">
+  <Answer>10 − 2 = 8; 8 × 3 = 24; 24 % 7 = **3**.</Answer>
+</Question>
+
+<Question n={4} prompt="Write a condition that is true when age is from 18 to 25 inclusive, or the student is a fresher (boolean fresher).">
+  <Answer>`(age >= 18 && age <= 25) || fresher`. The brackets aren't required (`&&` binds tighter than `||`) but they make it clear.</Answer>
+</Question>
+
+<Question n={5} prompt={'What does 2 + 3 + "4" + 5 evaluate to?'}>
+  <Answer>Left to right: `2 + 3` is `5`; `5 + "4"` is the text `"54"`; `"54" + 5` is `"545"`.</Answer>
+</Question>

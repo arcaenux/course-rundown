@@ -1,0 +1,246 @@
+---
+title: "Your first program: structure, output and input"
+slug: first-program
+course: java
+module: getting-started
+order: 2
+summary: "Take a Java program apart line by line: the class, the main method, statements, comments, printing with System.out, error output with System.err, and reading keyboard input with Scanner."
+objectives:
+  - "Name every part of a minimal Java program and say what it does"
+  - "Use print, println and printf, and escape sequences like \\n"
+  - "Read numbers and words from the keyboard with Scanner"
+  - "Recognise the most common beginner compile errors"
+estimatedMinutes: 30
+prerequisites: ["java/getting-started/what-is-java"]
+tags: ["main", "class", "println", "print", "printf", "System.out", "System.err", "Scanner", "comments", "compile error"]
+---
+
+## The smallest useful program
+
+```java
+// Hello.java: prints a greeting
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}
+```
+
+**Output:**
+
+```text
+Hello, Java!
+```
+
+Five lines, and every word matters. Read it from the outside in.
+
+| Code | Meaning |
+| --- | --- |
+| `// Hello.java: prints a greeting` | A **comment**. Java ignores everything after `//` on that line. Comments are notes for humans. |
+| `public class Hello` | Declares a **class** called `Hello`. All Java code lives inside a class. `public` means any other code may use it. |
+| `{ … }` | **Curly braces** mark where the class (and later, each method) begins and ends. The body of a class is always written between curly braces. |
+| `public static void main(String[] args)` | The **main method**: the point where the program starts. The JVM looks for exactly this line. |
+| `System.out.println("Hello, Java!");` | A **statement** that prints the text and then moves to a new line. |
+| `;` | Every statement ends with a **semicolon**. |
+
+The words in the `main` line, one at a time (you don't need to master these yet; they come back in the methods and OOP
+lessons):
+
+- `public`: the JVM, which is outside your class, is allowed to call it.
+- `static`: it belongs to the class itself, so Java can run it without first creating an object.
+- `void`: it doesn't give back (return) a value.
+- `main`: the special name the JVM looks for.
+- `String[] args`: an array of text values passed in from the command line. You will rarely use it.
+
+<Callout type="definition" title="The file name rule">
+A `public class` must be saved in a file with **exactly** the same name plus `.java`. `public class Hello` goes in
+`Hello.java`, with the same capital H. If the names don't match, `javac` refuses to compile it.
+</Callout>
+
+## Comments
+
+```java
+// A single-line comment: runs to the end of the line.
+
+/* A multi-line comment
+   can span several lines. */
+
+/** A Javadoc comment: tools turn these into documentation web pages. */
+```
+
+Use comments to explain **why** you did something. The code already says *what* it does.
+
+## Printing: print, println and printf
+
+```java
+public class Printing {
+    public static void main(String[] args) {
+        System.out.print("No new line... ");
+        System.out.print("so this follows on.");
+        System.out.println();                       // just a new line
+        System.out.println("println ends the line.");
+        System.out.println("Tab:\tafter a tab");
+        System.out.println("Quote: \"Java\" and a backslash: \\");
+        System.out.println("Two\nlines");
+        System.out.printf("%s scored %d out of %d (%.1f%%)%n", "Ama", 45, 50, 90.0);
+        System.out.println("Sum: " + 3 + 4);        // text first: joins "3" then "4"
+        System.out.println(3 + 4 + " is the sum");  // numbers first: adds 3 + 4
+    }
+}
+```
+
+**Output:**
+
+```text
+No new line... so this follows on.
+println ends the line.
+Tab:	after a tab
+Quote: "Java" and a backslash: \
+Two
+lines
+Ama scored 45 out of 50 (90.0%)
+Sum: 34
+7 is the sum
+```
+
+- `print` prints and **stays** on the same line. `println` prints and then **moves to the next line**.
+- Inside quotes, a backslash starts an **escape sequence**: `\n` new line, `\t` tab, `\"` a double quote, `\\` a
+  backslash.
+- `printf` fills in **format specifiers**: `%s` text, `%d` a whole number, `%.1f` a decimal with 1 decimal place, `%n` a
+  new line, `%%` a percent sign.
+- `+` with text **joins** (concatenates). Java works left to right: `"Sum: " + 3` is already text, so `+ 4` joins again
+  and gives `"Sum: 34"`. In `3 + 4 + " is the sum"` the first `+` is between two numbers, so it adds.
+
+## Three standard streams: System.in, System.out and System.err
+
+A **stream** is a flow of data into or out of a program. Every Java program starts with three, ready to use:
+
+| Stream | Direction | Normally connected to |
+| --- | --- | --- |
+| `System.in` | input | the keyboard |
+| `System.out` | output | the screen (console) |
+| `System.err` | output for **error messages** | also the screen |
+
+`System.out` and `System.err` **can** go to the same device. Usually both appear in the console, so they look the same.
+They are kept separate so that someone running the program can send normal output to a file and still see errors on the
+screen.
+
+```java
+System.err.println("Error: file not found");   // an error message
+```
+
+## Reading input with Scanner
+
+To read what the user types, wrap `System.in` in a `Scanner`. `Scanner` lives in the `java.util` package, so you must
+**import** it at the top of the file.
+
+```java
+import java.util.Scanner;   // tells Java where to find Scanner
+
+public class Greet {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);   // a Scanner reading the keyboard
+
+        System.out.print("What is your name? ");
+        String name = input.nextLine();           // reads a whole line of text
+
+        System.out.print("How old are you? ");
+        int age = input.nextInt();                // reads a whole number
+
+        System.out.print("Your CWA? ");
+        double cwa = input.nextDouble();          // reads a decimal number
+
+        System.out.println("Hi " + name + ", next year you'll be " + (age + 1) + ".");
+        System.out.println("CWA: " + cwa);
+        input.close();
+    }
+}
+```
+
+**A sample run** (what the user typed is on the same line as each question):
+
+```text
+What is your name? Ama Mensah
+How old are you? 19
+Your CWA? 71.5
+Hi Ama Mensah, next year you'll be 20.
+CWA: 71.5
+```
+
+| Method | Reads | Example input → value |
+| --- | --- | --- |
+| `nextInt()` | a whole number (`int`) | `19` → `19` |
+| `nextDouble()` | a decimal number (`double`) | `71.5` → `71.5`, `80` → `80.0` |
+| `next()` | one word, up to a space | `Ama Mensah` → `"Ama"` |
+| `nextLine()` | the rest of the line | `Ama Mensah` → `"Ama Mensah"` |
+| `nextBoolean()` | `true` or `false` | `true` → `true` |
+
+Notice the brackets in `(age + 1)`. Without them, `"... be " + age + 1` would join `"19"` and then `"1"`, giving `191`.
+
+<Callout type="mistake" title="nextLine() straight after nextInt() returns an empty string">
+`nextInt()` reads the number but leaves the **Enter** key press behind. A `nextLine()` after it reads that leftover empty
+line immediately. Fix: call `input.nextLine();` once to throw the leftover away, then read the real line.
+</Callout>
+
+## Common compile errors
+
+The compiler reads your whole file before anything runs. If it finds a mistake it prints the file, line number and a
+message, and makes no `.class` file. These four cause most beginner errors:
+
+```java
+public class Oops {
+    public static void main(String[] args) {
+        System.out.println("Hi")      // missing semicolon
+    }
+}
+```
+
+```text
+Oops.java:3: error: ';' expected
+        System.out.println("Hi")      // missing semicolon
+                                ^
+1 error
+```
+
+| Mistake | Typical message |
+| --- | --- |
+| Missing `;` | `error: ';' expected` |
+| `system.out.println` (small s) | `error: package system does not exist` |
+| Using a variable you never declared | `error: cannot find symbol` |
+| `public class Hello` saved in `hello.java` | `error: class Hello is public, should be declared in a file named Hello.java` |
+| Missing `}` | `error: reached end of file while parsing` |
+
+<Callout type="tip" title="Read the first error first">
+One mistake can cause a chain of later errors. Fix the **first** one in the list, compile again, and many of the others
+often disappear.
+</Callout>
+
+Errors that happen **while the program runs** (like dividing a whole number by zero) are different: those are
+**exceptions**, and they get their own module.
+
+## Summary
+
+- Every program is a class; the class name must match the file name.
+- Execution starts at `public static void main(String[] args)`.
+- Statements end in `;`; class and method bodies sit between `{ }`.
+- `print` stays on the line, `println` ends it, `printf` formats. `\n`, `\t`, `\"`, `\\` are escape sequences.
+- `System.in`, `System.out` and `System.err` are the standard streams; out and err can show on the same screen.
+- `Scanner` (from `java.util`) reads keyboard input with `nextInt`, `nextDouble`, `next` and `nextLine`.
+
+## Practice
+
+<Question n={1} prompt={'What does this print? System.out.print("A"); System.out.println("B"); System.out.print("C");'}>
+  <Answer>`AB` on the first line, then `C` on the second. `print("A")` stays on the line, `println("B")` ends it.</Answer>
+</Question>
+
+<Question n={2} prompt={'What does System.out.println("Total: " + 5 + 5); print? How do you make it print Total: 10?'}>
+  <Answer>`Total: 55`: the text comes first, so both `+` signs join. Write `"Total: " + (5 + 5)` so the brackets add first.</Answer>
+</Question>
+
+<Question n={3} prompt="Your file is named Student.java but it contains public class Students. What happens?">
+  <Answer>It does not compile: *class Students is public, should be declared in a file named Students.java*. Rename the file or the class so they match.</Answer>
+</Question>
+
+<Question n={4} prompt="The user types 'Kofi Boateng'. What do input.next() and input.nextLine() each give?">
+  <Answer>`next()` gives `"Kofi"` (one word). `nextLine()` gives `"Kofi Boateng"` (the whole line).</Answer>
+</Question>

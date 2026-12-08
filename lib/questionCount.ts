@@ -21,6 +21,7 @@ import { commSkillsPastQuestions } from "./commSkills/pastQuestions";
 import { commSkillsConceptQuestions } from "./commSkills/conceptBank";
 import { electronicsPastPaper } from "./electronics/pastPaper";
 import { electronicsMidsemQuestions } from "./electronics/midsemQuestions";
+import { javaPastPaper } from "./java/pastPaper";
 
 export const totalQuestionCount = [
   examBank,
@@ -43,4 +44,5 @@ export const totalQuestionCount = [
   commSkillsConceptQuestions,
   electronicsPastPaper,
   electronicsMidsemQuestions,
+  javaPastPaper,
 ].reduce((sum, bank) => sum + bank.length, 0);

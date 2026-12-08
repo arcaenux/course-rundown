@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// Shiki highlighter, created once on first use with only the grammars we need.
+// Shiki highlighter, created once on first use with only the grammars we need (C++ and Java).
 // It is loaded lazily, so pages show plain code instantly and colours appear a moment later.
 import type { HighlighterCore } from "shiki/core";
 type Highlighter = HighlighterCore;
@@ -14,11 +14,12 @@ function getHighlighter() {
       import("shiki/core"),
       import("shiki/engine/javascript"),
       import("shiki/langs/cpp.mjs"),
+      import("shiki/langs/java.mjs"),
       import("shiki/themes/github-light.mjs"),
       import("shiki/themes/github-dark.mjs"),
-    ]).then(([core, engine, cpp, light, dark]) =>
+    ]).then(([core, engine, cpp, java, light, dark]) =>
       core.createHighlighterCore({
-        langs: [cpp.default],
+        langs: [cpp.default, java.default],
         themes: [light.default, dark.default],
         engine: engine.createJavaScriptRegexEngine(),
       })
@@ -32,14 +33,14 @@ export default function CodeBlock({ code, language = "cpp" }: { code: string; la
   const [html, setHtml] = useState<string | null>(null);
 
   useEffect(() => {
-    if (language !== "cpp") return; // plain text blocks need no highlighting
+    if (language !== "cpp" && language !== "java") return; // plain text blocks need no highlighting
     let alive = true;
     getHighlighter()
       .then((h) => {
         if (!alive) return;
         setHtml(
           h.codeToHtml(code, {
-            lang: "cpp",
+            lang: language,
             themes: { light: "github-light", dark: "github-dark" },
             defaultColor: "light",
           })

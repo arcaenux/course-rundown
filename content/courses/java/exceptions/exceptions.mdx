@@ -1,0 +1,348 @@
+---
+title: "Handling exceptions: try, catch, finally, throw and throws"
+slug: exceptions
+course: java
+module: exceptions
+order: 1
+summary: "An exception is an error that happens while a program runs. Learn the Throwable hierarchy, Errors versus Exceptions, checked versus unchecked exceptions, try/catch/finally, multiple catch blocks, throwing your own exceptions and declaring them with throws."
+objectives:
+  - "Explain what an exception is and read a stack trace"
+  - "Place Throwable, Error, Exception and RuntimeException in the hierarchy"
+  - "Tell checked exceptions from unchecked exceptions and handle each correctly"
+  - "Write try/catch/finally with several catch blocks and predict which catch runs"
+  - "Throw an exception with throw and declare one with throws"
+estimatedMinutes: 45
+prerequisites: ["java/methods/methods"]
+tags: ["exceptions", "try", "catch", "finally", "throw", "throws", "checked", "unchecked", "Throwable", "Error", "RuntimeException", "IOException", "ArithmeticException", "stack trace"]
+---
+
+## What an exception is
+
+Some mistakes are caught by the compiler (a missing `;`). Others only show up **while the program runs**: dividing by
+zero, a bad array index, a file that doesn't exist, the user typing letters where a number was expected. When that
+happens Java creates an **exception**: an object that describes the problem, and **throws** it.
+
+If nothing **catches** it, the program stops and prints a **stack trace**:
+
+```java
+public class Crash {
+    public static void main(String[] args) {
+        int a = 10, b = 0;
+        System.out.println("Before");
+        System.out.println(a / b);     // integer division by zero
+        System.out.println("After");   // never reached
+    }
+}
+```
+
+```text
+Before
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at Crash.main(Crash.java:5)
+```
+
+Read a stack trace from the top: the **type** of exception (`ArithmeticException`), the **message** (`/ by zero`), then
+**where** it happened (`Crash.java`, line 5).
+
+**Exception handling** lets the program catch the problem, deal with it, and carry on instead of crashing.
+
+## try and catch
+
+Put the statements that **might** fail in a `try` block. Follow it with a `catch` block that says which kind of exception
+it handles and what to do:
+
+```java
+public class SafeDivide {
+    public static void main(String[] args) {
+        int a = 10, b = 0;
+        try {
+            System.out.println("Trying...");
+            System.out.println(a / b);         // throws here
+            System.out.println("Not printed"); // the rest of try is skipped
+        } catch (ArithmeticException e) {
+            System.out.println("Can't divide by zero: " + e.getMessage());
+        }
+        System.out.println("The program carries on");
+    }
+}
+```
+
+**Output:**
+
+```text
+Trying...
+Can't divide by zero: / by zero
+The program carries on
+```
+
+What happens step by step:
+
+1. Statements in the `try` run in order.
+2. The moment one throws, the **rest of the try block is skipped**, and Java looks for a matching `catch`.
+3. The matching `catch` block runs. `e` is the exception object; `e.getMessage()` gives its message.
+4. Execution continues **after** the whole try/catch.
+5. If nothing in the `try` throws, the `catch` is skipped entirely.
+
+A `try` block can hold **any number of statements**. A method that might cause a problem should be called inside it; in
+object-oriented terms, you **try** a procedure that might not complete correctly.
+
+<Callout type="definition" title="Throw and catch">
+Code that detects a problem **throws** an exception. The block of code that deals with it **catches** the exception. A
+`try` block contains the keyword `try`, curly braces and the statements that might cause exceptions. It does **not**
+contain the keyword `catch`: the catch block comes **after** it.
+</Callout>
+
+## The exception hierarchy
+
+Every exception is an object of a class, and those classes form a family tree. At the top is **`Throwable`**: everything
+that can be thrown is a `Throwable`.
+
+<Graph
+  title="The Throwable family tree"
+  description="Throwable is the top class. Its two subclasses are Error and Exception. Exception has subclasses IOException (with FileNotFoundException under it) and RuntimeException (with ArithmeticException, ArrayIndexOutOfBoundsException, NullPointerException and InputMismatchException under it)."
+  direction="vertical"
+  height={380}
+  nodes={[
+    { id: "t", label: "Throwable", row: 0, col: 1 },
+    { id: "err", label: "Error", detail: "serious: don't catch", row: 1, col: 0 },
+    { id: "ex", label: "Exception", detail: "recoverable", row: 1, col: 2 },
+    { id: "io", label: "IOException", detail: "checked", row: 2, col: 1 },
+    { id: "rt", label: "RuntimeException", detail: "unchecked", row: 2, col: 3 },
+    { id: "fnf", label: "FileNotFoundException", row: 3, col: 1 },
+    { id: "ar", label: "ArithmeticException", row: 3, col: 2 },
+    { id: "aio", label: "ArrayIndexOutOfBounds…", row: 3, col: 3 },
+    { id: "np", label: "NullPointerException", row: 4, col: 2 },
+    { id: "ime", label: "InputMismatchException", row: 4, col: 3 },
+  ]}
+  edges={[
+    { from: "t", to: "err" },
+    { from: "t", to: "ex" },
+    { from: "ex", to: "io" },
+    { from: "ex", to: "rt" },
+    { from: "io", to: "fnf" },
+    { from: "rt", to: "ar" },
+    { from: "rt", to: "aio" },
+    { from: "rt", to: "np" },
+    { from: "rt", to: "ime" },
+  ]}
+/>
+
+- **`Error`**: serious problems in the JVM itself, such as `OutOfMemoryError` or `StackOverflowError`. A program usually
+  can't recover, so you don't catch them. **Errors are more serious than Exceptions.**
+- **`Exception`**: problems a program can reasonably expect and recover from.
+- Because of inheritance, **all Java exceptions are Throwables**, and a `FileNotFoundException` **is an** `IOException`,
+  which **is an** `Exception`.
+
+Common exceptions you'll meet:
+
+| Exception | Caused by |
+| --- | --- |
+| `ArithmeticException` | integer division by zero |
+| `ArrayIndexOutOfBoundsException` | an array index below 0 or ≥ length |
+| `NullPointerException` | using a reference that is `null`, e.g. `String s = null; s.length();` |
+| `NumberFormatException` | `Integer.parseInt("abc")` |
+| `InputMismatchException` | `nextInt()` when the user types letters |
+| `FileNotFoundException` | opening a file that doesn't exist (or a folder that doesn't) |
+| `IOException` | any input/output failure, such as reading a file |
+
+## Checked and unchecked exceptions
+
+| | Checked | Unchecked |
+| --- | --- | --- |
+| Which classes | `Exception` and its subclasses, **except** `RuntimeException` | `RuntimeException`, `Error` and their subclasses |
+| Examples | `IOException`, `FileNotFoundException` | `ArithmeticException`, `NullPointerException`, `ArrayIndexOutOfBoundsException` |
+| Usually caused by | things outside your control (missing files, network) | bugs in your code (bad index, null) |
+| Does the compiler force you to handle it? | **Yes** | No |
+
+For a **checked** exception, the compiler insists on one of two things (the "catch or declare" rule):
+
+1. **Catch** it with `try/catch`, or
+2. **Declare** it with `throws` in the method header, passing the job to whoever calls the method.
+
+Otherwise you get: `error: unreported exception FileNotFoundException; must be caught or declared to be thrown`.
+
+Unchecked exceptions can be caught too, but the compiler doesn't force you; the better fix is usually to correct the bug
+(check the index, check for zero).
+
+## Several catch blocks
+
+One `try` can be followed by several `catch` blocks. When an exception is thrown, Java checks them **top to bottom** and
+runs **only the first one that matches**. "Matches" means the exception is that class **or a subclass of it**.
+
+```java
+public class MultiCatch {
+    public static void main(String[] args) {
+        int[] values = {10, 20, 30};
+        int[] tests = {1, 5, 0};
+        for (int index : tests) {
+            try {
+                int result = values[index] / index;     // may fail two different ways
+                System.out.println("Result: " + result);
+            } catch (ArithmeticException e) {
+                System.out.println("Arithmetic problem: " + e.getMessage());
+            } catch (ArrayIndexOutOfBoundsException e) {
+                System.out.println("Bad index: " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("Something else: " + e);   // catches any other Exception
+            }
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Result: 20
+Bad index: Index 5 out of bounds for length 3
+Arithmetic problem: / by zero
+```
+
+- `catch (Exception e)` catches **every** kind of `Exception`, `IOException` and `ArithmeticException` alike, because
+  they are all subclasses. Put such a general catch **last**.
+- If you put `catch (Exception e)` first, the specific ones below it could never run, and the compiler reports
+  *exception ArithmeticException has already been caught*.
+- If the second statement of a `try` throws and there are three catch blocks, only **the first matching** one runs, never
+  more than one.
+
+## finally
+
+A `finally` block runs **whether or not** an exception happened, and even if the `try` or `catch` returns. It is the place
+for clean-up, such as closing a file.
+
+```java
+public class FinallyDemo {
+    public static void divide(int a, int b) {
+        try {
+            System.out.println(a + " / " + b + " = " + (a / b));
+        } catch (ArithmeticException e) {
+            System.out.println("Caught: " + e.getMessage());
+        } finally {
+            System.out.println("finally runs");
+        }
+    }
+
+    public static void main(String[] args) {
+        divide(8, 2);
+        divide(8, 0);
+    }
+}
+```
+
+**Output:**
+
+```text
+8 / 2 = 4
+finally runs
+Caught: / by zero
+finally runs
+```
+
+## throw: raising an exception yourself
+
+Your own code can detect a problem and **throw** an exception with the keyword `throw` and a new exception object:
+
+```java
+public class Throwing {
+    public static double average(int total, int count) {
+        if (count <= 0) {
+            throw new IllegalArgumentException("count must be positive, got " + count);
+        }
+        return (double) total / count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(average(150, 3));
+        try {
+            System.out.println(average(150, 0));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+50.0
+Error: count must be positive, got 0
+```
+
+## throws: declaring that a method may throw
+
+`throws` goes in the **method header** and warns callers that this method may throw a (usually checked) exception that it
+doesn't handle itself:
+
+```java
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+public class Declare {
+    // this method doesn't handle a missing file; it passes the problem on
+    public static int firstNumber(String path) throws FileNotFoundException {
+        Scanner in = new Scanner(new File(path));   // may throw FileNotFoundException
+        int n = in.nextInt();
+        in.close();
+        return n;
+    }
+
+    public static void main(String[] args) {
+        try {
+            System.out.println(firstNumber("missing.txt"));
+        } catch (FileNotFoundException e) {
+            System.out.println("No such file: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output** (on Windows; the wording after the file name depends on the operating system):
+
+```text
+No such file: missing.txt (The system cannot find the file specified)
+```
+
+| | `throw` | `throws` |
+| --- | --- | --- |
+| Where | a statement inside a method body | in the method header |
+| Followed by | one exception **object**: `throw new X(…);` | exception **class names**: `throws X, Y` |
+| Does | actually throws an exception now | warns that the method might |
+
+Any method can throw an exception: one with a `throws` clause, one with a catch block, or one with neither (unchecked
+exceptions need no declaration). And a method can **check** for errors without handling them (by throwing), **handle**
+errors without checking for them (by catching what a called method throws), or both.
+
+## Exiting the program
+
+`System.exit(0)` ends the application immediately and returns control to the operating system. The number is a status
+code: by convention `0` means success and non-zero means an error. It's a blunt tool; prefer handling the exception.
+
+## Summary
+
+- An exception is an object describing a run-time error. Uncaught, it stops the program with a stack trace.
+- `Throwable` → `Error` (serious, don't catch) and `Exception`. `RuntimeException` and its subclasses are **unchecked**;
+  other `Exception`s (like `IOException`) are **checked**: catch them or declare them with `throws`.
+- In `try`, statements after the one that throws are skipped. Catch blocks are checked top to bottom and only the first
+  match runs; put `catch (Exception e)` last.
+- `finally` always runs.
+- `throw new X("message")` raises an exception; `throws X` in a header declares one.
+
+## Practice
+
+<Question n={1} prompt="A try block has three statements and three catch blocks. The second statement throws an ArithmeticException, and the third catch block is catch (ArithmeticException e). The first two catch blocks are for ArrayIndexOutOfBoundsException and NullPointerException. What runs?">
+  <Answer>Statement 1, then statement 2 throws, so statement 3 is skipped. Java checks the catch blocks in order; only the third matches, so **only the third catch block** runs. Then any finally, then the code after.</Answer>
+</Question>
+
+<Question n={2} prompt="Is each checked or unchecked? IOException, NullPointerException, FileNotFoundException, ArithmeticException, OutOfMemoryError.">
+  <Answer>Checked: `IOException`, `FileNotFoundException`. Unchecked: `NullPointerException`, `ArithmeticException` (both RuntimeExceptions) and `OutOfMemoryError` (an Error).</Answer>
+</Question>
+
+<Question n={3} prompt="Why won't this compile? try { … } catch (Exception e) { … } catch (IOException e) { … }">
+  <Answer>`catch (Exception e)` already catches every `IOException` (a subclass), so the second catch can never run. The compiler rejects unreachable catch blocks. Put the specific catch first.</Answer>
+</Question>
+
+<Question n={4} prompt={'What prints? try { System.out.print("A"); int x = 5 / 0; System.out.print("B"); } catch (ArithmeticException e) { System.out.print("C"); } finally { System.out.print("D"); } System.out.print("E");'}>
+  <Answer>`ACDE`. A prints, the division throws (B is skipped), the catch prints C, finally prints D, then E.</Answer>
+</Question>

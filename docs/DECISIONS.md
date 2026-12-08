@@ -81,3 +81,19 @@ Electronics had questions only inside its lessons, so it showed no practice tool
 
 ### D20. Electronics midsem and test questions
 "Electronics Past Papers.pdf" is a set of phone photos from several CSM 251 midsems, tests and assignments. Most of its multiple-choice questions repeat the end-of-semester paper, so only the new ones were added, as a second practice tool (`/courses/electronics/practice/midsem`): 13 multiple-choice questions, plus 6 written questions with model answers. A written "forward or reverse biased?" question is split into one question per diode. Circled answers on the photos are wrong in five places (iterative V_D, piecewise-linear I_D, the donor gap, the truth table, the NAND–AND circuit); each says so on the question. Logic Q6–Q7 are left out because the gate symbols can't be read, and four pages of Linux and networking questions are from another course.
+
+### D21. Java (CSM 281) course
+A new course follows the CSM 281 2026/27 outline week by week: getting started, basics, control structures, arrays,
+methods, exceptions, files, and object-oriented programming (14 lessons), written for students who have never
+programmed. It also has a "Worked assignments" module that solves the Group 1 2023 assignment (final marks and KNUST
+grades), the 2023 payroll lab, and the Fibonacci, prime, quadratic and standard-deviation exercises. Every Java program in
+the lessons is complete and was compiled and run with JDK 21; the output shown is what it printed. Programs that read the
+keyboard show a sample run, checked by piping in the same input.
+
+The practice page is one past paper (F. Twum, 2018/19), photographed on pages 3 and 6–15: Section A's 45 questions run in
+the shared past-question room, and Section B's three programs have worked answers, including a tested solution to the
+survey question (its response "17" is out of range and is caught as an ArrayIndexOutOfBoundsException). Questions 1–9 and
+14–29 weren't photographed. Q10, Q31, Q41 and Q58 explain their wording problems on the question.
+
+The marks in the grading assignment and the payroll figures were read from low-resolution photos. `CodeBlock` now loads
+the Java grammar as well as C++, and the course has its own icon (a cup) and tint.

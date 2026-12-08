@@ -1,0 +1,259 @@
+---
+title: "Making decisions: if, if…else and switch"
+slug: decisions
+course: java
+module: control-structures
+order: 1
+summary: "Control structures decide which statements run. Learn sequence, selection and repetition, then if, if…else, else-if ladders, nested ifs and the switch statement, with a grading program traced step by step."
+objectives:
+  - "Name the three kinds of control structure"
+  - "Write if, if…else and else-if ladders"
+  - "Trace nested if statements and match each else to its if"
+  - "Write a switch statement and explain fall-through and break"
+estimatedMinutes: 30
+prerequisites: ["java/basics/operators"]
+tags: ["control structures", "if", "else", "else if", "nested if", "switch", "case", "break", "default", "selection"]
+---
+
+## Three kinds of control structure
+
+Normally Java runs statements one after another, top to bottom. **Control structures** change that order. Every program,
+however large, is built from just three kinds:
+
+| Kind | What it does | Java statements |
+| --- | --- | --- |
+| **Sequence** | run statements in order | (the default) |
+| **Selection** | choose which statements run | `if`, `if…else`, `switch` |
+| **Repetition** (loops) | run statements again and again | `while`, `do…while`, `for` |
+
+This lesson covers selection. The next covers repetition.
+
+## if: do something only when a condition is true
+
+```java
+if (condition) {
+    // runs only when condition is true
+}
+```
+
+The condition must be a `boolean` expression, in brackets.
+
+## if…else: choose between two paths
+
+```java
+import java.util.Scanner;
+
+public class PassFail {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print("Enter mark: ");
+        int mark = input.nextInt();
+
+        if (mark >= 50) {
+            System.out.println("Pass");
+        } else {
+            System.out.println("Fail");
+        }
+        System.out.println("Done");   // runs either way
+    }
+}
+```
+
+**Two sample runs:**
+
+```text
+Enter mark: 67
+Pass
+Done
+```
+
+```text
+Enter mark: 42
+Fail
+Done
+```
+
+Exactly one of the two blocks runs, never both, never neither.
+
+## else if: choosing among many
+
+Chain conditions to pick one of several outcomes. Java tests them **top to bottom** and runs the **first** one that is
+true; the rest are skipped.
+
+```java
+public class Grade {
+    public static void main(String[] args) {
+        int[] marks = {85, 74, 61, 52, 30};
+        for (int mark : marks) {          // (loops are next lesson: this repeats for each mark)
+            char grade;
+            if (mark >= 70) {
+                grade = 'A';
+            } else if (mark >= 60) {
+                grade = 'B';
+            } else if (mark >= 50) {
+                grade = 'C';
+            } else {
+                grade = 'F';
+            }
+            System.out.println(mark + " -> " + grade);
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+85 -> A
+74 -> A
+61 -> B
+52 -> C
+30 -> F
+```
+
+For 74, the first test `mark >= 70` is already true, so it gets an A and the later tests never run. That's why the
+second test can simply be `mark >= 60` without also saying `mark < 70`.
+
+<Callout type="mistake" title="Ordering the conditions the wrong way round">
+If you test `mark >= 50` first, then 85 matches it and gets a C: every later branch is unreachable. With `>=`, test the
+**highest** threshold first.
+</Callout>
+
+## Nested if statements
+
+An `if` can sit inside another `if`. The inner test only happens when the outer one passed.
+
+```java
+public class Nested {
+    public static void main(String[] args) {
+        double passGrade = 80;
+        if (passGrade >= 60) {
+            if (passGrade >= 75) {
+                System.out.println("Distinction");
+            } else {
+                System.out.println("Pass");      // 60 to just under 75
+            }
+        } else {
+            System.out.println("Fail");          // below 60
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Distinction
+```
+
+Read nested ifs like a tree: the outer `if` splits marks into "60 and above" and "below 60"; only the first group is
+split again at 75. This exact shape appears in the CSM 281 past paper's Section B question.
+
+<Callout type="mistake" title="The dangling else">
+Without braces, an `else` belongs to the **nearest** unmatched `if`, whatever the indentation suggests:
+
+```java
+if (a > 0)
+    if (b > 0)
+        System.out.println("both positive");
+else
+    System.out.println("a is not positive");   // actually pairs with if (b > 0)!
+```
+
+Always use braces `{ }`, even for one statement, and this can't happen.
+</Callout>
+
+## switch: one value, many cases
+
+When you compare **one** variable against several exact values, `switch` is tidier than a long else-if chain.
+
+```java
+public class Days {
+    public static void main(String[] args) {
+        int day = 3;
+        switch (day) {
+            case 1:
+                System.out.println("Monday");
+                break;
+            case 2:
+                System.out.println("Tuesday");
+                break;
+            case 3:
+                System.out.println("Wednesday");
+                break;
+            case 6:
+            case 7:
+                System.out.println("Weekend");   // 6 and 7 share this code
+                break;
+            default:
+                System.out.println("Another weekday");
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Wednesday
+```
+
+- Java jumps to the `case` that matches `day` and starts running there.
+- `break` jumps out of the `switch`. **Without `break`, execution falls through** into the next case and keeps going.
+- `default` runs when no case matches. It is optional, and usually last.
+- The switch value can be an `int`, `char`, `String` (and `byte`, `short` or an enum), but **not** a `double` or
+  `boolean`.
+- Case labels must be constants, not ranges: you can't write `case >= 70`. For ranges, use if…else.
+
+### Fall-through in action
+
+```java
+public class FallThrough {
+    public static void main(String[] args) {
+        char grade = 'B';
+        switch (grade) {
+            case 'A':
+                System.out.println("Excellent");
+            case 'B':
+                System.out.println("Good");
+            case 'C':
+                System.out.println("Fair");
+                break;
+            default:
+                System.out.println("See me");
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Good
+Fair
+```
+
+It matches `'B'`, prints `Good`, has no `break`, so it falls into `case 'C'` and prints `Fair`, then the `break` stops it.
+
+## Summary
+
+- Control structures: **sequence**, **selection**, **repetition**.
+- `if` runs a block when its condition is true; `if…else` picks one of two; an else-if ladder picks the **first** true
+  branch.
+- Nested ifs: the inner test only runs when the outer one is true. An `else` pairs with the nearest `if`; use braces.
+- `switch` compares one value with constant cases. `break` leaves; without it, execution **falls through**. `default`
+  catches everything else.
+
+## Practice
+
+<Question n={1} prompt={'int x = 15; if (x > 10) System.out.println("A"); else if (x > 5) System.out.println("B"); else System.out.println("C"); What prints?'}>
+  <Answer>Only `A`. The first true condition wins, and the rest are skipped even though `x > 5` is also true.</Answer>
+</Question>
+
+<Question n={2} prompt="In the Days switch above, what prints for day = 6? For day = 9?">
+  <Answer>`Weekend` for 6 (case 6 has no code, so it falls through to case 7's). `Another weekday` for 9 (no case matches, so `default` runs).</Answer>
+</Question>
+
+<Question n={3} prompt="Rewrite the grade ladder's first two branches as a switch. Why is that awkward?">
+  <Answer>A switch needs exact constant values, so you'd need a case for every mark from 60 to 100. Ranges are a job for if…else. (A trick is `switch (mark / 10)` with cases 10, 9, 8, 7 and 6.)</Answer>
+</Question>

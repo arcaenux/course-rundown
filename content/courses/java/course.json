@@ -1,0 +1,63 @@
+{
+  "slug": "java",
+  "title": "Object-Oriented Programming with Java",
+  "code": "CSM 281",
+  "tagline": "First program → classes, files and exceptions",
+  "order": 0,
+  "icon": "java",
+  "description": "Java from the very first line: how a program runs, variables and operators, decisions and loops, arrays, methods, exceptions, files, and the four ideas of object-oriented programming. Follows the CSM 281 course outline week by week. Every program is complete, and the output shown is what it really prints.",
+  "modules": [
+    {
+      "slug": "getting-started",
+      "title": "Getting started",
+      "summary": "Week 1: what Java is, how it runs, and your first program."
+    },
+    {
+      "slug": "basics",
+      "title": "Programming basics",
+      "summary": "Weeks 2–3: identifiers, variables, data types, operators and type conversion."
+    },
+    {
+      "slug": "control-structures",
+      "title": "Control structures",
+      "summary": "Weeks 4–5: if, if…else, switch, while, do…while, for and nested loops."
+    },
+    {
+      "slug": "arrays",
+      "title": "Arrays",
+      "summary": "Week 6: one- and two-dimensional arrays."
+    },
+    {
+      "slug": "methods",
+      "title": "Methods",
+      "summary": "Week 8: declaring and calling methods, parameters, return values and scope."
+    },
+    {
+      "slug": "exceptions",
+      "title": "Exceptions",
+      "summary": "Week 9: try, catch, finally, throw and throws; checked and unchecked exceptions."
+    },
+    {
+      "slug": "files",
+      "title": "Files",
+      "summary": "Week 10: the File class, streams, and writing and reading text files."
+    },
+    {
+      "slug": "oop",
+      "title": "Object-oriented programming",
+      "summary": "Weeks 11–12: classes and objects, encapsulation, inheritance and polymorphism."
+    },
+    {
+      "slug": "assignments",
+      "title": "Worked assignments",
+      "summary": "Past CSM 281 assignments solved step by step, using everything in the course."
+    }
+  ],
+  "practice": [
+    {
+      "slug": "passco",
+      "title": "Past questions",
+      "description": "A CSM 281 end-of-semester paper: the multiple-choice questions as a quiz, and the Section B programs with full worked answers."
+    }
+  ]
+}

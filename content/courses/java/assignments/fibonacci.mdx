@@ -1,0 +1,170 @@
+---
+title: "Exercise: generate the Fibonacci series"
+slug: fibonacci
+course: java
+module: assignments
+order: 3
+summary: "Generate a Fibonacci series from any two starting terms: understand the rule, trace it with a table, and write the loop that keeps only the last two terms. Also shows an array version and a common typo in the printed formula."
+objectives:
+  - "State the Fibonacci rule and generate terms by hand"
+  - "Write a loop that keeps the previous two terms and slides them along"
+  - "Store the series in an array instead"
+  - "Choose a data type that won't overflow too soon"
+estimatedMinutes: 25
+prerequisites: ["java/control-structures/loops"]
+tags: ["exercise", "fibonacci", "series", "loop", "sequence", "trace table", "long", "array"]
+---
+
+## The question
+
+> Write a Java program (a computer solution) to generate the Fibonacci series given the first two terms. For example, if
+> the first two terms of a series are 0 and 1, the next (3rd) term is obtained by adding the two preceding terms (1st and
+> 2nd), etc. Thus the third term of the series will be 1 and the fourth will be 2, etc. Generally, the Fibonacci series is
+> defined as follows: f(i) = f(i−2) + f(i−1) for i = 3, 4, …, n.
+
+<Callout type="warning" title="A typo in the printed formula">
+One copy of this question prints the rule as f(i) = f(i−2) **−** f(i−1). That's a typo: the words say "adding the two
+preceding terms", and with 0 and 1 a minus would give 0 − 1 = −1, not 1. The rule is **f(i) = f(i−2) + f(i−1)**.
+</Callout>
+
+## Step 1: do it by hand
+
+Each new term is the sum of the **two terms just before it**:
+
+| i | f(i−2) | f(i−1) | f(i) = f(i−2) + f(i−1) |
+| --- | --- | --- | --- |
+| 1 | | | **0** (given) |
+| 2 | | | **1** (given) |
+| 3 | 0 | 1 | **1** |
+| 4 | 1 | 1 | **2** |
+| 5 | 1 | 2 | **3** |
+| 6 | 2 | 3 | **5** |
+| 7 | 3 | 5 | **8** |
+
+So: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, …
+
+Notice that to make the next term you only ever need the **last two**. That is the whole trick of the program.
+
+## Step 2: the plan
+
+1. Read the first term, the second term, and how many terms `n` to print.
+2. Keep two variables: `previous` (f(i−2)) and `current` (f(i−1)). Print both.
+3. Repeat for i = 3 to n:
+   - `next = previous + current`, and print it;
+   - slide along: the old `current` becomes `previous`, and `next` becomes `current`.
+
+## The program
+
+```java
+import java.util.Scanner;
+
+public class Fibonacci {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print("First term: ");
+        long first = input.nextLong();
+        System.out.print("Second term: ");
+        long second = input.nextLong();
+        System.out.print("How many terms? ");
+        int n = input.nextInt();
+
+        long previous = first;      // f(i-2)
+        long current = second;      // f(i-1)
+
+        if (n >= 1) System.out.print(previous);
+        if (n >= 2) System.out.print(", " + current);
+        for (int i = 3; i <= n; i++) {
+            long next = previous + current;   // f(i) = f(i-2) + f(i-1)
+            System.out.print(", " + next);
+            previous = current;               // slide the window along by one
+            current = next;
+        }
+        System.out.println();
+    }
+}
+```
+
+**Two sample runs:**
+
+```text
+First term: 0
+Second term: 1
+How many terms? 10
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34
+```
+
+```text
+First term: 2
+Second term: 5
+How many terms? 8
+2, 5, 7, 12, 19, 31, 50, 81
+```
+
+The question says "given the first two terms", so the program asks for them rather than fixing 0 and 1. Any two
+starting values work.
+
+## Why the order of the two assignments matters
+
+At the end of each pass, `previous = current;` must come **before** `current = next;`. Swap them and `current` is
+overwritten first, so `previous` gets the **new** value and both variables end up equal. Trace one pass to see it: with
+`previous = 1, current = 2, next = 3`:
+
+| Order | previous | current |
+| --- | --- | --- |
+| `previous = current; current = next;` ✓ | 2 | 3 |
+| `current = next; previous = current;` ✗ | 3 | 3 |
+
+## Why long, not int
+
+Fibonacci numbers grow fast. The 48th term (from 0, 1) is 2 971 215 073, which is bigger than the largest `int`
+(2 147 483 647). An `int` would **overflow** silently and print a negative number. A `long` holds up to about 9.2 × 10¹⁸,
+which is enough for the first 93 terms.
+
+## An array version
+
+If you need the terms again later (to sum them, say), store them in an array:
+
+```java
+public class FibonacciArray {
+    public static void main(String[] args) {
+        int n = 12;
+        long[] f = new long[n];
+        f[0] = 0;                        // term 1
+        f[1] = 1;                        // term 2
+        for (int i = 2; i < n; i++) {
+            f[i] = f[i - 2] + f[i - 1];  // the rule, with array indexes starting at 0
+        }
+
+        long sum = 0;
+        for (int i = 0; i < n; i++) {
+            System.out.print(f[i] + " ");
+            sum += f[i];
+        }
+        System.out.println();
+        System.out.println("Sum of the first " + n + " terms: " + sum);
+    }
+}
+```
+
+**Output:**
+
+```text
+0 1 1 2 3 5 8 13 21 34 55 89 
+Sum of the first 12 terms: 232
+```
+
+Term *i* of the question is `f[i - 1]` here, because array indexes start at 0.
+
+## Practice
+
+<Question n={1} prompt="Starting from 3 and 4, what are the first six terms?">
+  <Answer>3, 4, 7, 11, 18, 29.</Answer>
+</Question>
+
+<Question n={2} prompt="What does the first program print when n is 1? When n is 2?">
+  <Answer>For n = 1 just the first term; for n = 2 the first two. The `if (n >= 1)` and `if (n >= 2)` guards handle these, and the loop doesn't run because 3 > n.</Answer>
+</Question>
+
+<Question n={3} prompt="Change the program to stop at the first term greater than 1000 instead of after n terms.">
+  <Answer>Replace the `for` with `while (true) { long next = previous + current; if (next > 1000) break; System.out.print(", " + next); previous = current; current = next; }`, or use `while (previous + current <= 1000)` as the condition.</Answer>
+</Question>

@@ -1,0 +1,313 @@
+---
+title: "Inheritance: extends, super and overriding"
+slug: inheritance
+course: java
+module: oop
+order: 3
+summary: "A subclass extends a superclass and inherits its members. Learn extends, the is-a test, the order constructors run in, calling super(…) as the first statement, protected access, overriding versus overloading, super.method(), and what can't be overridden. Worked through with the past paper's Customer and PreferredCustomer classes."
+objectives:
+  - "Create a subclass with extends and say what it inherits"
+  - "Predict the order in which superclass and subclass constructors run"
+  - "Call a superclass constructor with super(…) and know when you must"
+  - "Override a method, call the superclass version with super, and tell overriding from overloading"
+  - "Draw a class diagram showing inheritance"
+estimatedMinutes: 45
+prerequisites: ["java/oop/encapsulation"]
+tags: ["inheritance", "extends", "superclass", "subclass", "parent class", "child class", "super", "constructor chaining", "override", "overriding", "overloading", "protected", "is-a", "class diagram", "UML"]
+---
+
+## The idea
+
+**Inheritance** lets you build a new class on top of an existing one. The new class automatically gets the existing
+class's fields and methods, and adds (or changes) only what is different.
+
+- The existing class is the **superclass** (also: **parent class**, **base class**).
+- The new class is the **subclass** (also: **child class**, **derived class**).
+- In Java: `class PreferredCustomer extends Customer`.
+
+A **child class inherits from a parent class**, never the other way round: `Customer` knows nothing about
+`PreferredCustomer`.
+
+Use inheritance when the **"is-a"** test passes: a preferred customer **is a** customer; a dog **is an** animal. (A car
+**has an** engine: that's a field, not inheritance.)
+
+## A first example
+
+```java
+class Animal {                                    // superclass
+    protected String name;                        // protected: usable in subclasses
+
+    public Animal(String name) {
+        this.name = name;
+    }
+
+    public void eat() {
+        System.out.println(name + " is eating");
+    }
+
+    public void speak() {
+        System.out.println(name + " makes a sound");
+    }
+}
+
+class Dog extends Animal {                        // Dog is-an Animal
+    public Dog(String name) {
+        super(name);                              // run Animal's constructor first
+    }
+
+    public void fetch() {                         // a new method only Dogs have
+        System.out.println(name + " fetches the ball");
+    }
+
+    @Override
+    public void speak() {                         // replaces Animal's version
+        System.out.println(name + " says Woof");
+    }
+}
+
+public class Farm {
+    public static void main(String[] args) {
+        Dog rex = new Dog("Rex");
+        rex.eat();      // inherited from Animal
+        rex.fetch();    // Dog's own
+        rex.speak();    // Dog's overriding version
+
+        Animal generic = new Animal("Generic");
+        generic.speak();
+        // generic.fetch();   // error: an Animal has no fetch method
+    }
+}
+```
+
+**Output:**
+
+```text
+Rex is eating
+Rex fetches the ball
+Rex says Woof
+Generic makes a sound
+```
+
+A subclass object has everything its superclass has, plus its own extras. `Dog` didn't write `eat()`, yet `rex.eat()`
+works.
+
+## Constructors and super
+
+Constructors are **not** inherited. But every subclass object contains a superclass part, and that part must be set up
+first. So **a subclass constructor always calls a superclass constructor before it does anything else**.
+
+- You call it explicitly with `super(arguments);`, and it must be **the first statement** in the subclass constructor.
+- If you don't write `super(…)`, Java quietly inserts `super();`: a call to the superclass's **no-argument**
+  constructor.
+
+### Constructor order: superclass first
+
+This is the opening of the CSM 281 past paper's Section B question:
+
+```java
+class ASuperClass {
+    public ASuperClass() {
+        System.out.println("In superclass constructor");
+    }
+}
+
+class ASubClass extends ASuperClass {
+    public ASubClass() {
+        // Java inserts super(); here
+        System.out.println("In subclass constructor");
+    }
+}
+
+public class DemoConstructors {
+    public static void main(String[] args) {
+        ASubClass child = new ASubClass();
+    }
+}
+```
+
+**Output:**
+
+```text
+In superclass constructor
+In subclass constructor
+```
+
+Creating one `ASubClass` runs **both** constructors, the **superclass's first**, because of the hidden `super();`.
+
+### When the superclass constructor needs arguments
+
+If a superclass has **only** constructors that require arguments, Java's hidden `super();` has nothing to call, so:
+
+- the subclass **must contain a constructor**, and
+- every subclass constructor **must call `super(…)` with arguments as its first statement**.
+
+The subclass constructor does **not** need parameters of its own; it only has to supply the superclass's:
+
+```java
+class Vehicle {
+    protected int wheels;
+    public Vehicle(int wheels) { this.wheels = wheels; }   // the only constructor: needs an argument
+}
+
+class Bicycle extends Vehicle {
+    public Bicycle() {          // no parameters of its own...
+        super(2);               // ...but it passes 2 up, as the first statement
+    }
+}
+```
+
+Leave out the `super(2);` and it fails: *constructor Vehicle in class Vehicle cannot be applied to given types*. Put
+`super(2);` on the second line and it fails: *call to super must be first statement in constructor*.
+
+## Overriding
+
+A subclass **overrides** a superclass method by declaring a method with the **same name and the same parameter types**
+(and a compatible return type). The subclass version replaces the inherited one for subclass objects. Write `@Override`
+above it: the compiler then checks that you really are overriding, and catches typos.
+
+| | Overriding | Overloading |
+| --- | --- | --- |
+| Where | a subclass method replaces a superclass method | several methods in the same class (or a subclass) |
+| Name | same | same |
+| Parameter list | **same** | **different** |
+| Decided | while running, by the object's real class | at compile time, by the arguments |
+
+So a derived-class method with the same name as a base-class method but a **different parameter list** does **not**
+override it: it **overloads** it, and both versions exist side by side.
+
+### Calling the superclass version: super.method()
+
+Inside an overriding method, `super.methodName()` runs the superclass's version. This is the pattern in the past paper's
+Customer classes, worked through below.
+
+### What can't be overridden
+
+- **`static`** methods: a subclass can only hide them with its own static method.
+- **`final`** methods (and no method of a `final` class, which can't be extended at all).
+- **`private`** methods: they aren't visible to the subclass, so a same-named method there is a brand-new method.
+- **Constructors**: they aren't inherited.
+
+## Worked example: Customer and PreferredCustomer (past paper, Section B Q2)
+
+```java
+// Customer.java
+public class Customer {
+    private int idNumber;                  // private: only Customer's methods can see it
+    private double balanceOwed;
+
+    public Customer(int id, double bal) {  // constructor: needs an id and a balance
+        idNumber = id;
+        balanceOwed = bal;
+    }
+
+    public void display() {
+        System.out.println("Customer #" + idNumber + " Balance $" + balanceOwed);
+    }
+}
+```
+
+```java
+// PreferredCustomer.java
+public class PreferredCustomer extends Customer {   // a PreferredCustomer is-a Customer
+    double discountRate;                            // an extra field (package access)
+
+    public PreferredCustomer(int id, double bal, double rate) {
+        super(id, bal);              // first: Customer's constructor stores id and balance
+        discountRate = rate;         // then the subclass's own field
+    }
+
+    public void display() {          // overrides Customer.display()
+        super.display();             // print the Customer part first
+        System.out.println("Discount rate is " + discountRate);
+    }
+}
+```
+
+```java
+// TestCustomers.java
+public class TestCustomers {
+    public static void main(String[] args) {
+        Customer oneCust = new Customer(124, 123.45);
+        PreferredCustomer onePCust = new PreferredCustomer(125, 3456.78, 0.15);
+        oneCust.display();
+        onePCust.display();
+    }
+}
+```
+
+**Output:**
+
+```text
+Customer #124 Balance $123.45
+Customer #125 Balance $3456.78
+Discount rate is 0.15
+```
+
+How the classes relate:
+
+1. **Inheritance (is-a).** `PreferredCustomer` extends `Customer`. It inherits `display()` and contains `idNumber` and
+   `balanceOwed`, but because those are `private` it can't touch them directly. That's why it hands `id` and `bal` to
+   `super(id, bal)` instead of assigning them itself.
+2. **Constructor chaining.** `Customer` has only a constructor with arguments, so `PreferredCustomer` must call
+   `super(id, bal)` as its first statement.
+3. **Overriding.** `PreferredCustomer.display()` has the same signature as `Customer.display()`, so it overrides it, and
+   reuses the parent's output with `super.display()`.
+4. **Use (dependency).** `TestCustomers` creates and uses both kinds of object but neither inherits from it nor is
+   inherited by it.
+
+### The class diagram
+
+In a UML class diagram each class is a box with three parts: name, fields, methods. `-` marks private, `+` public, `#`
+protected, `~` package. A hollow-headed arrow points from the subclass **up to** the superclass; a dashed arrow shows
+that one class uses another.
+
+<Mermaid
+  caption="Class diagram: PreferredCustomer extends Customer, and TestCustomers creates both"
+  description="Customer has private fields idNumber (int) and balanceOwed (double), a constructor Customer(int id, double bal) and a public display() method. PreferredCustomer has a package-access field discountRate (double), a constructor PreferredCustomer(int id, double bal, double rate) and its own display() method. A hollow arrow goes from PreferredCustomer up to Customer, meaning inheritance. Dashed arrows go from TestCustomers to both classes, meaning it creates and uses them. TestCustomers has a static main method."
+  chart={`classDiagram
+  class Customer {
+    -int idNumber
+    -double balanceOwed
+    +Customer(int id, double bal)
+    +display() void
+  }
+  class PreferredCustomer {
+    ~double discountRate
+    +PreferredCustomer(int id, double bal, double rate)
+    +display() void
+  }
+  class TestCustomers {
+    +main(String[] args)$
+  }
+  Customer <|-- PreferredCustomer
+  TestCustomers ..> Customer : creates
+  TestCustomers ..> PreferredCustomer : creates`} />
+
+## Summary
+
+- `class B extends A`: B inherits A's fields and methods and can add its own. A child inherits from its parent.
+- Subclass constructors call a superclass constructor **first**: `super(…)` as the first statement, or Java's hidden
+  `super();`. So the superclass constructor runs before the subclass's.
+- If the superclass has only argument-taking constructors, the subclass must have a constructor that calls `super(args)`;
+  it needn't have parameters itself.
+- Overriding: same name and parameters in the subclass. Different parameters = overloading. `super.method()` calls the
+  parent's version.
+- `static`, `final` and `private` methods, and constructors, can't be overridden.
+
+## Practice
+
+<Question n={1} prompt="Class C extends B, and B extends A. Each has a no-argument constructor that prints its letter. What does new C() print?">
+  <Answer>`A`, then `B`, then `C`. Each constructor first calls its superclass constructor, so the chain reaches the top before anything prints.</Answer>
+</Question>
+
+<Question n={2} prompt="The keyword super always refers to which class of the class you use it in?">
+  <Answer>Its **parent class** (superclass).</Answer>
+</Question>
+
+<Question n={3} prompt="Animal has public void move(). Fish (extends Animal) declares public void move(int speed). Does Fish override move?">
+  <Answer>No. The parameter list differs, so `move(int)` **overloads** `move()`. A `Fish` has both versions.</Answer>
+</Question>
+
+<Question n={4} prompt="Why can't PreferredCustomer's constructor just write idNumber = id; ?">
+  <Answer>`idNumber` is `private` in `Customer`, so even a subclass can't access it (*idNumber has private access in Customer*). It must pass the value to `super(id, bal)`.</Answer>
+</Question>

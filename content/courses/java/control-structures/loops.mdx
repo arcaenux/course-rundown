@@ -1,0 +1,344 @@
+---
+title: "Loops: while, do…while, for and nested loops"
+slug: loops
+course: java
+module: control-structures
+order: 2
+summary: "Repeat code with while, do…while and for loops. Learn counter- and sentinel-controlled loops, how to trace a loop with a table (the skill exam output questions test), break and continue, and nested loops."
+objectives:
+  - "Write while, do…while and for loops and say when each fits"
+  - "Trace a loop by hand with a trace table and predict its output"
+  - "Spot infinite loops and off-by-one errors"
+  - "Use break and continue"
+  - "Write nested loops and count how many times the inner body runs"
+estimatedMinutes: 40
+prerequisites: ["java/control-structures/decisions"]
+tags: ["loops", "while", "do while", "for", "nested loops", "trace table", "counter", "sentinel", "break", "continue", "infinite loop", "repetition"]
+---
+
+## Why loops
+
+To print the numbers 1 to 100 you could write 100 `println` statements, or one loop. A **loop** repeats a block of code
+while a condition stays true. Every loop needs three things:
+
+1. **Initialise** a loop variable before it starts.
+2. **Test** a condition before (or after) each repetition.
+3. **Update** the variable so the condition eventually becomes false.
+
+Forget the update and the condition never changes: an **infinite loop**.
+
+## The while loop
+
+```java
+while (condition) {
+    // body: repeats while condition is true
+}
+```
+
+The condition is tested **before** each pass, so if it is false at the start, the body runs **zero** times.
+
+```java
+public class CountDown {
+    public static void main(String[] args) {
+        int count = 5;                 // 1. initialise
+        while (count > 0) {            // 2. test
+            System.out.print(count + " ");
+            count--;                   // 3. update
+        }
+        System.out.println("Lift off!");
+    }
+}
+```
+
+**Output:**
+
+```text
+5 4 3 2 1 Lift off!
+```
+
+## Tracing a loop with a table
+
+Exam questions often say "give the output of this program". The reliable way is a **trace table**: one column per
+variable, one row per pass, and a column for what gets printed. Here is a loop from the CSM 281 past paper:
+
+```java
+public class Trace {
+    public static void main(String[] args) {
+        int x = 10, y, total = 0;
+        while (x > 0) {
+            y = x * x;
+            System.out.println(y += 2);   // adds 2 to y, then prints y
+            total += y;
+            x -= 2;
+        }
+        System.out.println(total);
+    }
+}
+```
+
+| Pass | `x` at start | `x > 0`? | `y = x * x` | `y += 2` (printed) | `total` | `x` after `x -= 2` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10 | true | 100 | **102** | 102 | 8 |
+| 2 | 8 | true | 64 | **66** | 168 | 6 |
+| 3 | 6 | true | 36 | **38** | 206 | 4 |
+| 4 | 4 | true | 16 | **18** | 224 | 2 |
+| 5 | 2 | true | 4 | **6** | 230 | 0 |
+| — | 0 | **false**: stop | | | | |
+
+After the loop, `total` (230) is printed.
+
+**Output:**
+
+```text
+102
+66
+38
+18
+6
+230
+```
+
+<Callout type="tip" title="How to trace without slipping">
+Write the table **before** you start, update one cell at a time in the order the statements appear, and only move to the
+next row after the update statement. The most common slip is printing `y` before applying `y += 2`, or adding the old
+`y` to `total`.
+</Callout>
+
+## Counter-controlled and sentinel-controlled loops
+
+- **Counter-controlled**: you know how many times to repeat (10 students, 12 months). A counter counts the passes.
+- **Sentinel-controlled**: you don't know in advance, so you stop when a special value, the **sentinel**, appears (for
+  example "enter −1 to finish").
+
+```java
+import java.util.Scanner;
+
+public class Average {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        int total = 0, count = 0;
+
+        System.out.print("Enter a mark (-1 to stop): ");
+        int mark = input.nextInt();
+        while (mark != -1) {              // -1 is the sentinel
+            total += mark;
+            count++;
+            System.out.print("Enter a mark (-1 to stop): ");
+            mark = input.nextInt();
+        }
+
+        if (count > 0) {
+            System.out.printf("Average of %d marks: %.2f%n", count, (double) total / count);
+        } else {
+            System.out.println("No marks entered");
+        }
+    }
+}
+```
+
+**A sample run:**
+
+```text
+Enter a mark (-1 to stop): 70
+Enter a mark (-1 to stop): 55
+Enter a mark (-1 to stop): 81
+Enter a mark (-1 to stop): -1
+Average of 3 marks: 68.67
+```
+
+The sentinel itself (−1) is never added to the total.
+
+## The do…while loop
+
+```java
+do {
+    // body
+} while (condition);   // note the semicolon
+```
+
+The test comes **after** the body, so the body always runs **at least once**. That suits menus and input checking, where
+you must ask at least once:
+
+```java
+import java.util.Scanner;
+
+public class Validate {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        int rating;
+        do {
+            System.out.print("Rate the food from 1 to 5: ");
+            rating = input.nextInt();
+        } while (rating < 1 || rating > 5);   // ask again while it's out of range
+        System.out.println("Thanks for rating " + rating);
+    }
+}
+```
+
+**A sample run:**
+
+```text
+Rate the food from 1 to 5: 9
+Rate the food from 1 to 5: 0
+Rate the food from 1 to 5: 4
+Thanks for rating 4
+```
+
+| | `while` | `do…while` |
+| --- | --- | --- |
+| Condition tested | before the body | after the body |
+| Minimum number of runs | 0 | 1 |
+| Semicolon after `while (…)` | no | **yes** |
+
+## The for loop
+
+When you count, a `for` loop puts all three parts in one line:
+
+```java
+for (initialise; test; update) {
+    // body
+}
+```
+
+```java
+public class Squares {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 5; i++) {
+            System.out.println(i + " squared is " + (i * i));
+        }
+        // i doesn't exist here: it was declared inside the for
+
+        for (int j = 10; j > 0; j -= 3) {   // counting down in steps of 3
+            System.out.print(j + " ");
+        }
+        System.out.println();
+    }
+}
+```
+
+**Output:**
+
+```text
+1 squared is 1
+2 squared is 4
+3 squared is 9
+4 squared is 16
+5 squared is 25
+10 7 4 1 
+```
+
+The order is: initialise once → test → body → update → test → body → update → … until the test is false.
+
+A `for` loop and a `while` loop can always be rewritten as each other:
+
+```java
+int i = 1;            // initialise
+while (i <= 5) {      // test
+    System.out.println(i);
+    i++;              // update
+}
+```
+
+<Callout type="mistake" title="Off-by-one errors">
+`for (int i = 1; i < 10; i++)` runs **9** times (1 to 9), not 10. `for (int i = 0; i < 10; i++)` runs 10 times (0 to 9).
+Check the first and last values every time.
+</Callout>
+
+<Callout type="mistake" title="A stray semicolon">
+`for (int i = 0; i < 5; i++);` with a semicolon at the end has an **empty** body. The block after it runs once, after the
+loop has finished. The same happens with `while (x > 0);`, which then loops forever.
+</Callout>
+
+## break and continue
+
+- `break` leaves the loop immediately.
+- `continue` skips the rest of this pass and goes on to the next one.
+
+```java
+public class BreakContinue {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 10; i++) {
+            if (i % 2 == 0) {
+                continue;          // skip even numbers
+            }
+            if (i > 7) {
+                break;             // stop completely after 7
+            }
+            System.out.print(i + " ");
+        }
+        System.out.println();
+    }
+}
+```
+
+**Output:**
+
+```text
+1 3 5 7 
+```
+
+## Nested loops
+
+A loop inside another loop. For **each** pass of the outer loop, the inner loop runs **all** of its passes. If the outer
+loop runs 3 times and the inner 4 times, the inner body runs 3 × 4 = 12 times.
+
+```java
+public class Table {
+    public static void main(String[] args) {
+        for (int row = 1; row <= 3; row++) {
+            for (int col = 1; col <= 4; col++) {
+                System.out.print(row * col + "\t");
+            }
+            System.out.println();   // end of this row
+        }
+
+        for (int i = 1; i <= 4; i++) {          // a triangle
+            for (int j = 1; j <= i; j++) {      // inner count depends on i
+                System.out.print("*");
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+1	2	3	4	
+2	4	6	8	
+3	6	9	12	
+*
+**
+***
+****
+```
+
+In the triangle, the inner loop runs 1, then 2, then 3, then 4 times: 10 stars in total.
+
+## Summary
+
+- A loop needs an initialisation, a test and an update; without the update it loops forever.
+- `while` tests first (0 or more runs); `do…while` tests last (at least 1 run, and ends with `;`); `for` puts all three
+  parts in one line and suits counting.
+- Trace loops with a table: one row per pass, update cells in statement order.
+- `break` leaves the loop; `continue` skips to the next pass.
+- Nested loops: the inner loop completes fully for every outer pass.
+
+## Practice
+
+<Question n={1} prompt="How many times does each body run? (a) for (int i = 0; i < 8; i += 2) (b) int n = 0; while (n > 5) n++; (c) int n = 10; do { n++; } while (n < 5);">
+  <Answer>(a) 4 times (i = 0, 2, 4, 6). (b) 0 times: the test is false at the start. (c) once: do…while always runs once, then the test fails.</Answer>
+</Question>
+
+<Question n={2} prompt="Trace: int x = 10, total = 0; while (x != 0) { int y = x - 2; total += y; System.out.println(y); --x; } System.out.println(total); What is printed?">
+  <Answer>x runs 10, 9, …, 1, so y prints **8, 7, 6, 5, 4, 3, 2, 1, 0, −1** (one per line). The total is 8 + 7 + … + 0 + (−1) = **35**, printed last. (This is the passGrade ≥ 75 branch of the past paper's Section B.)</Answer>
+</Question>
+
+<Question n={3} prompt="Trace: int x = 10, total = 0; while (x <= 100) { int y = (x += x); System.out.println(y); total += y; x += 10; } System.out.println(total);">
+  <Answer>Pass 1: x doubles to 20, prints **20**, total 20, x becomes 30. Pass 2: x 60, prints **60**, total 80, x 70. Pass 3: x 140, prints **140**, total 220, x 150. Now 150 ≤ 100 is false. Finally prints **220**.</Answer>
+</Question>
+
+<Question n={4} prompt="Write a for loop that prints 20 15 10 5 0.">
+  <Answer>`for (int i = 20; i >= 0; i -= 5) System.out.print(i + " ");`</Answer>
+</Question>
