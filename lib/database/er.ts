@@ -37,6 +37,8 @@ export type ERLink = {
   total?: boolean;
   /** Role name, used on recursive relationships. */
   role?: string;
+  /** Which side of the line the role label sits on: 1 (default) or -1 for the other side. */
+  roleSide?: 1 | -1;
   /** Where on the entity the line ends, relative to its centre (recursive relationships). */
   dx?: number;
   dy?: number;
