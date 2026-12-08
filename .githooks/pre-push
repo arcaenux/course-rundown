@@ -6,10 +6,12 @@ status=0
 tmp=$(mktemp)
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
-  if [ "$remote_sha" = "$zero" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
+  # A new branch: check only commits the remote doesn't already have (not its whole history).
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
   # For a forced push the old remote commit may not be an ancestor; check everything reachable then.
-  git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null || range="$local_sha"
-  for c in $(git rev-list "$range"); do
+  [ "$remote_sha" = "$zero" ] || git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null || range="$local_sha"
+  # $range is deliberately unquoted: it can hold "<sha> --not --remotes".
+  for c in $(git rev-list $range) ; do
     who=$(git log -1 --format='%an|%ae|%cn|%ce' "$c")
     if [ "$who" != "$OWNER_NAME|$OWNER_EMAIL|$OWNER_NAME|$OWNER_EMAIL" ]; then
       echo "✖ $c is not authored and committed by $OWNER_NAME <$OWNER_EMAIL> ($who)" >&2; status=1
