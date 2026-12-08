@@ -37,7 +37,7 @@ const withMDX = createMDX({
         {
           themes: { light: "github-light", dark: "github-dark" },
           defaultColor: "light",
-          langs: ["cpp", "c", "java", "python", "javascript", "typescript", "bash", "json", "text"],
+          langs: ["cpp", "c", "java", "sql", "python", "javascript", "typescript", "bash", "json", "text"],
         },
       ],
     ],

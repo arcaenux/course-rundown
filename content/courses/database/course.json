@@ -1,0 +1,48 @@
+{
+  "slug": "database",
+  "title": "Database Concepts and Technologies I",
+  "code": "CSM 297",
+  "tagline": "Files → ER diagrams → relations → SQL",
+  "order": 0,
+  "icon": "database",
+  "description": "What a database and a DBMS are, how database systems are built (three-schema architecture, client/server tiers), how to design one with the Entity-Relationship model, how the relational model and its constraints work, and how to define and secure tables in SQL. Follows the CSM 297 outline and the Elmasri & Navathe notes, with animated diagrams, a constraint lab and an in-browser SQL playground.",
+  "modules": [
+    {
+      "slug": "introduction",
+      "title": "Databases and database users",
+      "summary": "Weeks 1–2: data, databases and the DBMS; file processing vs the database approach; a short history."
+    },
+    {
+      "slug": "concepts-architecture",
+      "title": "Concepts and architecture",
+      "summary": "Weeks 3–4: data models, schemas and states, the three-schema architecture, data independence, and centralised and client/server architectures."
+    },
+    {
+      "slug": "er-model",
+      "title": "The Entity-Relationship model",
+      "summary": "Weeks 5–7: conceptual design, entities and attributes, relationships and constraints, weak entities, and the COMPANY diagram."
+    },
+    {
+      "slug": "relational-model",
+      "title": "The relational model",
+      "summary": "Weeks 8–9: relations, tuples and domains, and the constraints that keep a relational database valid."
+    },
+    {
+      "slug": "sql",
+      "title": "SQL: defining and securing data",
+      "summary": "Weeks 10–12: data types, CREATE / ALTER / DROP with constraints, GRANT / REVOKE / DENY, and a first look at SELECT."
+    }
+  ],
+  "practice": [
+    {
+      "slug": "midsem",
+      "title": "Midsem questions (2026)",
+      "description": "The 2026 CSM 297 mid-semester fill-in-the-blank paper as an interactive quiz, with every answer explained."
+    },
+    {
+      "slug": "er-assignments",
+      "title": "ER modelling assignments",
+      "description": "The Hospital and Adansi Manufacturing assignments: classify each relationship and attribute, then compare with a model ER diagram."
+    }
+  ]
+}

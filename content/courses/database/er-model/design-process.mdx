@@ -1,0 +1,89 @@
+---
+title: "The database design process"
+slug: design-process
+course: database
+module: er-model
+order: 1
+summary: "The four phases of database design (requirements, conceptual, logical, physical), where the ER model fits, and the COMPANY requirements used throughout the module."
+objectives:
+  - "List and describe the four phases of database design"
+  - "Distinguish data requirements from functional requirements"
+  - "Explain where the ER model is used and why"
+  - "Read the COMPANY requirements and pick out the initial entity types"
+estimatedMinutes: 20
+prerequisites: ["database/concepts-architecture/data-models-schemas-states"]
+tags: ["database design", "requirements collection", "conceptual design", "logical design", "physical design", "COMPANY database"]
+sourceSlides:
+  - "ER_Model_Lecture_Notes 3_2026-27.pdf"
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+## Database design vs application design
+
+Building a database application involves two activities: **database design** (the structure of the database: its
+tables, columns, relationships and constraints) and **application design** (the programs and interfaces that use
+it, which belongs to software engineering). This module is about database design, and specifically about designing
+the **conceptual schema**.
+
+## The four phases
+
+<Graph
+  title="The phases of database design"
+  description="Requirements collection and analysis produces a written set of data and functional requirements. Conceptual design produces the conceptual schema as an ER diagram. Logical design, also called data model mapping, turns it into relational tables with keys. Physical design chooses indexes, file organisation and storage."
+  direction="vertical"
+  height={460}
+  nodes={[
+    { id: "r", label: "1 · Requirements collection & analysis", detail: "interview prospective users" },
+    { id: "c", label: "2 · Conceptual design", detail: "ER diagram (high-level model)" },
+    { id: "l", label: "3 · Logical design", detail: "relational tables, PKs, FKs" },
+    { id: "p", label: "4 · Physical design", detail: "indexes, files, tuning" },
+  ]}
+  edges={[
+    { from: "r", to: "c", label: "data requirements" },
+    { from: "c", to: "l", label: "data model mapping" },
+    { from: "l", to: "p", label: "target DBMS" },
+  ]}
+/>
+
+1. **Requirements collection and analysis.** The database designers **interview prospective database users** to
+   understand and document their data requirements. The result is a concise written set of users' requirements, as
+   detailed and complete as possible. Alongside the **data requirements**, the **functional requirements** (the
+   operations users will perform) are written down too.
+2. **Conceptual design.** The requirements become a **conceptual schema** in a high-level data model such as the
+   **ER model**: a concise description of entity types, relationships and constraints, free of implementation detail
+   and easy for non-technical users to read. This step is sometimes called static analysis, because it is about
+   structure rather than behaviour.
+3. **Logical design (data model mapping).** The conceptual schema is translated into the data model of the chosen
+   DBMS, usually relational: tables with primary keys, foreign keys and integrity constraints.
+4. **Physical design.** Internal storage structures, indexes, access paths and file organisations are chosen for
+   performance.
+
+The ER model is used in phases 1 and 2. It bridges the gap between informal requirements and the formal relational
+schema the DBMS needs.
+
+## The COMPANY requirements
+
+The notes use a simplified **COMPANY** database:
+
+- The company is organised into **departments**. Each has a unique **name**, a unique **number** and an employee who
+  **manages** it; we record the **start date** of the manager. A department may have **several locations**.
+- A department **controls** a number of **projects**. Each project has a unique name, a unique number and a single
+  location.
+- For each **employee** we store the name, SSN, address, salary, sex and birth date. An employee **works for** one
+  department but may **work on** several projects (not necessarily controlled by the same department). We record the
+  **hours per week** spent on each project, and each employee's **direct supervisor**.
+- Each employee may have **dependents**. For each we keep the name, sex, birth date and relationship to the employee.
+
+From these we get four initial entity types: **DEPARTMENT, PROJECT, EMPLOYEE and DEPENDENT**. Phrases such as "works
+for", "manages" and "works on" become **relationships**, which the next lessons build up into the full COMPANY ER
+diagram.
+
+## Practice
+
+<Question n={1} prompt="In which design phase do designers interview prospective database users?">
+<Answer>**Requirements collection and analysis** (phase 1).</Answer>
+</Question>
+
+<Question n={2} prompt="Which phase turns an ER diagram into relational tables?">
+<Answer>**Logical design**, also called data model mapping.</Answer>
+</Question>

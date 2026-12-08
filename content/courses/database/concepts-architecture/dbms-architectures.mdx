@@ -1,0 +1,103 @@
+---
+title: "Centralised and client/server architectures"
+slug: dbms-architectures
+course: database
+module: concepts-architecture
+order: 3
+summary: "How DBMS work is split across machines: centralised mainframes, the client/server idea, two-tier architectures with ODBC, and three-tier and n-tier web architectures with an application server in the middle."
+objectives:
+  - "Describe a centralised DBMS architecture and its pros and cons"
+  - "Explain the client/server idea and specialised servers"
+  - "Describe two-tier architecture and the role of ODBC/JDBC"
+  - "Describe three-tier and n-tier architectures and the job of the middle tier"
+estimatedMinutes: 30
+prerequisites: ["database/concepts-architecture/three-schema-architecture"]
+tags: ["centralised", "client/server", "two-tier", "three-tier", "n-tier", "ODBC", "JDBC", "application server", "web server", "business logic"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+  - "DB_Lecture_Notes 2_2026-27.pdf"
+---
+
+import TierArchitectureSim from "@/components/database/TierArchitectureSim";
+
+## Centralised architecture
+
+Early systems ran **everything on one mainframe**: the DBMS, the database, the application programs and the user
+interface. Users sat at **terminals with no processing power** that only sent keystrokes and displayed output. When
+PCs replaced terminals, they were at first used just like terminals, so the DBMS was still **centralised**.
+
+| Advantages | Disadvantages |
+| --- | --- |
+| Simple to administer, secure and back up: everything is in one place | **Single point of failure**: if it goes down, every user is cut off |
+| Strong control over consistency and access | Slow when many users share one machine |
+| Little data duplication | Mainframes are expensive; scaling means bigger hardware |
+| | Ignores the processing power of modern PCs |
+
+## The client/server idea
+
+The **client/server** architecture spreads work over a network of machines. **Specialised servers** each offer one
+service: file servers, print servers, web servers, e-mail servers and **database servers**. **Clients** (PCs,
+workstations, phones) provide the user interface and local processing, and call on the servers. A database server,
+also called a **query server** or **transaction server**, runs the DBMS: it processes queries and transactions,
+manages storage, enforces security, and handles concurrency control and recovery.
+
+<TierArchitectureSim />
+
+## Two-tier client/server
+
+When relational DBMSs moved to client/server, the **user interface and application programs moved to the client**.
+SQL gave a natural dividing line, so **query and transaction processing stayed on the server**.
+
+1. The client program opens a **connection** to the DBMS on the server.
+2. It sends SQL through a standard **API** such as **ODBC** (Open Database Connectivity) or **JDBC** for Java. A
+   client can even connect to several DBMSs this way.
+3. The server runs the request and returns **only the results**, which the client processes and displays.
+
+It is called **two-tier** because the software is spread over two systems, client and server. Its advantages are
+**simplicity** and **compatibility with existing systems**.
+
+## Three-tier and n-tier (the Web)
+
+The Web added a **middle tier** between the client and the database server: the **application server** (or **web
+server**). It:
+
+- stores the **business rules** (procedures and constraints) used to access data;
+- improves **security** by **checking a client's credentials** before forwarding any request;
+- accepts requests from clients, sends **database commands** to the database server, and passes the (partly
+  processed) data back to the clients, which filter it further and display it in a GUI.
+
+Seen as layers: a **presentation** layer (display and data entry), a **business logic** layer (rules applied before
+data goes up to the user or down to the DBMS), and a **data management** layer. Split the bottom layer into a web
+server and a database server and you have **four tiers**. In general, an **n-tier** architecture splits these layers
+further (n may be four or five). The benefit: each tier can run on the processor and operating system that suits it,
+and can be managed independently.
+
+<Mermaid
+  caption="Three-tier architecture: who talks to whom."
+  description="The client tier with the GUI sends HTTP requests to the application server tier, which holds the business rules. The application server sends SQL to the database server tier, which runs the DBMS on the stored data. Results come back the same way."
+  chart={`flowchart LR
+  C["Client tier<br/>GUI · browser"] -- "HTTP request" --> A["Application / web server<br/>business rules · credentials"]
+  A -- "SQL" --> D[("Database server<br/>DBMS + data")]
+  D -- "result rows" --> A
+  A -- "web page" --> C`}
+/>
+
+## Practice
+
+<Question n={1} prompt="In a two-tier architecture, which parts run on the client and which on the server?">
+<Answer>
+Client: the **user interface and application programs**. Server: the **DBMS**, meaning query and transaction
+processing and the stored data.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Give two jobs of the middle tier in a three-tier architecture.">
+<Answer>
+It stores and applies the **business rules**, and it improves **security** by checking credentials before forwarding
+requests. It also acts as a conduit, sending database commands and passing processed data back to the client.
+</Answer>
+</Question>
+
+<Question n={3} prompt="What is the main weakness of a centralised architecture?">
+<Answer>It is a **single point of failure**, and it slows down as more users share the one machine.</Answer>
+</Question>

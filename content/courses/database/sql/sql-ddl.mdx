@@ -1,0 +1,128 @@
+---
+title: "SQL data definition: CREATE, ALTER, DROP"
+slug: sql-ddl
+course: database
+module: sql
+order: 1
+summary: "What SQL is, its sub-languages, the main data types, and the DDL statements CREATE TABLE (with NOT NULL, DEFAULT, PRIMARY KEY, UNIQUE and FOREIGN KEY constraints), ALTER TABLE and DROP TABLE, practised in an in-browser playground."
+objectives:
+  - "Name SQL's sub-languages (DDL, DML, DCL) and what each does"
+  - "Choose SQL data types for attributes"
+  - "Write CREATE TABLE statements with key, NOT NULL, DEFAULT and foreign-key constraints"
+  - "Change and remove tables with ALTER TABLE and DROP TABLE"
+estimatedMinutes: 45
+prerequisites: ["database/relational-model/relational-constraints"]
+tags: ["SQL", "DDL", "CREATE TABLE", "ALTER TABLE", "DROP TABLE", "data types", "VARCHAR", "CHAR", "DECIMAL", "PRIMARY KEY", "FOREIGN KEY", "UNIQUE", "NOT NULL", "DEFAULT", "ON DELETE"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import SqlPlayground from "@/components/database/SqlPlayground";
+
+## SQL
+
+**SQL** (Structured Query Language) was first called **SEQUEL** (Structured English QUEry Language) in IBM's System R.
+It is a comprehensive database language:
+
+- **DDL**, the Data Definition Language, **defines** the structure: CREATE, ALTER, DROP.
+- **DML**, the Data Manipulation Language, **uses** the data: SELECT, INSERT, UPDATE, DELETE.
+- **DCL**, the Data Control Language, **controls permissions**: GRANT, REVOKE (and DENY in Transact-SQL).
+
+SQL also defines views, integrity constraints and transactions, and can be embedded in Java, C or COBOL. It uses the
+words **table, row and column** for the formal **relation, tuple and attribute**.
+
+## Data types
+
+| Type | Holds | Example |
+| --- | --- | --- |
+| `INT` / `INTEGER`, `SMALLINT` | Whole numbers | `Dnumber INT` |
+| `DECIMAL(p, s)` / `NUMERIC(p, s)` | Exact numbers: **p** digits in all, **s** after the point | `Salary DECIMAL(10,2)` |
+| `FLOAT`, `REAL` | Approximate numbers | `Rating FLOAT` |
+| `CHAR(n)` | Fixed-length text of **exactly** n characters | `Ssn CHAR(9)` |
+| `VARCHAR(n)` | Variable-length text of **up to** n characters | `Fname VARCHAR(15)` |
+| `DATE` | A date written `'YYYY-MM-DD'` | `Bdate DATE` |
+| `BOOLEAN` | TRUE / FALSE | `Is_active BOOLEAN` |
+
+## CREATE TABLE
+
+Most DDL statements have the form `CREATE object_name`, `ALTER object_name` or `DROP object_name`. CREATE TABLE gives
+the table's name, its columns with their data types, and its **constraints**:
+
+```sql
+CREATE TABLE EMPLOYEE (
+  Ssn        CHAR(9)        NOT NULL,
+  Fname      VARCHAR(15)    NOT NULL,
+  Lname      VARCHAR(15)    NOT NULL,
+  Bdate      DATE,
+  Salary     DECIMAL(10,2),
+  Super_ssn  CHAR(9),
+  Dno        INT            NOT NULL DEFAULT 1,
+  PRIMARY KEY (Ssn),
+  FOREIGN KEY (Super_ssn) REFERENCES EMPLOYEE(Ssn) ON DELETE SET NULL,
+  FOREIGN KEY (Dno)       REFERENCES DEPARTMENT(Dnumber)
+);
+```
+
+| Constraint | Enforces |
+| --- | --- |
+| `NOT NULL` | The column must always have a value |
+| `DEFAULT v` | Value used when an INSERT doesn't give one |
+| `PRIMARY KEY (…)` | **Key** constraint and **entity integrity** (unique, never NULL) |
+| `UNIQUE (…)` | A candidate (secondary) key |
+| `FOREIGN KEY (…) REFERENCES T(…)` | **Referential integrity**; add `ON DELETE CASCADE` or `ON DELETE SET NULL` to choose what happens when the referenced row is deleted (the default rejects the delete) |
+
+<Callout type="tip" title="Create referenced tables first">
+A FOREIGN KEY can only reference a table that already exists, so create DEPARTMENT before EMPLOYEE (or add the foreign
+key later with ALTER TABLE).
+</Callout>
+
+## ALTER TABLE and DROP TABLE
+
+**ALTER TABLE** changes a table's definition: you can add, alter or drop columns and constraints.
+
+```sql
+ALTER TABLE EMPLOYEE ADD Email VARCHAR(40);       -- existing rows get NULL
+ALTER TABLE EMPLOYEE DROP COLUMN Bdate;
+ALTER TABLE EMPLOYEE ADD CONSTRAINT emp_email UNIQUE (Email);
+```
+
+**DROP TABLE** removes the table's definition **and all its data, indexes, constraints and permissions**. It is refused
+while another table's foreign key still references it, unless you use `CASCADE` to drop those references too.
+
+```sql
+DROP TABLE DEPENDENT;
+```
+
+## Practice in the playground
+
+Load example **1**, run it, then try **2** to **4**. Read every error message: each one names the constraint you broke.
+
+<SqlPlayground />
+
+## Practice
+
+<Question n={1} prompt="Write a CREATE TABLE for DEPARTMENT(Dnumber, Dname, Mgr_ssn) with Dnumber as primary key, Dname unique and required, and Mgr_ssn referencing EMPLOYEE.">
+<Answer>
+
+```sql
+CREATE TABLE DEPARTMENT (
+  Dnumber  INT          NOT NULL,
+  Dname    VARCHAR(15)  NOT NULL UNIQUE,
+  Mgr_ssn  CHAR(9),
+  PRIMARY KEY (Dnumber),
+  FOREIGN KEY (Mgr_ssn) REFERENCES EMPLOYEE(Ssn)
+);
+```
+
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why does ALTER TABLE EMPLOYEE ADD Phone VARCHAR(10) NOT NULL fail on a table that already has rows?">
+<Answer>
+The existing rows would have no value for Phone, which breaks NOT NULL. Give it a `DEFAULT`, or allow NULL.
+</Answer>
+</Question>
+
+<Question n={3} prompt="What's the difference between CHAR(9) and VARCHAR(9)?">
+<Answer>CHAR(9) always stores exactly 9 characters (padded); VARCHAR(9) stores up to 9, only as many as needed.</Answer>
+</Question>

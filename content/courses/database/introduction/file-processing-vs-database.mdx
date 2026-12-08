@@ -1,0 +1,127 @@
+---
+title: "File processing vs the database approach"
+slug: file-processing-vs-database
+course: database
+module: introduction
+order: 2
+summary: "Why separate files per application cause redundancy and inconsistency, the six limitations of file-based systems, the four characteristics of the database approach, and the features a DBMS provides (consistency, a declarative query language, ACID transactions, concurrent access)."
+objectives:
+  - "Explain how traditional file processing leads to redundancy and inconsistency"
+  - "List the limitations of file-based systems"
+  - "Describe the four characteristics of the database approach"
+  - "Explain program-data independence, concurrency control and transaction isolation"
+estimatedMinutes: 35
+prerequisites: ["database/introduction/what-is-a-database"]
+tags: ["file processing", "redundancy", "program-data independence", "self-describing", "views", "concurrency control", "ACID", "fixed queries", "incompatible file formats", "ad hoc"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+  - "DB_Lecture_Notes 2_2026-27.pdf"
+---
+
+import FileVsDatabaseSim from "@/components/database/FileVsDatabaseSim";
+
+## Traditional file processing
+
+In **traditional file processing**, each user defines and implements the files needed for a specific application **as
+part of programming that application**. At a university:
+
+- the **grade reporting office** keeps a file on students and their grades, with programs to print transcripts and enter
+  grades;
+- the **accounting office** keeps its own file on students, their fees and their payments.
+
+Both are interested in students, but each keeps **separate files and separate programs**. The same facts are stored
+twice. This **redundancy** wastes storage, duplicates the effort of keeping data up to date, and, worst of all, lets the
+copies **disagree**.
+
+<FileVsDatabaseSim />
+
+## Limitations of file-based systems
+
+| Limitation | What goes wrong |
+| --- | --- |
+| **Separation and isolation of data** | Data sits in separate files, so combining it (e.g. students with their fees) needs complex programs. |
+| **Duplication of data** | The same data is stored in several files: wasted space, wasted effort, and a risk of inconsistency. |
+| **Data dependence** | The file's structure is coded into each program. Change the file and you must change every program that uses it. |
+| **Incompatible file formats** | Programs written in different languages (say COBOL and C) cannot easily read each other's files. |
+| **Fixed queries / proliferation of application programs** | Programs answer only the questions they were written for. Every new requirement needs a new program. |
+| **Ad hoc security** | Security is bolted onto each application in an **ad hoc** way, so access constraints are hard to enforce. |
+
+## The database approach
+
+In the **database approach**, a **single repository** of data is defined once and then accessed by many users. Names
+of data items are defined once and reused by every query, transaction and application. Four characteristics set it
+apart:
+
+### 1. Self-describing nature
+
+The database system holds not only the data but a **complete definition of the database structure and constraints**,
+in the DBMS **catalog**. That description is **meta-data**. General-purpose DBMS software reads the catalog to learn
+the structure of any database it manages, whereas a file-processing program has the structure built in.
+
+### 2. Insulation between programs and data, and data abstraction
+
+Because the structure lives in the catalog and not in the programs, you can change the data structures and the
+storage organisation **without changing the DBMS access programs**. This is **program-data independence**. The DBMS
+shows users a **conceptual representation** of the data and hides how it is stored: that is **data abstraction**.
+
+### 3. Multiple views of the data
+
+Different users need different **views**: a subset of the database, or **virtual data** derived from it but not
+stored. The registrar sees transcripts; the accounts office sees balances; both come from the same database.
+
+### 4. Sharing of data and multiuser transaction processing
+
+Many users access the database **at the same time**. The DBMS needs **concurrency control** so that simultaneous
+updates still give correct results. When several reservation clerks try to sell seats on one flight, each seat must go
+to only one passenger.
+
+## What a DBMS provides
+
+The lecture notes list the features a modern DBMS gives you:
+
+- **Real-world entities**: it models students, courses and fees with their attributes.
+- **Relation-based tables**: data is arranged in tables that users can read easily.
+- **Isolation of data and application**: the data is separate from the programs that use it, and meta-data describes it.
+- **Less redundancy**: normalisation splits data so that each fact is stored once.
+- **Consistency**: every relation stays consistent, and the DBMS can **detect attempts to leave the database in an
+  inconsistent state**.
+- **A query language**: a **declarative** (non-procedural) language such as SQL. You say *what* you want, not *how*
+  to fetch it.
+- **ACID properties** for transactions: **A**tomicity, **C**onsistency, **I**solation, **D**urability.
+- **Multi-user and concurrent access**: users access and manipulate data **in parallel**, kept correct by
+  concurrency control.
+- **Multiple views** and **security**: each user sees only what they need and is allowed to see.
+
+<Callout type="definition" title="Integrity, concurrency control and isolation">
+- **Integrity** means the data in the database is **correct and consistent**. Constraints enforce it.
+- **Concurrency control** guarantees that each transaction is **correctly executed or aborted**.
+- **Transaction isolation** decides **when and how** changes made by one operation become visible to other concurrent
+  users and systems.
+- **Active processing**: a DBMS can take **internal actions on data** by itself, using triggers and active rules.
+</Callout>
+
+<Callout type="mistake" title="'Data independence' alone is not the full term">
+The question usually asks for **program-data independence**: you can change the storage without changing the
+programs. Don't confuse it with the two kinds of *data independence* in the three-schema architecture (next module),
+though the idea behind them is the same.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Smith's address is stored in both the GRADES file and the ACCOUNTS file. Name the problem and its consequence.">
+<Answer>
+**Redundancy** (duplication of data). If only one copy is updated, the two copies disagree: **inconsistency**. The
+accounts office might bill the old address.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A new report is needed, so a programmer writes yet another program. Which file-system limitation is this?">
+<Answer>**Fixed queries / proliferation of application programs.**</Answer>
+</Question>
+
+<Question n={3} prompt="Which characteristic of the database approach relies on the catalog?">
+<Answer>
+The **self-describing nature** of a database system. Program-data independence depends on it too, because the
+structure lives in the catalog and not in the programs.
+</Answer>
+</Question>

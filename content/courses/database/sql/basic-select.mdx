@@ -1,0 +1,82 @@
+---
+title: "Data manipulation: INSERT, SELECT, UPDATE, DELETE"
+slug: basic-select
+course: database
+module: sql
+order: 3
+summary: "The four DML statements: INSERT rows, retrieve them with SELECT … FROM … WHERE, change them with UPDATE and remove them with DELETE, with the constraint checks the DBMS makes on each."
+objectives:
+  - "Insert rows with and without a column list"
+  - "Write SELECT … FROM … WHERE queries with comparison conditions"
+  - "Update and delete rows safely with a WHERE clause"
+  - "Predict when a DML statement is rejected by a constraint"
+estimatedMinutes: 30
+prerequisites: ["database/sql/sql-ddl"]
+tags: ["DML", "SELECT", "WHERE", "INSERT", "UPDATE", "DELETE", "query"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import SqlPlayground from "@/components/database/SqlPlayground";
+
+## INSERT
+
+```sql
+INSERT INTO EMPLOYEE VALUES ('123456789', 'John', 'Smith', '1965-01-09', 30000, 5);
+INSERT INTO EMPLOYEE (Ssn, Fname, Lname) VALUES ('999887777', 'Alicia', 'Zelaya');
+```
+
+Without a column list, the values must be in the **same order as the table's columns**. With a list, any column left
+out gets its **DEFAULT** or NULL. The DBMS checks every constraint before it accepts the row.
+
+## SELECT … FROM … WHERE
+
+The **SELECT** statement retrieves rows. Its basic form is:
+
+```sql
+SELECT <attribute list>
+FROM   <table>
+WHERE  <condition>;
+```
+
+```sql
+SELECT Fname, Lname, Salary
+FROM   EMPLOYEE
+WHERE  Dno = 5 AND Salary > 30000;
+```
+
+- `SELECT *` returns every column.
+- Conditions use `=`, `<>`, `<`, `>`, `<=`, `>=`, joined with `AND`. Test for NULL with `IS NULL` / `IS NOT NULL`,
+  never `= NULL`.
+- SQL is **declarative**: you say **what** rows you want, and the DBMS decides how to find them.
+
+## UPDATE and DELETE
+
+```sql
+UPDATE EMPLOYEE SET Salary = 32000 WHERE Ssn = '123456789';
+DELETE FROM EMPLOYEE WHERE Dno = 4;
+```
+
+<Callout type="warning" title="Always check the WHERE">
+Without a WHERE clause, UPDATE changes **every** row and DELETE empties the whole table. A DELETE that would break
+referential integrity is rejected, cascaded or set to NULL, as the foreign key's ON DELETE rule says.
+</Callout>
+
+## Try it
+
+Run example **1**, then **2**. Then write your own: list the employees with no department
+(`WHERE Dno IS NULL`), give everyone in department 5 a raise, then delete department 5 and look at EMPLOYEE again.
+
+<SqlPlayground start={1} />
+
+## Practice
+
+<Question n={1} prompt="Write a query for the first and last names of employees earning more than 35000.">
+<Answer>`SELECT Fname, Lname FROM EMPLOYEE WHERE Salary > 35000;`</Answer>
+</Question>
+
+<Question n={2} prompt="Why is WHERE Super_ssn = NULL wrong?">
+<Answer>
+A comparison with NULL is never true, because NULL means "unknown". Use `WHERE Super_ssn IS NULL`.
+</Answer>
+</Question>

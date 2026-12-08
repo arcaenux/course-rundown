@@ -97,3 +97,28 @@ survey question (its response "17" is out of range and is caught as an ArrayInde
 
 The marks in the grading assignment and the payroll figures were read from low-resolution photos. `CodeBlock` now loads
 the Java grammar as well as C++, and the course has its own icon (a cup) and tint.
+
+### D22. GSAP diagram layer; React Flow removed
+The owner found the diagrams lifeless and blocky. All diagrams now animate with GSAP (with DrawSVG, MotionPath and
+ScrollTrigger, registered once in `components/anim/gsap.ts`). `Graph` renders a new SVG `FlowDiagram`: nodes pop in,
+edges draw themselves, pulses travel along them, hovering a node highlights its links, and the steps can be played or
+stepped through. Mermaid diagrams get the same animation after they render. `@xyflow/react` and `GraphCanvas` are gone.
+Every animation is skipped when the reader has turned on reduced motion. Elements that GSAP animates stay mounted (their
+visibility is toggled), because GSAP looks them up when the timeline is built.
+
+### D23. Database (CSM 297) course
+This course follows the CSM 297 outline and the lecture notes: introduction, concepts and architecture, the ER model,
+the relational model, and SQL (15 lessons). It has interactive labs: an ER diagram you can drag and step through, a
+three-schema simulator, a file-versus-database simulator, a tier-architecture simulator, a constraint lab, and a SQL
+playground. The playground uses a small tested interpreter (`lib/database/miniSql.ts`) that supports DDL, DML and
+GRANT/REVOKE/DENY. Practice has two parts. First, the 2026 midsem: its 38 fill-in-the-blank questions were rebuilt from
+photos and their answers checked against the notes; the answers typed on the photos are wrong on Q2 and Q3. Second,
+worked versions of the Hospital and Manufacturing ER assignments. The student name in the photos' watermark is left out.
+The course comes first in the list because it is this semester's course.
+
+### D24. Link-preview (share) images
+WhatsApp and similar apps showed a bare link, because the site had no `og:image` and `metadataBase` fell back to
+localhost. `lib/siteUrl.ts` now finds the deployed URL in this order: `NEXT_PUBLIC_SITE_URL`, then the Vercel production
+URL, then the Vercel deployment URL. `next/og` renders a 1200×630 card for the site and one for each course, in that
+course's tint and icon. They are generated when the site is built. Following the branding rule, the cards don't show
+"astrolab". The share description is the course tagline plus a short cut of the description.

@@ -1,7 +1,8 @@
+import { siteUrl } from "@/lib/siteUrl";
 import type { MetadataRoute } from "next";
 import { getAllLessons, getCourses } from "@/lib/content/manifest";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const base = siteUrl();
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const courses = getCourses();

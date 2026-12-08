@@ -71,6 +71,15 @@ export default function CourseIcon({ name, size = 20 }: { name: Course["icon"]; 
           <path d="M3 21h14" />
         </svg>
       );
+    case "database":
+      return (
+        <svg {...common}>
+          {/* a cylinder: the classic database symbol */}
+          <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" />
+          <path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13" />
+          <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>

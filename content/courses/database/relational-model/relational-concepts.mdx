@@ -1,0 +1,85 @@
+---
+title: "Relations, tuples and domains"
+slug: relational-concepts
+course: database
+module: relational-model
+order: 1
+summary: "The relational model's vocabulary: domains, attributes, tuples, relation schemas, degree and relation states, the formal vs informal terms, the characteristics of relations, and the notation used in the course."
+objectives:
+  - "Define domain, attribute, tuple, relation schema, degree and relation state"
+  - "Match each formal term to its informal (table) term"
+  - "State the characteristics of a relation (ordering, atomic values, NULLs)"
+  - "Write a relation schema in the standard notation"
+estimatedMinutes: 30
+prerequisites: ["database/er-model/weak-entities-and-company"]
+tags: ["relational model", "relation", "tuple", "attribute", "domain", "degree", "arity", "relation schema", "relation state", "Cartesian product", "atomic", "first normal form"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import RelationAnatomy from "@/components/database/RelationAnatomy";
+
+## The idea
+
+The **relational model**, proposed by **Codd in 1970**, represents a database as a **collection of relations**.
+Informally, a relation is a **table of values**: each row is a collection of related data values, a fact about one
+entity or relationship. A relation is a **mathematical concept based on the ideas of sets**, which gives the model its
+precise rules.
+
+<RelationAnatomy />
+
+## The formal terms
+
+- A **domain** D is a set of **atomic** (indivisible) values. Give it a name, a data type and a format.
+  Example: *Ghana_phone_numbers*, the set of 10-digit phone numbers valid in Ghana; *Employee_ages*, the integers
+  15–80.
+- A **relation schema** R(A₁, A₂, …, Aₙ) is a relation name R plus a list of **attributes** Aᵢ. Each attribute is the
+  name of a **role** played by a domain D = dom(Aᵢ). For example,
+  `STUDENT(Name, Ssn, Home_phone, Address, Office_phone, Age, Gpa)`.
+- The **degree** (or arity) of a relation is its number of attributes. STUDENT has degree 7.
+- A **tuple** t is an **ordered list of n values** t = ⟨v₁, …, vₙ⟩, each from the right domain (or NULL). A row with
+  four values is a **4-tuple**.
+- A **relation state** r(R) is a **set of tuples**. Formally it is a subset of the **Cartesian product** of the domains:
+  r(R) ⊆ dom(A₁) × dom(A₂) × … × dom(Aₙ). Its number of tuples is its **cardinality**.
+
+| Informal (table) term | Formal term |
+| --- | --- |
+| Table | **Relation** |
+| Column header | **Attribute** |
+| All possible column values | **Domain** |
+| Row | **Tuple** |
+| Table definition | **Relation schema** |
+| Populated table | **Relation state** |
+
+## Characteristics of relations
+
+- **Tuples have no order.** A relation is a *set*, so its rows can appear in any order and it's still the same
+  relation. There are also **no duplicate tuples**.
+- **Values inside a tuple are ordered** to match the schema's attribute list (in the common definition), so each value
+  is read against its attribute.
+- **Values are atomic.** No composite or multivalued attributes inside a cell. This is the **first normal form**
+  assumption. A multivalued attribute such as \{Locations\} becomes a separate relation, DEPT_LOCATIONS.
+- **NULL** stands for a value that is **unknown**, **not available** or **does not apply**.
+- **Interpretation.** The schema is an assertion (STUDENT says every student has a Name, an Ssn…), and each tuple is
+  a **fact**, an instance of that assertion.
+
+## Notation
+
+- R(A₁, …, Aₙ) is a schema of degree n; r(R) is a state of R.
+- t[Aᵢ] or t.Aᵢ is the value of attribute Aᵢ in tuple t.
+- Upper-case Q, R, S denote relation names; lower-case q, r, s denote relation states; t, u, v denote tuples.
+- STUDENT.Name qualifies an attribute with its relation name, to tell it apart from DEPARTMENT.Name.
+
+## Practice
+
+<Question n={1} prompt="In the formal model, what is the column header called, and what is a row called?">
+<Answer>The column header is an **attribute** (attribute name); a row is a **tuple**.</Answer>
+</Question>
+
+<Question n={2} prompt="A relation state is a subset of what?">
+<Answer>The **Cartesian product of the domains** of its attributes: dom(A₁) × … × dom(Aₙ).</Answer>
+</Question>
+
+<Question n={3} prompt="Why can't a relation contain two identical tuples?">
+<Answer>A relation is a **set** of tuples, and a set has no duplicates. That is also why the order of tuples doesn't matter.</Answer>
+</Question>
