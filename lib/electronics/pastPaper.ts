@@ -5,7 +5,14 @@
 // where it disagrees with the worked answer, the question says so in `sourceIssue`.
 // Two questions are left out (see ELECTRONICS_PAST_PAPER_OMITTED).
 
-export type ElectronicsPastTopic = "semiconductors" | "pn-junction" | "diodes" | "diode-circuits" | "bjt" | "power-supply";
+export type ElectronicsPastTopic =
+  | "semiconductors"
+  | "pn-junction"
+  | "diodes"
+  | "diode-circuits"
+  | "bjt"
+  | "power-supply"
+  | "digital-logic";
 
 export const ELECTRONICS_PAST_TOPICS: { id: ElectronicsPastTopic; label: string }[] = [
   { id: "semiconductors", label: "Semiconductors & doping" },
@@ -15,6 +22,17 @@ export const ELECTRONICS_PAST_TOPICS: { id: ElectronicsPastTopic; label: string 
   { id: "bjt", label: "Bipolar junction transistors" },
   { id: "power-supply", label: "Rectifiers, filters & regulators" },
 ];
+
+/** Labels for every topic, including ones only the midsem set uses. */
+export const ELECTRONICS_TOPIC_LABELS: Record<ElectronicsPastTopic, string> = {
+  semiconductors: "Semiconductors & doping",
+  "pn-junction": "The p–n junction",
+  diodes: "Diodes & diode models",
+  "diode-circuits": "Diode circuit analysis",
+  bjt: "Bipolar junction transistors",
+  "power-supply": "Rectifiers, filters & regulators",
+  "digital-logic": "Logic gates & Boolean algebra",
+};
 
 export interface ElectronicsPastQuestion {
   id: string;

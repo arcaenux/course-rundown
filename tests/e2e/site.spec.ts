@@ -119,3 +119,13 @@ test("the electronics past questions can be answered", async ({ page }) => {
   await page.getByRole("button", { name: /At 0 K, the electrons in the valence band/ }).click();
   await expect(page.getByText("Correct!")).toBeVisible();
 });
+
+test("the electronics midsem questions and model answers work", async ({ page }) => {
+  await page.goto("/courses/electronics/practice/midsem");
+  await page.getByRole("button", { name: /^Start \(\d+ questions\)$/ }).click();
+  await page.getByRole("button", { name: /Reverse biased/ }).click();
+  await expect(page.getByText("Correct!")).toBeVisible();
+  const answer = page.locator("details", { hasText: "Show the model answer" }).first();
+  await answer.getByText("Show the model answer").click();
+  await expect(answer).toHaveAttribute("open", "");
+});

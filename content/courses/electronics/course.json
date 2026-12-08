@@ -29,6 +29,11 @@
       "slug": "passco",
       "title": "Past questions",
       "description": "A full CSM 251 end-of-semester paper as an interactive quiz, with every answer worked out and explained."
+    },
+    {
+      "slug": "midsem",
+      "title": "Midsem & test questions",
+      "description": "Midsem, test and assignment questions with explanations, plus written questions with model answers."
     }
   ]
 }
