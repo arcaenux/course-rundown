@@ -1,0 +1,96 @@
+---
+title: "chmod, chown and sudo"
+slug: chmod-chown-sudo
+course: open-source-os
+module: users-permissions
+order: 4
+summary: "Changing permissions in octal and symbolic form with chmod, changing owner and group with chown and chgrp, and running commands as root safely with sudo and su."
+objectives:
+  - "Change permissions with chmod in octal and symbolic form"
+  - "Change ownership with chown and chgrp"
+  - "Use sudo and su, and explain why Ubuntu prefers sudo"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/users-permissions/permission-model"]
+tags: ["chmod", "chown", "chgrp", "sudo", "su", "root"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## chmod: change mode
+
+Only the file's **owner** (or root) can change its permissions.
+
+**Octal** sets all nine bits at once:
+
+```bash
+chmod 754 script.sh     # rwxr-xr--
+chmod 600 notes.txt     # rw-------
+chmod -R 750 project/   # recursively
+```
+
+**Symbolic** changes only what you name: **who** (`u g o a`), **how** (`+` add, `-` remove, `=` set exactly) and
+**what** (`r w x`).
+
+| Command | Effect |
+| --- | --- |
+| `chmod u+x script.sh` | Owner may execute |
+| `chmod go-w file` | Group and others lose write |
+| `chmod o= file` | Others get nothing |
+| `chmod a+r file` | Everyone may read |
+| `chmod u=rw,g=r,o= file` | Exactly `rw-r-----` (640) |
+
+## chown and chgrp: change ownership
+
+Giving a file to another user needs **root**, so these normally run with `sudo`.
+
+| Command | Effect |
+| --- | --- |
+| `sudo chown ama report.txt` | Owner becomes ama |
+| `sudo chown ama:staff report.txt` | Owner ama, group staff |
+| `sudo chown :staff report.txt` | Group only |
+| `sudo chgrp staff report.txt` | Group only |
+| `sudo chown -R ama:ama /home/ama` | Recursively |
+
+An owner may `chgrp` a file to a group they belong to without sudo.
+
+## sudo and su
+
+| Command | Does |
+| --- | --- |
+| `sudo command` | Runs **one** command as root, after **your own** password |
+| `sudo -l` | Lists what you may run with sudo |
+| `sudo -i` | Opens a root login shell (`exit` to leave) |
+| `su - ama` | Starts a login shell as ama, after **ama's** password |
+| `exit` | Leaves the `su` or `sudo -i` shell |
+
+On Ubuntu the root account has no password, so nobody can log in as root directly. Members of the **`sudo`** group
+may use sudo instead. Each use is **logged** (`/var/log/auth.log`), uses **your** password rather than a shared root
+password, and lasts for one command, so accidents stay small.
+
+<Callout type="tip" title="Least privilege">
+Work as a normal user and add `sudo` only to the commands that need it. Read the command before you press Enter:
+`sudo rm -r` has no safety net.
+</Callout>
+
+## Practise
+
+<LinuxTerminal lab="permissions" />
+
+## Review
+
+<Question n={1} prompt="Write two different commands that give script.sh the mode rwxr-xr-x.">
+<Answer>`chmod 755 script.sh`, or `chmod u=rwx,go=rx script.sh`.</Answer>
+</Question>
+
+<Question n={2} prompt="Make kofi the owner and developers the group of app.py.">
+<Answer>`sudo chown kofi:developers app.py`</Answer>
+</Question>
+
+<Question n={3} prompt="Give two reasons Ubuntu uses sudo instead of logging in as root.">
+<Answer>
+Each privileged command is **logged** against the person who ran it; users authenticate with **their own** password, so
+no shared root password exists; and privileges apply to **one command at a time**, which limits mistakes.
+</Answer>
+</Question>

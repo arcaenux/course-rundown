@@ -1,0 +1,121 @@
+---
+title: "Virtualization, containers and Linux in the cloud"
+slug: virtualization-and-containers
+course: open-source-os
+module: scripting
+order: 2
+summary: "How virtual machines and hypervisors work, how containers share one kernel using namespaces and cgroups, Docker basics, and why Linux runs most of the cloud."
+objectives:
+  - "Distinguish type 1 and type 2 hypervisors and describe what a VM provides"
+  - "Explain how containers differ from VMs and the kernel features behind them"
+  - "Run and inspect a container with Docker and relate it to cloud computing"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/scripting/bash-scripting"]
+tags: ["virtualization", "hypervisor", "KVM", "VirtualBox", "containers", "Docker", "namespaces", "cgroups", "cloud"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## Virtual machines
+
+A **virtual machine** (VM) is a complete computer simulated in software: virtual CPU, memory, disk and network card,
+running its own operating system (the **guest**) on a real machine (the **host**). The software that runs VMs is
+the **hypervisor**.
+
+| Type | Runs | Examples |
+| --- | --- | --- |
+| **Type 1** (bare metal) | Directly on the hardware | KVM (built into Linux), VMware ESXi, Xen, Hyper-V |
+| **Type 2** (hosted) | As an application on a normal OS | VirtualBox, VMware Workstation |
+
+Modern CPUs help with **hardware virtualization** extensions (Intel VT-x, AMD-V); `egrep -c '(vmx|svm)' /proc/cpuinfo`
+greater than 0 means they are present. VMs are how this course's labs run Ubuntu safely: **snapshots** let you undo a
+broken experiment.
+
+## Containers
+
+A **container** packages an application with its libraries and runs it **isolated**, but it **shares the host's
+kernel**. There is no guest OS to boot, so containers start in under a second and use far less memory.
+
+<Mermaid
+  caption="VMs each carry a full guest OS; containers share the host kernel."
+  description="On the left, hardware runs a hypervisor that hosts two virtual machines, each with its own guest operating system, libraries and app. On the right, hardware runs one Linux kernel with a container runtime that hosts two containers, each with only its libraries and app."
+  chart={`flowchart TB
+  subgraph VMs["Virtual machines"]
+    direction TB
+    A1["App A + libs"] --> G1["Guest OS"]
+    A2["App B + libs"] --> G2["Guest OS"]
+    G1 --> H["Hypervisor"]
+    G2 --> H
+    H --> HW1["Hardware"]
+  end
+  subgraph CTs["Containers"]
+    direction TB
+    C1["App A + libs"] --> R["Container runtime"]
+    C2["App B + libs"] --> R
+    R --> K["Shared Linux kernel"]
+    K --> HW2["Hardware"]
+  end`}
+/>
+
+Two Linux kernel features make containers possible:
+
+| Feature | Provides |
+| --- | --- |
+| **Namespaces** | **Isolation**: each container sees its own process tree (its app is PID 1), network interfaces, mount points, hostname and users |
+| **cgroups** (control groups) | **Limits**: how much CPU, memory and I/O a container may use |
+
+Because they share the kernel, Linux containers run Linux software. A kernel bug can affect every container on the
+host, so VMs still give **stronger isolation**.
+
+## Docker basics
+
+```bash
+sudo apt install docker.io
+sudo usermod -aG docker $USER        # then log in again
+docker run hello-world               # pull an image and run it
+docker run -d -p 8080:80 --name web nginx   # nginx in the background, host port 8080 → container port 80
+docker ps                            # running containers
+docker logs web
+docker exec -it web bash             # a shell inside the container
+docker stop web && docker rm web
+docker images
+```
+
+An **image** is a read-only template (built from a `Dockerfile`, shared through registries such as Docker Hub); a
+**container** is a running instance of an image.
+
+```dockerfile
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y python3
+COPY app.py /app/app.py
+CMD ["python3", "/app/app.py"]
+```
+
+<Callout type="note" title="docker group = root">
+Members of the `docker` group can start a container that mounts `/` from the host, which is equivalent to root
+access. Add only trusted administrators.
+</Callout>
+
+## Linux in the cloud
+
+Most public cloud servers (AWS, Azure, Google Cloud) run Linux, and Ubuntu is among the most used images. In the
+cloud you rent VMs (**IaaS**), run containers on managed platforms such as **Kubernetes**, or use higher-level
+services. **cloud-init** configures a new Ubuntu VM at first boot (users, SSH keys, packages), so everything in this
+course (SSH keys, ufw, apt, systemd, scripts) is what you will use to run cloud servers.
+
+## Review
+
+<Question n={1} prompt="Give one advantage of a container over a VM, and one advantage of a VM over a container.">
+<Answer>
+Container: starts in seconds and uses much less memory and disk, because it has no guest OS. VM: **stronger
+isolation** (its own kernel), and it can run a different OS such as Windows.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Which Linux kernel features isolate containers and limit their resources?">
+<Answer>**Namespaces** for isolation (PIDs, network, mounts, hostname, users) and **cgroups** for resource limits.</Answer>
+</Question>
+
+<Question n={3} prompt="Is VirtualBox a type 1 or type 2 hypervisor? What about KVM?">
+<Answer>VirtualBox is **type 2** (it runs as an application on a host OS). KVM is **type 1**: it is part of the Linux kernel, which becomes the hypervisor.</Answer>
+</Question>

@@ -207,4 +207,5 @@ export const SHARE_TINTS: Record<string, string> = {
   chip: "#fcd34d",
   java: "#fca5a5",
   database: "#67e8f9",
+  terminal: "#fdba74",
 };

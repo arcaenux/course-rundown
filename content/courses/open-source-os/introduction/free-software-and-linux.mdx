@@ -1,0 +1,129 @@
+---
+title: "Free software, Unix, Linux and Ubuntu"
+slug: free-software-and-linux
+course: open-source-os
+module: introduction
+order: 3
+summary: "Free software versus open source, the history from Unix (1969) to Linux and Ubuntu, what a distribution is, where Linux is used, and how to identify the Ubuntu system you are working on."
+objectives:
+  - "Compare free software (the four freedoms) with open source"
+  - "Outline the history of Unix, GNU and Linux"
+  - "Explain what a Linux distribution is and name the main families"
+  - "Describe Ubuntu's release scheme and editions"
+  - "Identify the Ubuntu version, kernel and user from the terminal"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/introduction/open-source-definition"]
+tags: ["free software", "FSF", "GNU", "Unix", "Linux", "Linus Torvalds", "distribution", "Ubuntu", "LTS", "kernel"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## Free software and open source
+
+**Free software** comes from Richard Stallman and the **Free Software Foundation (FSF)**. "Free" means freedom, not
+price: *free as in free speech, not free beer*. A program is free software if its users have the **four freedoms**:
+
+| Freedom | The user may… |
+| --- | --- |
+| **0** | run the program for any purpose |
+| **1** | study how it works and change it (which needs the source code) |
+| **2** | redistribute copies |
+| **3** | distribute copies of their modified versions |
+
+**Open source** (the OSI, 1998) describes almost the same set of licences, but argues for it on **practical** grounds:
+better software through openness and collaboration. Free software argues on **ethical** grounds: users ought to
+control the software they run. Most licences are both, which is why people often say **FOSS** (free and open-source
+software) or **FLOSS**.
+
+## From Unix to Linux
+
+<Timeline
+  title="From Unix to Ubuntu"
+  items={[
+    { when: "1969", title: "Unix at Bell Labs", tag: "origin", text: "Ken Thompson and Dennis Ritchie create Unix at AT&T's Bell Labs: small tools that each do one job, combined with pipes, and everything is a file." },
+    { when: "1973", title: "Unix rewritten in C", text: "Rewriting the system in the C language made Unix portable to other computers. Universities received it cheaply with its source code." },
+    { when: "1978", title: "BSD", text: "The University of California, Berkeley distributes its own Unix variant, the Berkeley Software Distribution, ancestor of FreeBSD, OpenBSD and parts of macOS." },
+    { when: "1983", title: "The GNU Project", tag: "free software", text: "Richard Stallman announces GNU (GNU's Not Unix): a complete, free Unix-like system. Over the 1980s it produces the compiler (GCC), the shell (Bash), the core utilities and more. It still lacks a finished kernel." },
+    { when: "1985", title: "Free Software Foundation", text: "Stallman founds the FSF. The GNU General Public License (GPL) follows in 1989." },
+    { when: "1991", title: "Linus Torvalds announces Linux", tag: "landmark", text: "A 21-year-old student at the University of Helsinki posts that he is writing a free kernel 'just a hobby, won't be big and professional like gnu'. Linux 0.01 appears in September 1991." },
+    { when: "1992", title: "Linux becomes GPL", text: "Linux is relicensed under the GPLv2. GNU tools plus the Linux kernel now make a complete free operating system." },
+    { when: "1993", title: "The first distributions", text: "Slackware and Debian (Ian Murdock) package the kernel, the GNU tools and applications into installable systems. Red Hat follows in 1994." },
+    { when: "1998", title: "'Open source'", text: "The term 'open source' is coined and the Open Source Initiative is founded, partly prompted by Netscape publishing its browser's source code." },
+    { when: "2004", title: "Ubuntu 4.10", tag: "Ubuntu", text: "Mark Shuttleworth's company Canonical releases Ubuntu, based on Debian, aiming at an easy desktop with a release every six months." },
+    { when: "2008", title: "Android", text: "The first Android phone ships. Android runs on the Linux kernel, which today makes Linux the most widely used kernel in the world." },
+    { when: "2017", title: "All of the TOP500", text: "From November 2017, every one of the world's 500 fastest supercomputers runs Linux." },
+    { when: "2024", title: "Ubuntu 24.04 LTS", text: "'Noble Numbat': the current long-term support release, with Linux kernel 6.8." },
+  ]}
+/>
+
+Strictly, **Linux is only the kernel**. The complete system is the kernel plus GNU tools plus many other projects, which
+is why the FSF asks people to say **GNU/Linux**.
+
+## Distributions
+
+A **distribution** (distro) packages the Linux kernel with the GNU tools, a package manager, an installer, a desktop
+and thousands of applications, tested to work together.
+
+| Family | Distributions | Packages and tool |
+| --- | --- | --- |
+| **Debian** | Debian, **Ubuntu**, Linux Mint, Kali, Raspberry Pi OS | `.deb`, `apt` / `dpkg` |
+| **Red Hat** | Red Hat Enterprise Linux, Fedora, CentOS Stream, Rocky, AlmaLinux | `.rpm`, `dnf` / `rpm` |
+| **SUSE** | openSUSE, SUSE Linux Enterprise | `.rpm`, `zypper` |
+| **Independent** | Arch Linux, Alpine (popular in containers), Gentoo | `pacman`, `apk`, `emerge` |
+
+FreeBSD is **not** a Linux distribution: it is a separate Unix-like system with its own kernel.
+
+## Ubuntu
+
+- Made by **Canonical**. The name is a Southern African word often translated as "humanity to others", or "I am because
+  we are".
+- **Version numbers are dates**: `YY.MM`. 24.04 was released in April 2024.
+- A release every **six months** (April and October). Every two years the April release is a **Long-Term Support
+  (LTS)** release, with **5 years** of standard security updates (extendable to 10 with Ubuntu Pro).
+- Editions: **Desktop** (graphical, GNOME), **Server** (usually run from the command line), **Core** (IoT) and cloud
+  images. Official flavours swap the desktop: Kubuntu (KDE), Xubuntu, Lubuntu and others.
+
+## Where Linux is used
+
+Web and application servers (most of the web), cloud platforms, all of the top supercomputers, Android phones, routers,
+smart TVs, cars and other embedded devices, software development, scientific research, education, and everyday desktops.
+
+## Practical: identify your system
+
+The Week 1 lab installs Ubuntu in a virtual machine (VirtualBox or VMware): download the Ubuntu Desktop ISO, create a VM
+with at least 4 GB of RAM and 25 GB of disk, boot the ISO and follow the installer. Then open the **Terminal**
+(Ctrl + Alt + T) and identify the system. You can practise the commands here first:
+
+<LinuxTerminal lab="system-info" height={260} />
+
+| Command | Shows |
+| --- | --- |
+| `lsb_release -a` | Distributor, description, release and codename |
+| `cat /etc/os-release` | The same, as a file that scripts can read |
+| `uname -r` / `uname -a` | The kernel release / all kernel and machine details |
+| `hostname`, `whoami` | The machine's name and your user name |
+
+## Review
+
+<Question n={1} prompt="What are the four freedoms of free software?">
+<Answer>
+**0** run the program for any purpose; **1** study and change it (access to source is a precondition); **2**
+redistribute copies; **3** distribute copies of modified versions.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Is 'Linux' the whole operating system? Explain.">
+<Answer>
+Strictly no: **Linux is the kernel**. A usable system combines it with the GNU tools (shell, compiler, utilities),
+libraries, a package manager and applications. A distribution such as Ubuntu packages all of these together.
+</Answer>
+</Question>
+
+<Question n={3} prompt="What do the numbers in 'Ubuntu 22.04 LTS' tell you?">
+<Answer>
+It was released in **April (04) 2022 (22)**, and it is a **Long-Term Support** release, which gets 5 years of standard
+security updates.
+</Answer>
+</Question>

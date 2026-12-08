@@ -1,0 +1,96 @@
+---
+title: "Archives, compression and backups"
+slug: archives-and-backups
+course: open-source-os
+module: storage
+order: 2
+summary: "Bundling files with tar, compressing with gzip, bzip2 and xz, zip for sharing with other systems, copying and synchronising with rsync, and planning backups that actually restore."
+objectives:
+  - "Create, list and extract tar archives with compression"
+  - "Synchronise directories with rsync"
+  - "Plan a backup using the 3-2-1 rule and test restores"
+estimatedMinutes: 25
+prerequisites: ["open-source-os/storage/disks-and-filesystems"]
+tags: ["tar", "gzip", "xz", "zip", "rsync", "backup", "3-2-1"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## tar: the tape archiver
+
+`tar` bundles many files and directories into one **archive**, keeping permissions, owners and timestamps. With a
+compression option it also shrinks the result.
+
+| Command | Does |
+| --- | --- |
+| `tar -cvf project.tar project/` | **C**reate an archive, **v**erbose, to **f**ile project.tar |
+| `tar -czvf project.tar.gz project/` | Create and compress with **gzip** (`z`) |
+| `tar -cJvf project.tar.xz project/` | Compress with **xz** (`J`): smaller, slower |
+| `tar -tzvf project.tar.gz` | Lis**t** the contents without extracting |
+| `tar -xzvf project.tar.gz` | E**x**tract into the current directory |
+| `tar -xzvf project.tar.gz -C /tmp` | Extract into `/tmp` |
+
+<Callout type="tip" title="Reading the letters">
+**c**reate, e**x**tract, lis**t**; **z** gzip, **j** bzip2, **J** xz; **v** verbose; **f** must come last, because
+the next word is the file name. Modern GNU tar also detects compression by itself on extract: `tar -xf file.tar.xz`.
+</Callout>
+
+## Compression on its own
+
+| Tool | Compress | Decompress | Notes |
+| --- | --- | --- | --- |
+| gzip | `gzip file` → `file.gz` | `gunzip file.gz` | Fast, everywhere |
+| bzip2 | `bzip2 file` | `bunzip2 file.bz2` | Smaller, slower |
+| xz | `xz file` | `unxz file.xz` | Smallest, slowest |
+| zip | `zip -r site.zip site/` | `unzip site.zip` | Archive and compress; opens on Windows |
+
+gzip, bzip2 and xz compress **one** file and replace it. That is why they are paired with tar for directories.
+
+## rsync: efficient copies
+
+`rsync` copies only what changed, so repeating a backup is fast. It works locally or over SSH.
+
+```bash
+rsync -av ~/Documents/ /media/student/USB/Documents/          # archive mode, verbose
+rsync -av --delete ~/Documents/ /backup/Documents/            # also delete files removed from the source
+rsync -avz ~/site/ ama@server:/var/www/site/                  # over SSH, compressed in transit
+rsync -av --dry-run --delete src/ dest/                       # show what would happen first
+```
+
+A trailing slash on the source (`src/`) copies its **contents**; without it (`src`) the directory itself is copied
+inside the destination.
+
+## Backups that work
+
+- **3-2-1 rule**: keep **3** copies of the data, on **2** different kinds of media, with **1** copy off-site (or in
+  the cloud).
+- **Automate** them (with cron or a systemd timer, covered in the server administration module), since manual backups
+  get forgotten.
+- **Test restores**. A backup you have never restored from is a hope, not a backup.
+- Remember what else matters: `/etc` (configuration), databases (dump them first, e.g. `mysqldump`) and the list of
+  installed packages.
+
+```bash
+tar -czf /backup/etc-$(date +%F).tar.gz /etc     # a dated configuration backup
+```
+
+## Review
+
+<Question n={1} prompt="Write the command that creates a gzip-compressed archive web.tar.gz from the directory site/.">
+<Answer>`tar -czvf web.tar.gz site/`</Answer>
+</Question>
+
+<Question n={2} prompt="How do you see what is inside logs.tar.xz without extracting it?">
+<Answer>`tar -tJvf logs.tar.xz` (or simply `tar -tvf logs.tar.xz`).</Answer>
+</Question>
+
+<Question n={3} prompt="Why is rsync better than cp for a nightly backup of a large folder?">
+<Answer>
+rsync transfers only **files that changed** (and with `--delete` mirrors deletions), so later runs are much faster;
+it preserves permissions and times with `-a`, can resume, and works over SSH.
+</Answer>
+</Question>
+
+<Question n={4} prompt="State the 3-2-1 backup rule.">
+<Answer>**3** copies of your data, on **2** different types of storage, with **1** copy kept off-site.</Answer>
+</Question>

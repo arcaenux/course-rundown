@@ -1,0 +1,103 @@
+---
+title: "Special permissions and umask"
+slug: special-permissions
+course: open-source-os
+module: users-permissions
+order: 5
+summary: "The three special bits (SUID, SGID and the sticky bit), what each does on files and directories, how they appear in ls -l and in a four-digit octal mode, and how umask sets the permissions of new files."
+objectives:
+  - "Explain SUID, SGID and the sticky bit and recognise them in ls -l"
+  - "Set a shared group directory with SGID (mode 2770)"
+  - "Calculate default permissions from a umask"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/users-permissions/chmod-chown-sudo"]
+tags: ["SUID", "SGID", "sticky bit", "umask", "2770", "/tmp"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import PermissionCalculator from "@/components/linux/PermissionCalculator";
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## The three special bits
+
+A fourth octal digit goes **in front** of the usual three: **SUID = 4, SGID = 2, sticky = 1**.
+
+| Bit | On an executable file | On a directory | Shown as | Example |
+| --- | --- | --- | --- | --- |
+| **SUID** (4) | Runs with the **owner's** identity | (no effect on Linux) | `s` in the user x place | `/usr/bin/passwd` `-rwsr-xr-x` |
+| **SGID** (2) | Runs with the **group's** identity | New files **inherit the directory's group** | `s` in the group x place | a team folder `drwxrws---` |
+| **Sticky** (1) | (no effect) | Only a file's **owner** (or the directory's owner, or root) may delete or rename it | `t` in the others x place | `/tmp` `drwxrwxrwt` |
+
+A **capital** `S` or `T` means the special bit is set but the matching x bit is not, which is usually a mistake.
+
+Start from 2770, the shared-folder mode from the Lesson 4 lab, and toggle the bits:
+
+<PermissionCalculator start="2770" />
+
+### Why passwd needs SUID
+
+Your password hash lives in `/etc/shadow`, which only root may write. `passwd` is owned by root and has SUID, so when
+**you** run it, it runs **as root** just long enough to update your own entry. SUID programs must be written very
+carefully; a bug in one is a route to root. `find / -perm -4000 2>/dev/null` lists them.
+
+### Why shared folders use SGID
+
+Without SGID, a file ama creates in `/shared/project` belongs to **her** primary group, `ama`, so her teammates
+cannot open it. With SGID on the directory, every new file gets the directory's group, `network_students`:
+
+```bash
+sudo chown root:network_students /shared/network_project
+sudo chmod 2770 /shared/network_project      # drwxrws---
+```
+
+### Why /tmp is sticky
+
+`/tmp` is writable by everyone (777), so without protection any user could delete anyone else's temporary files. The
+sticky bit (`1777`) stops that.
+
+```bash
+chmod u+s file   chmod g+s dir   chmod +t dir   # symbolic
+chmod 4755 file  chmod 2770 dir  chmod 1777 dir # octal
+```
+
+## umask: default permissions
+
+New files start from **666** (no execute) and new directories from **777**. The **umask** removes bits from those.
+
+| umask | New file | New directory |
+| --- | --- | --- |
+| **022** (Ubuntu's default) | 644 `rw-r--r--` | 755 `rwxr-xr-x` |
+| **027** | 640 `rw-r-----` | 750 `rwxr-x---` |
+| **077** | 600 `rw-------` | 700 `rwx------` |
+
+`umask` shows the current value; `umask 027` changes it for this shell (put it in `~/.bashrc` to keep it).
+
+<Callout type="mistake" title="A umask only removes bits">
+The umask **masks out** bits; it never adds any. That is why a umask of 022 gives files 644, not 755: files never
+start with execute bits to begin with.
+</Callout>
+
+## Practise
+
+Try `ls -l /usr/bin/passwd`, `ls -ld /tmp`, `umask`, `touch a; mkdir b; ls -l`, then `umask 077` and create another
+file.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt="What does mode 2770 on /shared/project allow, and what does the 2 add?">
+<Answer>
+Owner and group members get full access (`rwx`); others get nothing. The **2 (SGID)** makes every file created inside
+inherit the directory's group, so all group members can share each other's files.
+</Answer>
+</Question>
+
+<Question n={2} prompt="What do `-rwsr-xr-x` and `drwxrwxrwt` tell you?">
+<Answer>The first is an executable with **SUID** (it runs as its owner). The second is a world-writable directory with the **sticky bit**, like /tmp.</Answer>
+</Question>
+
+<Question n={3} prompt="With umask 027, what permissions do a new file and a new directory get?">
+<Answer>File **640** (`rw-r-----`); directory **750** (`rwxr-x---`).</Answer>
+</Question>

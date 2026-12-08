@@ -1,0 +1,112 @@
+---
+title: "Ubuntu architecture: kernel, user space, shell and terminal"
+slug: ubuntu-architecture
+course: open-source-os
+module: command-line
+order: 1
+summary: "The four layers of an Ubuntu system, what the Linux kernel does, what runs in user space and how it reaches the kernel through system calls, the difference between the shell and the terminal, and the journey of one command."
+objectives:
+  - "Explain the Linux kernel, user space, shell and terminal"
+  - "List the kernel's main responsibilities"
+  - "Trace what happens when a command such as ls -l /home runs"
+estimatedMinutes: 25
+prerequisites: ["open-source-os/introduction/free-software-and-linux"]
+tags: ["kernel", "user space", "system call", "shell", "terminal", "Bash", "architecture"]
+sourceSlides:
+  - "Lesson 2_Ubuntu_Architecture_and_Command_Line.pptx"
+---
+
+import ArchitectureStack from "@/components/linux/ArchitectureStack";
+
+## What is Ubuntu?
+
+**Ubuntu** is a Linux-based operating system built from open-source software. **Desktop** systems run graphical
+applications; **servers** are usually administered from the command line. It is used for software development, for
+web, network and application servers, and for education, research and everyday computing.
+
+## Four layers
+
+An Ubuntu system is built in layers. Each layer uses the one below it, and **only the kernel touches the hardware**.
+Step through the diagram to follow one command from the keyboard to the disk and back.
+
+<ArchitectureStack />
+
+| Layer | What lives there |
+| --- | --- |
+| **User applications** | Browsers, editors, development tools |
+| **User space** | Shells, utilities (`ls`, `cp`, `mkdir`), libraries, services |
+| **Linux kernel** | Process, memory, device, filesystem and network management; security |
+| **Hardware** | CPU, RAM, storage, network interfaces |
+
+## The Linux kernel
+
+The **kernel** is the core of the operating system: it manages the machine's resources and provides services to
+programs.
+
+| Job | What it means |
+| --- | --- |
+| **Process management** | Creates processes and schedules CPU time between them. |
+| **Memory management** | Gives each process its own memory and stops processes reading each other's. |
+| **Device management** | Talks to hardware through **device drivers**. |
+| **Filesystem management** | Organises files on storage and coordinates access to them. |
+| **Networking** | Implements the core network protocols (TCP/IP). |
+| **Security** | Isolates processes and enforces access controls such as file permissions. |
+
+Example: reading a file needs the kernel to check your permissions, find the file in the filesystem, and ask the disk
+driver for the right blocks.
+
+## User space and system calls
+
+**User space** is where most programs run: applications, shells, utilities, libraries and many system services. A
+program there has **no direct access** to hardware or to other programs' memory. When it needs something, such as
+opening a file, creating a process or sending network data, it asks the kernel with a **system call** (`open`,
+`read`, `write`, `fork`, `execve`…). The CPU switches into **kernel mode** to do the work, then back.
+
+This split is what makes Linux stable: a crashing program in user space takes down only itself.
+
+## Shell versus terminal
+
+| Shell (e.g. **Bash**) | Terminal (terminal emulator) |
+| --- | --- |
+| **Interprets** the commands you type | Accepts keyboard input |
+| Starts programs | Displays text and results |
+| Supports variables and scripts | Provides access to a shell |
+| Combines commands and redirects output | May be graphical (GNOME Terminal) or text-only (a console) |
+
+<Callout type="tip" title="An analogy">
+The **terminal is the workspace**; the **shell is the interpreter** that understands what you type. Open a terminal
+and it starts a shell inside it. Ubuntu's default shell is **Bash** (the Bourne Again SHell). `echo $SHELL` shows yours.
+</Callout>
+
+## How a command runs
+
+1. **You enter a command** in the terminal: `ls -l /home`.
+2. **The shell interprets it**: it finds the program `ls`, the option `-l` and the argument `/home`.
+3. **The program requests services** from the operating system through system calls.
+4. **The kernel mediates access**: it checks permissions and reads the directory through the filesystem and the disk
+   driver.
+5. **The output appears** in the terminal.
+
+`ls` is a **user-space utility**; it is not part of the kernel. The kernel does not know what "long listing" means: it
+only hands `ls` the directory's entries.
+
+## Review
+
+<Question n={1} prompt="Which component manages CPU scheduling and memory?">
+<Answer>The **Linux kernel**.</Answer>
+</Question>
+
+<Question n={2} prompt="Explain the difference between a shell and a terminal.">
+<Answer>
+The **terminal** provides the interaction interface: it takes keystrokes and displays text. The **shell** is the
+program running inside it that **interprets** the commands, starts programs, and handles variables, pipes and scripts.
+</Answer>
+</Question>
+
+<Question n={3} prompt="A program wants to read a file. Why can't it just read the disk directly?">
+<Answer>
+It runs in **user space**, which has no direct access to hardware. It must make a **system call** to the kernel,
+which checks the program's permissions and does the read through its filesystem and device-driver code. This protects
+the system and other users' data.
+</Answer>
+</Question>

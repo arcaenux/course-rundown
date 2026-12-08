@@ -1,0 +1,101 @@
+---
+title: "The filesystem hierarchy and navigation"
+slug: filesystem-hierarchy
+course: open-source-os
+module: command-line
+order: 3
+summary: "Linux keeps everything in one directory tree rooted at /. The standard directories and what belongs in each, absolute and relative paths, and moving around with pwd, ls and cd."
+objectives:
+  - "Describe the purpose of /, /home, /etc, /bin, /var, /tmp, /usr, /dev and /proc"
+  - "Navigate with pwd, ls and cd using absolute and relative paths"
+  - "Read the output of ls -l and spot hidden files"
+estimatedMinutes: 25
+prerequisites: ["open-source-os/command-line/command-syntax-and-help"]
+tags: ["FHS", "root", "/etc", "/home", "pwd", "ls", "cd", "paths"]
+sourceSlides:
+  - "Lesson 2_Ubuntu_Architecture_and_Command_Line.pptx"
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import FilesystemTree from "@/components/linux/FilesystemTree";
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## One tree, rooted at /
+
+Windows gives each drive its own letter (`C:\`, `D:\`). Linux has **a single tree** that starts at the **root
+directory `/`**. Other disks and USB drives are **mounted** somewhere inside that tree, for example under `/media` or
+`/mnt`. The layout follows the **Filesystem Hierarchy Standard (FHS)**, so it is nearly the same on every distribution.
+
+Click a directory to see what it holds. Pick one as "you are here" to compare its absolute and relative paths.
+
+<FilesystemTree />
+
+| Directory | Holds |
+| --- | --- |
+| `/` | The root of the whole tree |
+| `/home` | Users' home directories, e.g. `/home/student` |
+| `/root` | The **root user's** home (not the same as `/`) |
+| `/etc` | System-wide **configuration** files (`/etc/passwd`, `/etc/hosts`) |
+| `/bin`, `/usr/bin` | Essential and everyday **user commands** |
+| `/sbin`, `/usr/sbin` | **System administration** commands |
+| `/var` | **Variable** data: logs (`/var/log`), mail, caches, web content |
+| `/tmp` | **Temporary** files, cleared at boot; anyone may write here |
+| `/usr` | Installed programs, libraries and documentation |
+| `/dev` | **Device** files (`/dev/sda` is the first disk) |
+| `/proc` | A virtual window into the **running kernel and processes** |
+| `/boot` | The kernel and boot loader files |
+| `/media`, `/mnt` | Mount points for removable and temporary filesystems |
+| `/opt` | Optional, third-party software |
+
+<Callout type="note" title="Everything is a file">
+Linux presents devices (`/dev/sda`), kernel information (`/proc/cpuinfo`) and even running processes (`/proc/1234`)
+as files. The same tools (`cat`, `ls`, permissions) work on all of them.
+</Callout>
+
+## Moving around
+
+| Command | Does | Example |
+| --- | --- | --- |
+| `pwd` | **Print working directory** | `pwd` → `/home/student` |
+| `ls` | **List** a directory | `ls`, `ls -l`, `ls -a`, `ls -lh /var/log` |
+| `cd` | **Change directory** | `cd /etc`, `cd ..`, `cd ~`, `cd -` |
+| `tree` | Draw a directory as a tree | `tree ~/data` |
+
+- `cd` with no argument, or `cd ~`, goes home. `cd -` goes back to the previous directory.
+- `cd ..` goes up one level; `cd ../..` goes up two.
+- Names beginning with `.` are **hidden**: `ls` skips them and `ls -a` shows them (including `.` and `..`).
+
+### Reading `ls -l`
+
+```text
+drwxr-xr-x 2 student student 4096 Mar  3 09:12 Documents
+-rw-r--r-- 1 student student  220 Mar  3 09:12 notes.txt
+```
+
+The first character is the **type** (`d` directory, `-` regular file, `l` symbolic link), then the **permissions**,
+the link count, the **owner**, the **group**, the **size** in bytes, the **modification time** and the **name**.
+Permissions get a full lesson in the users and permissions module.
+
+## Practise
+
+Work through the tasks. The terminal checks each one as you go.
+
+<LinuxTerminal lab="navigation" />
+
+## Review
+
+<Question n={1} prompt="Which directory holds system configuration files, and which holds log files?">
+<Answer>Configuration lives in **/etc**; logs live in **/var/log**.</Answer>
+</Question>
+
+<Question n={2} prompt="What does the command `pwd` display?">
+<Answer>The **current working directory**: the absolute path of the directory you are in.</Answer>
+</Question>
+
+<Question n={3} prompt="You are in /home/student/data. Where does `cd ../..` take you, and how do you see hidden files there?">
+<Answer>To **/home**. `ls -a` shows the hidden entries.</Answer>
+</Question>
+
+<Question n={4} prompt="What is the difference between / and /root?">
+<Answer>`/` is the **root of the filesystem tree**. `/root` is the **home directory of the root user** (the administrator).</Answer>
+</Question>

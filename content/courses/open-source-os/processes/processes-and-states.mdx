@@ -1,0 +1,98 @@
+---
+title: "Processes, PIDs and states"
+slug: processes-and-states
+course: open-source-os
+module: processes
+order: 1
+summary: "A process is a running program. How processes are created with fork and exec, PIDs and parent PIDs, the process tree from systemd down, the states a process moves through, and how to inspect them with ps, top and htop."
+objectives:
+  - "Define a process and distinguish it from a program"
+  - "Explain PID, PPID, fork/exec and the process tree"
+  - "Describe the process states and read them in ps and top"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/users-permissions/permissions-lab"]
+tags: ["process", "PID", "PPID", "fork", "exec", "ps", "top", "htop", "process states", "zombie"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+import ProcessSim from "@/components/linux/ProcessSim";
+
+## Program versus process
+
+A **program** is a file on disk, such as `/usr/bin/ls`. A **process** is a program **running**: its code plus its
+own memory, open files, current directory, user identity and a state. Run `ls` in two terminals and you have one
+program and two processes.
+
+Each process has a **PID** (process ID) and a **PPID** (the PID of its parent).
+
+## How processes start: fork and exec
+
+When you type `ls` in Bash:
+
+1. Bash calls **`fork()`**, which creates a copy of itself: a child process with a new PID.
+2. The child calls **`exec()`**, which replaces its code with the `ls` program.
+3. Bash **waits** for the child to finish and collects its exit status.
+
+So every process has a parent, and they form a **tree**. At the root is **PID 1**, `systemd` on Ubuntu, started by
+the kernel at boot. It starts the services, the login manager, and eventually your shell.
+
+```bash
+pstree -p | head        # the tree with PIDs
+echo $$                 # the PID of the current shell
+ps -o pid,ppid,cmd      # PIDs and parents of your processes
+```
+
+## Process states
+
+<ProcessSim />
+
+| Code in `ps` | State | Meaning |
+| --- | --- | --- |
+| **R** | Running / runnable | On a CPU, or ready and waiting for one |
+| **S** | Interruptible sleep | Waiting for an event: input, a timer, the network |
+| **D** | Uninterruptible sleep | Waiting on hardware I/O (usually a disk); cannot be killed until it returns |
+| **T** | Stopped | Paused by a signal such as Ctrl + Z |
+| **Z** | Zombie | Finished, but the parent has not yet collected its exit status |
+
+A zombie uses no CPU or memory, only a slot in the process table. If its parent never calls `wait()`, it stays until
+the parent dies; then `systemd` adopts and reaps it.
+
+## Looking at processes
+
+| Command | Shows |
+| --- | --- |
+| `ps` | Processes in the current terminal |
+| `ps aux` | **All** processes, with user, %CPU, %MEM and state |
+| `ps -ef` | All processes, with PPID (System V style) |
+| `ps aux --sort=-%mem \| head` | The biggest memory users |
+| `pgrep -l ssh` | PIDs of processes whose name matches |
+| `top` | A live view, refreshed every few seconds: **q** quits, **P** sorts by CPU, **M** by memory, **k** kills |
+| `htop` | A friendlier, colourful `top` with scrolling and mouse support (`sudo apt install htop`) |
+
+```text
+USER   PID %CPU %MEM    VSZ   RSS TTY   STAT START  TIME COMMAND
+root     1  0.0  0.3 167740 12996 ?     Ss   08:01  0:02 /sbin/init splash
+student 2412 0.3 1.1 236100 45012 pts/0 Ss  09:14  0:00 -bash
+student 2590 0.0 0.1  11500  3420 pts/0 R+  09:20  0:00 ps aux
+```
+
+`?` in the TTY column means the process has no terminal (a service). In STAT, `s` marks a session leader and `+` a
+foreground process.
+
+## Review
+
+<Question n={1} prompt="What is the difference between a program and a process?">
+<Answer>A program is an executable **file**; a process is an **instance of it running**, with its own PID, memory, open files and state.</Answer>
+</Question>
+
+<Question n={2} prompt="Which process has PID 1 on Ubuntu, and why does it matter?">
+<Answer>**systemd** (the init system). The kernel starts it first; it starts every other service and adopts orphaned processes.</Answer>
+</Question>
+
+<Question n={3} prompt="ps shows a process in state Z. What happened, and does it use memory?">
+<Answer>
+It is a **zombie**: it has exited but its parent has not collected the exit status with `wait()`. It holds only a
+process-table entry, no memory or CPU. It disappears when the parent reaps it or the parent itself exits.
+</Answer>
+</Question>

@@ -1,0 +1,96 @@
+---
+title: "Variables, quoting and command substitution"
+slug: variables-and-substitution
+course: open-source-os
+module: shell-text
+order: 4
+summary: "Shell and environment variables, how single quotes, double quotes and backslashes change what the shell expands, command substitution with $( ), and the exit status $?."
+objectives:
+  - "Create, use and export shell variables"
+  - "Predict the effect of single quotes, double quotes and escapes"
+  - "Use command substitution and the exit status"
+estimatedMinutes: 25
+prerequisites: ["open-source-os/shell-text/searching-and-processing-text"]
+tags: ["variables", "export", "environment", "PATH", "quoting", "$( )", "$?"]
+sourceSlides:
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## Shell variables
+
+```bash
+NAME="Ama"            # no spaces around =
+echo "Hello $NAME"    # Hello Ama
+echo "${NAME}_backup" # braces mark where the name ends
+```
+
+A variable set like this belongs to the current shell. **`export NAME`** puts it into the **environment**, so
+programs started from the shell can read it too. `env` lists the environment.
+
+| Variable | Holds |
+| --- | --- |
+| `HOME` | Your home directory |
+| `USER` | Your user name |
+| `PWD` | The current directory |
+| `SHELL` | Your login shell, e.g. `/bin/bash` |
+| `PATH` | The directories searched, in order, for commands |
+
+`which ls` shows which file `PATH` resolves `ls` to. A program in the current directory is not on `PATH`, which is why
+you run it as `./script.sh`.
+
+<Callout type="mistake" title="Spaces around =">
+`NAME = Ama` runs a command called `NAME` with the arguments `=` and `Ama`. Assignments have no spaces.
+</Callout>
+
+## Quoting
+
+| You type | The shell passes | Why |
+| --- | --- | --- |
+| `echo $HOME` | `/home/student` | Variables expand |
+| `echo "$HOME *"` | `/home/student *` | Double quotes: variables expand, wildcards don't |
+| `echo '$HOME *'` | `$HOME *` | Single quotes: nothing expands |
+| `echo \$HOME` | `$HOME` | A backslash escapes one character |
+| `touch "my file"` | one argument | Quotes keep spaces inside one argument |
+
+## Command substitution
+
+`$(command)` runs the command and puts its output in its place. The older form uses backticks.
+
+```bash
+echo "Today is $(date)"
+COUNT=$(grep -c 403 access.log)
+echo "Forbidden requests: $COUNT"
+mkdir backup-$(date +%F)       # backup-2026-03-03
+```
+
+## Exit status
+
+Every command sets `$?`: **0** for success, non-zero for failure. `&&` and `||` (and `if` in scripts) use it.
+
+```bash
+grep -q mango fruits.txt; echo $?   # 0: found
+grep -q kiwi fruits.txt; echo $?    # 1: not found
+```
+
+## Practise
+
+Try `NAME="your name"`, `echo "Hi $NAME"`, `echo 'Hi $NAME'`, `echo "I am in $(pwd)"` and
+`ls /nothing; echo $?`.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt={"What does `echo '$USER'` print, and what does `echo \"$USER\"` print?"}>
+<Answer>Single quotes print the literal text `$USER`. Double quotes expand the variable and print your user name.</Answer>
+</Question>
+
+<Question n={2} prompt="Write a line that stores the number of lines in fruits.txt in a variable LINES.">
+<Answer>`LINES=$(wc -l < fruits.txt)`</Answer>
+</Question>
+
+<Question n={3} prompt="A script needs a variable set in your shell, but it sees it as empty. Why, and how do you fix it?">
+<Answer>The variable is only a **shell** variable. Run `export NAME` (or `export NAME=value`) so child processes inherit it through the environment.</Answer>
+</Question>

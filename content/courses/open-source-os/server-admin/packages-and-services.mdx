@@ -1,0 +1,107 @@
+---
+title: "Ubuntu Server: packages and services"
+slug: packages-and-services
+course: open-source-os
+module: server-admin
+order: 1
+summary: "Server roles and Ubuntu Server's first steps; installing and updating software with apt, dpkg and snap; and starting, stopping and enabling services with systemd and systemctl."
+objectives:
+  - "Describe common server roles and the first configuration steps on Ubuntu Server"
+  - "Manage software with apt, dpkg and snap"
+  - "Control services and units with systemctl"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/storage/archives-and-backups"]
+tags: ["Ubuntu Server", "apt", "dpkg", "snap", "systemd", "systemctl", "services", "repositories"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## Servers and their roles
+
+A **server** is a computer that provides a service to other computers over a network. Ubuntu Server has no desktop:
+it is managed from the command line, usually remotely over SSH.
+
+| Role | Typical software |
+| --- | --- |
+| Web server | Apache (`apache2`), Nginx |
+| Database server | MySQL / MariaDB, PostgreSQL |
+| File server | Samba (Windows shares), NFS |
+| DNS / DHCP | BIND, dnsmasq, Kea |
+| Remote access | OpenSSH (`sshd`) |
+| Containers and VMs | Docker, LXD, KVM |
+
+**First steps on a new server**: set the hostname (`sudo hostnamectl set-hostname web01`), create an admin user in
+the `sudo` group, update all packages, set the time zone (`timedatectl`), configure the network, enable the firewall
+and set up SSH keys.
+
+## Packages and apt
+
+Software comes as **packages** (`.deb` files on Ubuntu) from **repositories** listed in
+`/etc/apt/sources.list.d/`. **APT** downloads them, resolves **dependencies**, and keeps track of what is installed.
+
+| Command | Does |
+| --- | --- |
+| `sudo apt update` | Refresh the list of available packages (installs nothing) |
+| `sudo apt upgrade` | Install newer versions of installed packages |
+| `sudo apt install nginx` | Install a package and its dependencies |
+| `sudo apt remove nginx` | Remove it, keeping configuration files |
+| `sudo apt purge nginx` | Remove it **with** its configuration |
+| `sudo apt autoremove` | Remove dependencies nothing needs any more |
+| `apt search htop` / `apt show htop` | Find a package / describe one |
+| `apt list --installed` | List installed packages |
+
+<Callout type="mistake" title="update is not upgrade">
+`apt update` only refreshes the catalogue. Without `apt upgrade` afterwards, nothing on the system changes. The usual
+pair is `sudo apt update && sudo apt upgrade`.
+</Callout>
+
+**dpkg** is the lower-level tool beneath apt: `sudo dpkg -i file.deb` installs a downloaded file (without fetching
+dependencies; follow with `sudo apt -f install`), `dpkg -l` lists packages, `dpkg -L nginx` lists a package's files.
+
+**Snap** packages bundle their own dependencies and update themselves: `sudo snap install code --classic`,
+`snap list`.
+
+## systemd and services
+
+**systemd** (PID 1) starts and supervises everything after the kernel. It manages **units**: `.service` (a daemon),
+`.timer` (a schedule), `.mount`, `.socket` and others.
+
+| Command | Does |
+| --- | --- |
+| `systemctl status ssh` | Is it running? Recent log lines too |
+| `sudo systemctl start nginx` / `stop` | Start or stop **now** |
+| `sudo systemctl restart nginx` | Stop then start |
+| `sudo systemctl reload nginx` | Re-read configuration without stopping |
+| `sudo systemctl enable nginx` | Start **at boot** (`--now` also starts it now) |
+| `sudo systemctl disable nginx` | Do not start at boot |
+| `systemctl list-units --type=service` | Running services |
+| `systemctl --failed` | Units that failed |
+
+<Callout type="note" title="start versus enable">
+`start` affects the current boot only. `enable` affects future boots only. A new service usually needs both:
+`sudo systemctl enable --now nginx`.
+</Callout>
+
+```text
+$ systemctl status nginx
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-03-03 09:12:44 UTC; 2h ago
+   Main PID: 1042 (nginx)
+```
+
+**Loaded … enabled** means it starts at boot; **Active: active (running)** means it is running now.
+
+## Review
+
+<Question n={1} prompt="What is the difference between apt update and apt upgrade?">
+<Answer>`apt update` refreshes the **list** of available package versions from the repositories. `apt upgrade` actually **installs** the newer versions.</Answer>
+</Question>
+
+<Question n={2} prompt="You installed apache2. Write the commands to make sure it runs now and after every reboot, and check it.">
+<Answer>`sudo systemctl enable --now apache2`, then `systemctl status apache2`.</Answer>
+</Question>
+
+<Question n={3} prompt="What is the difference between apt remove and apt purge?">
+<Answer>`remove` uninstalls the program but **keeps its configuration files**; `purge` deletes the configuration as well.</Answer>
+</Question>

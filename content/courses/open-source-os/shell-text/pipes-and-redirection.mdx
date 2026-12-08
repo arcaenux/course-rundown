@@ -1,0 +1,102 @@
+---
+title: "Pipes, redirection and chaining"
+slug: pipes-and-redirection
+course: open-source-os
+module: shell-text
+order: 2
+summary: "Every program has standard input, output and error. Redirect them to files with > >> 2> and <, connect programs with |, and chain commands with ; && and ||."
+objectives:
+  - "Explain stdin, stdout and stderr and their file descriptors 0, 1 and 2"
+  - "Redirect output and errors to files, and input from a file"
+  - "Build pipelines and chain commands conditionally"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/shell-text/wildcards"]
+tags: ["stdin", "stdout", "stderr", "pipe", "redirection", ">", ">>", "2>", "&&", "||"]
+sourceSlides:
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import PipelineVisualizer from "@/components/linux/PipelineVisualizer";
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## Three standard streams
+
+<Mermaid chart={`flowchart LR
+  K[Keyboard] -->|0 stdin| P[Program]
+  P -->|1 stdout| T[Terminal]
+  P -->|2 stderr| T`} />
+
+| Stream | Number | Default |
+| --- | --- | --- |
+| **Standard input** (stdin) | 0 | The keyboard |
+| **Standard output** (stdout) | 1 | The terminal |
+| **Standard error** (stderr) | 2 | The terminal |
+
+Output and errors look the same on screen, but they are separate streams, so you can send them to different places.
+
+## Redirection
+
+| Syntax | Does | Example |
+| --- | --- | --- |
+| `>` | Send stdout to a file, **replacing** it | `ls > files.txt` |
+| `>>` | **Append** stdout to a file | `date >> log.txt` |
+| `2>` | Send stderr to a file | `find / -name x 2> errors.txt` |
+| `2>/dev/null` | Throw errors away | `find / -name x 2>/dev/null` |
+| `&>` or `> f 2>&1` | Send both to one file | `make &> build.log` |
+| `<` | Read stdin from a file | `sort < names.txt` |
+
+<Callout type="mistake" title="> empties the file first">
+`sort data.txt > data.txt` leaves `data.txt` **empty**: the shell truncates the file before `sort` reads it. Write to a
+new file, then rename it.
+</Callout>
+
+## Pipes
+
+A **pipe** `|` connects one command's stdout to the next command's stdin, so small tools combine into a larger one.
+Each stage does one job. Step through a pipeline to see the data shrink at each `|`.
+
+<PipelineVisualizer />
+
+```bash
+cat access.log | grep 403 | wc -l     # how many refused requests?
+sort fruits.txt | uniq -c | sort -rn  # how often each fruit appears, most common first
+ls -l /etc | less                     # page through a long listing
+```
+
+Only stdout goes down the pipe; errors still appear on the screen unless you redirect them (`2>&1 |`).
+
+## Chaining commands
+
+| Operator | Runs the next command | Example |
+| --- | --- | --- |
+| `;` | Always | `cd /tmp; ls` |
+| `&&` | Only if the previous one **succeeded** | `mkdir build && cd build` |
+| `\|\|` | Only if the previous one **failed** | `cd missing \|\| echo "no such dir"` |
+
+Every command finishes with an **exit status**: `0` means success, anything else is a failure. `echo $?` shows the
+last one.
+
+## Practise
+
+Try `grep 403 ~/data/access.log | wc -l`, `ls /nope 2> err.txt; cat err.txt`, and
+`mkdir demo && cd demo && pwd`.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt="What is the difference between `echo hi > f.txt` and `echo hi >> f.txt`?">
+<Answer>`>` **replaces** the file's contents with `hi`; `>>` **adds** `hi` as a new line at the end.</Answer>
+</Question>
+
+<Question n={2} prompt="Write a command that counts the lines in access.log that contain 404.">
+<Answer>`grep 404 access.log | wc -l`, or simply `grep -c 404 access.log`.</Answer>
+</Question>
+
+<Question n={3} prompt="In `mkdir reports && cd reports`, when does cd run?">
+<Answer>Only if `mkdir` **succeeds** (exit status 0). If the directory cannot be created, `cd` is skipped.</Answer>
+</Question>
+
+<Question n={4} prompt="How do you run a search and discard its 'Permission denied' messages?">
+<Answer>Redirect stderr to `/dev/null`: `find / -name "*.conf" 2>/dev/null`.</Answer>
+</Question>

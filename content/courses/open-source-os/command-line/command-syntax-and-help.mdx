@@ -1,0 +1,88 @@
+---
+title: "Command syntax and getting help"
+slug: command-syntax-and-help
+course: open-source-os
+module: command-line
+order: 2
+summary: "How a command line is built from a command, options and arguments; paths and the special symbols / ~ . ..; and how to get help with man, info and --help."
+objectives:
+  - "Interpret command syntax, options, arguments and paths"
+  - "Use man pages, info documentation and --help"
+  - "Navigate a manual page and know its main sections"
+estimatedMinutes: 20
+prerequisites: ["open-source-os/command-line/ubuntu-architecture"]
+tags: ["syntax", "options", "arguments", "man", "info", "--help", "paths"]
+sourceSlides:
+  - "Lesson 2_Ubuntu_Architecture_and_Command_Line.pptx"
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## command [options] [arguments]
+
+```bash
+ls -l /etc
+```
+
+| Part | Example | Role |
+| --- | --- | --- |
+| **Command** | `ls` | The program or operation to execute |
+| **Option** | `-l` | Changes how the command behaves |
+| **Argument** | `/etc` | The target or input |
+
+- Square brackets in syntax guides mean **optional**: do **not** type the brackets.
+- Short options can be combined: `ls -l -a -h` is the same as `ls -lah`.
+- Long options use two dashes: `ls --all`, `cp --help`.
+- Spaces separate the parts, so a file name with spaces needs quotes: `cat "my notes.txt"`.
+
+## Paths and special symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| `/` | The **root** directory: the start of the filesystem tree |
+| `~` | Your **home** directory, e.g. `/home/student` |
+| `.` | The **current** working directory |
+| `..` | The **parent** directory |
+
+An **absolute path** starts at `/`, e.g. `/home/student/Documents/notes.txt`: it works from anywhere. A **relative
+path** starts from where you are, e.g. `Documents/notes.txt`.
+
+<Callout type="mistake" title="Case matters">
+Linux names are case-sensitive: `Documents` and `documents` are different directories, and `LS` is not a command.
+</Callout>
+
+## Getting help
+
+| Command | What it does | Example |
+| --- | --- | --- |
+| `man` | Opens a command's **manual page** | `man ls` |
+| `info` | Opens **Info** documentation where available (often longer, with links) | `info coreutils` |
+| `--help` | Prints a concise **usage summary** | `cp --help` |
+
+Inside `man`: **q** quits, **/word** searches for a word, and the arrow keys or Page Up / Page Down move. Manual pages
+are grouped into sections: **1** user commands, **5** file formats (`man 5 passwd`), **8** system administration.
+Not every command has an Info entry; if `info` has nothing, use `man` or `--help`.
+
+## Practise
+
+Try `man ls`, `mkdir --help`, `ls -l /etc`, `ls -lah` and `cd /` followed by `pwd`.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt="In `cp -r photos backup/`, name the command, the option and the arguments.">
+<Answer>
+Command **cp**; option **-r** (recursive, so directories are copied); arguments **photos** (the source) and
+**backup/** (the destination).
+</Answer>
+</Question>
+
+<Question n={2} prompt="Which command opens the mkdir manual page, and which ls option shows hidden entries?">
+<Answer>`man mkdir`. `ls -a` shows hidden entries (names starting with a dot).</Answer>
+</Question>
+
+<Question n={3} prompt="You are in /home/student. Give an absolute and a relative path to /home/student/Documents/notes.txt.">
+<Answer>Absolute: `/home/student/Documents/notes.txt` (or `~/Documents/notes.txt`). Relative: `Documents/notes.txt`.</Answer>
+</Question>

@@ -1,0 +1,107 @@
+---
+title: "Users and groups"
+slug: users-and-groups
+course: open-source-os
+module: users-permissions
+order: 1
+summary: "Why Linux is multi-user: the root account, system accounts and regular users, UIDs and GIDs, primary and supplementary groups, and the commands that create, change and remove them."
+objectives:
+  - "Distinguish root, system and regular user accounts by role and UID"
+  - "Explain primary and supplementary groups"
+  - "Create, modify and delete users and groups with adduser, useradd, usermod, groupadd and deluser"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/shell-text/variables-and-substitution"]
+tags: ["users", "groups", "UID", "GID", "root", "adduser", "useradd", "usermod", "groupadd"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## Why accounts matter
+
+Linux is a **multi-user** system: many people and services share one machine. Accounts give each of them an
+identity, so the system can decide **who may read, change or run what**, keep users' files apart, and record who did
+what. Every process runs **as** some user.
+
+## Three kinds of account
+
+| Account | UID | Purpose |
+| --- | --- | --- |
+| **root** (the superuser) | **0** | Unrestricted control of the system: bypasses permission checks |
+| **System accounts** | 1–999 | Run services such as `www-data` (web server), `syslog`, `mysql`; usually cannot log in |
+| **Regular users** | **1000** and up | People: `student`, `ama`, `lecturer1` |
+
+The kernel works with numbers: the **UID** (user ID) and **GID** (group ID). Names are only labels kept in
+`/etc/passwd` and `/etc/group`.
+
+```bash
+whoami          # student
+id              # uid=1000(student) gid=1000(student) groups=1000(student),4(adm),27(sudo),...
+id ama          # someone else's IDs
+```
+
+## Groups
+
+A **group** is a named set of users that share access to files. Each user has:
+
+- one **primary group**: the group that owns new files they create. On Ubuntu it is usually a private group with the
+  same name as the user.
+- any number of **supplementary (secondary) groups**, such as `sudo`, `network_students` or `docker`.
+
+`groups` lists your groups; `getent group network_students` shows a group's members.
+
+## Managing users
+
+| Command | Does |
+| --- | --- |
+| `sudo adduser ama` | Ubuntu's **friendly** tool: creates the user, home directory and primary group, and asks for a password |
+| `sudo useradd -m -s /bin/bash ama` | The **low-level** tool: `-m` creates the home directory, `-s` sets the shell. Set the password separately |
+| `sudo passwd ama` | Set or change a password |
+| `sudo usermod -aG sudo ama` | **Append** ama to a supplementary group |
+| `sudo usermod -s /bin/zsh ama` | Change the login shell |
+| `sudo deluser ama` / `sudo userdel -r ama` | Delete the user (`-r` / `--remove-home` also removes the home directory) |
+
+## Managing groups
+
+| Command | Does |
+| --- | --- |
+| `sudo groupadd developers` | Create a group |
+| `sudo gpasswd -a ama developers` | Add a member (same effect as `usermod -aG`) |
+| `sudo gpasswd -d ama developers` | Remove a member |
+| `sudo groupdel developers` | Delete a group |
+
+<Callout type="mistake" title="Forgetting -a in usermod -aG">
+`usermod -G developers ama` **replaces** all of ama's supplementary groups with `developers`, which can silently remove
+her from `sudo`. Always use **`-aG`** (append) to add a group.
+</Callout>
+
+<Callout type="note" title="New groups need a new login">
+Group membership is read when you log in. After being added to a group, log out and back in (or start a new login
+with `su - user`) before the new access works. The terminal below behaves the same way.
+</Callout>
+
+## Practise
+
+Try `id`, `sudo adduser ama`, `sudo groupadd developers`, `sudo usermod -aG developers ama`, `id ama` and
+`getent group developers`.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt="What UID does root have, and what UIDs do regular users start from on Ubuntu?">
+<Answer>Root is **UID 0**. Regular users start at **1000**; 1–999 are reserved for system accounts.</Answer>
+</Question>
+
+<Question n={2} prompt="Write the command that adds user kofi to the group developers without removing his other groups.">
+<Answer>`sudo usermod -aG developers kofi` (or `sudo gpasswd -a kofi developers`).</Answer>
+</Question>
+
+<Question n={3} prompt="What is the difference between adduser and useradd on Ubuntu?">
+<Answer>
+`adduser` is an interactive, friendly front end: it creates the home directory and primary group and asks for a
+password. `useradd` is the low-level command: it does only what its options say (`-m` for a home directory, `-s` for
+the shell), and the password is set afterwards with `passwd`.
+</Answer>
+</Question>

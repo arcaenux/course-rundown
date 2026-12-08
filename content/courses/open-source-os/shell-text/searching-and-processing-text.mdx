@@ -1,0 +1,107 @@
+---
+title: "Searching and processing text"
+slug: searching-and-processing-text
+course: open-source-os
+module: shell-text
+order: 3
+summary: "Find files with find, find lines with grep, and reshape text with sort, uniq, cut, tr, wc, head and tail: the toolkit for answering questions about logs and data files."
+objectives:
+  - "Search file contents with grep and its common options"
+  - "Locate files by name, type and size with find"
+  - "Sort, count, de-duplicate and cut columns from text"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/shell-text/pipes-and-redirection"]
+tags: ["grep", "find", "sort", "uniq", "cut", "tr", "wc"]
+sourceSlides:
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## grep: find lines
+
+`grep PATTERN file` prints every line that contains the pattern.
+
+| Option | Effect | Example |
+| --- | --- | --- |
+| `-i` | Ignore case | `grep -i error syslog` |
+| `-v` | Lines that do **not** match | `grep -v 200 access.log` |
+| `-c` | Count matching lines | `grep -c 403 access.log` |
+| `-n` | Show line numbers | `grep -n mango fruits.txt` |
+| `-r` | Search every file below a directory | `grep -r "PermitRootLogin" /etc/ssh` |
+| `-w` | Whole words only | `grep -w log notes.md` |
+
+Patterns are **regular expressions**: `^` anchors to the start of a line, `$` to the end, `.` is any character.
+`grep "^1003" students.csv` finds the line that begins with `1003`. Quote patterns that contain spaces or symbols.
+
+## find: find files
+
+`find WHERE TESTS` walks a directory tree and prints the paths that pass the tests.
+
+```bash
+find ~ -name "*.txt"          # by name (quote the pattern)
+find /etc -type d -name "ssh*" # directories only (-type f for files)
+find /var/log -size +1M       # larger than 1 MiB
+find . -mtime -1              # modified in the last day
+```
+
+`locate` searches a prebuilt index and is much faster, but can be out of date until `updatedb` runs.
+
+## Sorting and counting
+
+| Command | Does |
+| --- | --- |
+| `sort` | Sort lines alphabetically; `-n` numerically, `-r` reversed, `-u` unique |
+| `sort -t, -k4 -n` | Sort a CSV by its 4th comma-separated field, numerically |
+| `uniq` | Collapse **adjacent** duplicate lines (sort first!); `-c` counts them |
+| `wc` | Count lines, words and bytes; `-l` lines only |
+| `head`, `tail` | First or last lines; `-n N` for N lines |
+
+## Cutting and translating
+
+| Command | Does | Example |
+| --- | --- | --- |
+| `cut -d, -f2` | Field 2 of comma-separated lines | `cut -d, -f2 students.csv` |
+| `cut -c1-5` | Characters 1 to 5 | `cut -c1-5 access.log` |
+| `tr a-z A-Z` | Translate characters | `cat fruits.txt \| tr a-z A-Z` |
+| `tr -d '\r'` | Delete characters | strips Windows line endings |
+
+## Putting it together
+
+The `~/data` folder holds a small student list and a web server log:
+
+```bash
+cut -d, -f3 students.csv | tail -n +2 | sort | uniq -c   # students per programme
+sort -t, -k4 -n -r students.csv | head -n 3              # top three scores
+cut -d' ' -f1 access.log | sort | uniq -c | sort -rn     # requests per IP address
+grep 403 access.log | cut -d' ' -f1 | sort -u            # who hit a forbidden page
+```
+
+<Callout type="tip" title="Build pipelines one stage at a time">
+Run the first command, check the output, then add `| next-step`. Pressing ↑ brings back the last line to extend.
+</Callout>
+
+## Practise: the week 3 practical
+
+<LinuxTerminal lab="text-processing" />
+
+## Review
+
+<Question n={1} prompt="Why does `uniq fruits.txt` leave duplicates that `sort fruits.txt | uniq` removes?">
+<Answer>
+`uniq` only removes **adjacent** repeated lines. In the unsorted file the two `mango` lines are apart, so both stay.
+Sorting first puts identical lines next to each other. (`sort -u` does both at once.)
+</Answer>
+</Question>
+
+<Question n={2} prompt="Write a command that lists every .conf file under /etc, hiding permission errors.">
+<Answer>`find /etc -type f -name "*.conf" 2>/dev/null`</Answer>
+</Question>
+
+<Question n={3} prompt="How would you print only the names (column 2) from students.csv?">
+<Answer>`cut -d, -f2 students.csv` (add `| tail -n +2` to skip the header line).</Answer>
+</Question>
+
+<Question n={4} prompt="Which grep option shows the lines that do NOT contain a pattern?">
+<Answer>`-v` (invert the match), e.g. `grep -v "^#" config` hides comment lines.</Answer>
+</Question>
