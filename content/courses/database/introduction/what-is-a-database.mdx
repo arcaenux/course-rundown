@@ -1,0 +1,114 @@
+---
+title: "Data, databases and the DBMS"
+slug: what-is-a-database
+course: database
+module: introduction
+order: 1
+summary: "What data, a database, a DBMS and a database system are, the four things a DBMS lets you do (define, construct, manipulate, share), and the UNIVERSITY database used throughout the course."
+objectives:
+  - "Define data, database, DBMS, database system and meta-data"
+  - "Explain the implicit properties of a database (miniworld, coherence, purpose)"
+  - "Describe defining, constructing, manipulating and sharing a database"
+  - "Read the five files of the UNIVERSITY example and say how their records relate"
+estimatedMinutes: 25
+tags: ["data", "database", "DBMS", "miniworld", "meta-data", "catalog", "database system", "UNIVERSITY database"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+  - "DB_Lecture_Notes 2_2026-27.pdf"
+---
+
+## Data and databases
+
+**Data** are known facts that can be recorded and that have **implicit meaning**: names, phone numbers and addresses
+of the people you know, for example. Keep them in an address book, an Excel sheet or Microsoft Access, and you have a
+small **database**: a **collection of related data**.
+
+A database is more than any pile of facts. It has three **implicit properties**:
+
+1. **It represents part of the real world**, called the **miniworld** or **universe of discourse (UoD)**. When the
+   miniworld changes (a student changes course), the database must change too, as soon as possible, or it stops being
+   a true reflection of it.
+2. **It is logically coherent.** The data has inherent meaning. A random assortment of data is not a database.
+3. **It has a purpose.** It is designed, built and populated for an intended group of users and applications.
+
+<Callout type="definition" title="DBMS and database system">
+A **database management system (DBMS)** is a general-purpose collection of programs that lets users **create and
+maintain** a database. The **database + the DBMS software** together are called a **database system**.
+</Callout>
+
+## What a DBMS lets you do
+
+<Graph
+  title="The four jobs of a DBMS"
+  description="Defining specifies data types, structures and constraints, stored in the catalog as meta-data. Constructing stores the data on storage the DBMS controls. Manipulating means querying, updating and reporting. Sharing lets many users and programs use the database at the same time."
+  height={300}
+  nodes={[
+    { id: "def", label: "Defining", detail: "types, structures, constraints → catalog" },
+    { id: "con", label: "Constructing", detail: "store the data on disk" },
+    { id: "man", label: "Manipulating", detail: "query, update, report" },
+    { id: "sha", label: "Sharing", detail: "many users at once" },
+  ]}
+  edges={[
+    { from: "def", to: "con" },
+    { from: "con", to: "man" },
+    { from: "man", to: "sha" },
+  ]}
+/>
+
+- **Defining** a database means specifying the **data types, structures and constraints** for the data. The DBMS stores
+  this definition in the **catalog** (or **dictionary**). Data that describes data is called **meta-data**.
+- **Constructing** is storing the data itself on a storage medium the DBMS controls.
+- **Manipulating** covers **querying** (retrieve specific data), **updating** (reflect changes in the miniworld) and
+  **generating reports**.
+- **Sharing** lets several users and programs access the database **at the same time**.
+
+A DBMS also **protects** the database against hardware and software failures and against unauthorised access, and
+**maintains** it over a life cycle that can last many years while requirements change.
+
+## The UNIVERSITY database
+
+The notes build a small UNIVERSITY database that we will keep coming back to. It is organised as **five files**, each
+storing records of one type:
+
+| File | One record per… | Example fields |
+| --- | --- | --- |
+| STUDENT | student | Name, Student_number, Class, Major |
+| COURSE | course | Course_name, Course_number, Credit_hours, Department |
+| SECTION | time a course is offered | Section_identifier, Course_number, Semester, Year, Instructor |
+| GRADE_REPORT | grade a student got in a section | Student_number, Section_identifier, Grade |
+| PREREQUISITE | prerequisite of a course | Course_number, Prerequisite_number |
+
+To **define** it we give every data element a type: Name is a string of letters, Student_number is an integer, Grade is
+one character from the set \{A, B, C, D, E, F, I\}. A **coding scheme** may be used too: Class is stored as 1 for first
+year up to 5 for a graduate student.
+
+Records in different files are **related**. Smith's STUDENT record is related to his two GRADE_REPORT records; each
+PREREQUISITE record relates two COURSE records. Most real databases have many record types with many relationships
+between them.
+
+<Callout type="example" title="Which job is which?">
+- Saying that Grade is one character from \{A, B, C, D, E, F, I\}: **defining**.
+- Typing in the records for every first-year student in September: **constructing**.
+- Printing Smith's transcript, or entering this semester's grades: **manipulating**.
+- The registrar and the accounts office using the database at the same moment: **sharing**.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Why is 'a random assortment of data' not a database?">
+<Answer>
+A database must be **logically coherent** with inherent meaning, represent some part of the real world (the
+miniworld), and exist for a purpose and a group of users. Random data has none of these properties.
+</Answer>
+</Question>
+
+<Question n={2} prompt="What is meta-data, and where does the DBMS keep it?">
+<Answer>
+Meta-data is the **database definition and descriptive information**: the structure of each file, the type and format
+of each item, and the constraints. The DBMS stores it in the **catalog** (data dictionary).
+</Answer>
+</Question>
+
+<Question n={3} prompt="Define 'database system'.">
+<Answer>The database together with the DBMS software.</Answer>
+</Question>

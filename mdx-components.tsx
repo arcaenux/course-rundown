@@ -9,6 +9,7 @@ import Math from "@/components/mdx/Math";
 import Mermaid from "@/components/mdx/Mermaid";
 import Chart from "@/components/mdx/Chart";
 import Graph from "@/components/mdx/Graph";
+import Timeline from "@/components/anim/Timeline";
 import { Question, Answer } from "@/components/mdx/Practice";
 
 // Components every lesson can use without importing them.
@@ -30,6 +31,7 @@ const components: MDXComponents = {
   Mermaid,
   Chart,
   Graph,
+  Timeline,
   Question,
   Answer,
 };

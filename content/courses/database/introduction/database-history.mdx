@@ -1,0 +1,92 @@
+---
+title: "A short history of databases"
+slug: database-history
+course: database
+module: introduction
+order: 3
+summary: "From the 1960s hierarchical and network models through Codd's relational model, Chen's ER model and SQL, to client/server, the Web, data warehousing and NoSQL, plus the ethical questions large databases raise."
+objectives:
+  - "Place the hierarchical, network and relational models in time"
+  - "Say what Codd (1970) and Chen (1976) contributed"
+  - "Name the two relational prototypes and the query languages they used"
+  - "Discuss ethical questions raised by large databases"
+estimatedMinutes: 15
+prerequisites: ["database/introduction/file-processing-vs-database"]
+tags: ["history", "hierarchical model", "network model", "CODASYL", "IMS", "Codd", "relational model", "Chen", "System R", "Ingres", "SQL"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+## From pointers to relations
+
+Early database systems made you **navigate pointers**: to answer a question you had to know how records were linked
+on disk. Codd's relational model changed that by separating the **logical** organisation (the schema) from the
+**physical** storage. That separation is why the relational model lets programmers **view data logically rather than
+physically**.
+
+<Timeline
+  title="Milestones in database history"
+  items={[
+    {
+      when: "Mid 1960s",
+      title: "Hierarchical (IMS) and network (CODASYL) models",
+      tag: "pre-relational",
+      text: "Computers became affordable for companies. Data was reached through low-level pointer operations, so storage details leaked into every program: adding a field meant rewriting the access code. These two models dominated database processing through the 1970s. IBM and American Airlines' SABRE was a famous success.",
+    },
+    {
+      when: "1970",
+      title: "Codd proposes the relational model",
+      tag: "landmark",
+      text: "E. F. Codd separated the schema (logical organisation) from the physical storage methods. Data became tables of rows and columns based on set theory. This has been the standard ever since.",
+    },
+    {
+      when: "1974–77",
+      title: "Relational prototypes: System R and Ingres",
+      text: "System R (IBM San Jose) used SEQUEL, the ancestor of SQL, and led to DB2 and Oracle. Ingres (UC Berkeley) used QUEL and led to Sybase and MS SQL Server. The term RDBMS was coined in this period.",
+    },
+    {
+      when: "1976",
+      title: "Chen proposes the Entity-Relationship model",
+      tag: "design",
+      text: "Peter Chen's ER model gave designers a high-level conceptual model, so they could think about how data is used before deciding on table structures. Module 3 of this course is all about it.",
+    },
+    {
+      when: "1980s",
+      title: "Relational systems go commercial; SQL becomes the standard",
+      text: "A boom in business computing; SQL becomes the 'intergalactic standard' and DB2 IBM's flagship. The IBM PC brings dBase, Paradox and others. Network and hierarchical systems fade, though some legacy systems are still in use.",
+    },
+    {
+      when: "1990s",
+      title: "Client/server, then the Web",
+      text: "Client tools (PowerBuilder, VB, Oracle Developer), ODBC and Access. Then the Web arrives: databases go online, open source (MySQL, Apache) spreads, and OLTP and OLAP become everyday tools.",
+    },
+    {
+      when: "2000s →",
+      title: "Huge data, warehouses and mining",
+      text: "Terabyte systems (genome, space, clickstreams), data warehouses and data mining, mobile and distributed databases. Three vendors dominate the big market: IBM, Microsoft and Oracle.",
+    },
+  ]}
+/>
+
+## Ethics and security
+
+Large databases raise questions that keep coming back. Should an employer be able to see a candidate's medical or
+genetic records? Should an online shop keep your purchase history? Who may track what you do on the Web, and who
+decides? A database designer controls what is recorded and who can see it, and SQL's **GRANT / REVOKE / DENY**
+(module 5) are one of the tools for that.
+
+## Practice
+
+<Question n={1} prompt="When were the hierarchical and network models introduced, and what was their main drawback?">
+<Answer>
+In the **mid 1960s**. Access went through low-level **pointers**, so programs depended on the physical structure:
+changing the storage (even adding a field) meant rewriting programs.
+</Answer>
+</Question>
+
+<Question n={2} prompt="What did Codd's 1970 paper separate, and why did it matter?">
+<Answer>
+The **schema** (logical organisation) from the **physical storage**. Users could then think about data logically,
+as tables, without knowing how it is stored.
+</Answer>
+</Question>

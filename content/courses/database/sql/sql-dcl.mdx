@@ -1,0 +1,89 @@
+---
+title: "SQL data control: GRANT, REVOKE, DENY"
+slug: sql-dcl
+course: database
+module: sql
+order: 2
+summary: "Controlling who can do what: privileges, GRANT, REVOKE and DENY, the PUBLIC role, and why DENY beats GRANT, tried out by running statements as different users."
+objectives:
+  - "Explain what DCL is for and name the common privileges"
+  - "Write GRANT, REVOKE and DENY statements"
+  - "Predict a user's effective permission when GRANT, DENY and PUBLIC interact"
+estimatedMinutes: 25
+prerequisites: ["database/sql/sql-ddl"]
+tags: ["DCL", "GRANT", "REVOKE", "DENY", "privileges", "PUBLIC", "security", "authorization"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import SqlPlayground from "@/components/database/SqlPlayground";
+
+## Data Control Language
+
+The **Data Control Language** controls **permissions on database objects**. Permissions are managed with the SQL-92
+**GRANT** and **REVOKE** statements and the Transact-SQL **DENY** statement. The usual privileges on a table are
+**SELECT, INSERT, UPDATE and DELETE** (or `ALL`).
+
+### GRANT
+
+GRANT creates an entry in the security system that **lets a user work with data** in the database:
+
+```sql
+USE Northwind;
+GRANT SELECT ON Customers TO PUBLIC;
+GRANT INSERT, UPDATE ON Customers TO ama;
+```
+
+**PUBLIC** is a role every user belongs to, so the first line lets everyone read Customers.
+
+### REVOKE
+
+REVOKE **removes a previously granted or denied** permission:
+
+```sql
+REVOKE SELECT ON Customers FROM PUBLIC;
+```
+
+The Transact-SQL notes write `REVOKE … TO PUBLIC`; standard SQL writes `FROM`. Both mean the same here.
+
+### DENY
+
+DENY creates an entry that **denies a permission** to a security account **and stops it inheriting that permission**
+through its group or role memberships:
+
+```sql
+DENY SELECT ON Customers TO kofi;
+```
+
+<Callout type="definition" title="DENY beats GRANT">
+Even if PUBLIC is granted SELECT, kofi can't read the table once kofi is denied it. REVOKE simply removes an entry,
+whether it was a GRANT or a DENY. After `REVOKE SELECT ON Customers FROM kofi`, kofi can read the table again through
+PUBLIC.
+</Callout>
+
+| Statement | Effect |
+| --- | --- |
+| `GRANT p ON t TO u` | u **may** do p on t |
+| `DENY p ON t TO u` | u **may not** do p on t, whatever roles u is in |
+| `REVOKE p ON t FROM u` | Remove u's GRANT or DENY for p on t; u falls back on role permissions |
+
+## Try it
+
+Run example **1**, then **5**. Then set **Run as** to `kofi` and run `SELECT * FROM EMPLOYEE;`. Switch to `ama` and try
+both a SELECT and an INSERT. The permission grid under each table shows ✓ for granted, ✓ᴾ for granted through PUBLIC,
+and ✗ for denied.
+
+<SqlPlayground start={0} />
+
+## Practice
+
+<Question n={1} prompt="PUBLIC has SELECT on EMPLOYEE and kofi has been DENIED SELECT. Can kofi read EMPLOYEE? What if you then REVOKE kofi's SELECT?">
+<Answer>
+No: **DENY overrides** the PUBLIC grant. After the REVOKE, the DENY entry is gone, so kofi inherits SELECT from
+PUBLIC again and **can** read it.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Write the statement that lets user ama insert and update rows in PROJECT.">
+<Answer>`GRANT INSERT, UPDATE ON PROJECT TO ama;`</Answer>
+</Question>

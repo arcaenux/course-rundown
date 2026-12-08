@@ -1,0 +1,102 @@
+---
+title: "The three-schema architecture and data independence"
+slug: three-schema-architecture
+course: database
+module: concepts-architecture
+order: 2
+summary: "The ANSI-SPARC three-schema architecture: external, conceptual and internal levels, the mappings between them, and how they give physical and logical data independence."
+objectives:
+  - "Describe the external, conceptual and internal levels with an example of each"
+  - "Explain what the mappings between levels do"
+  - "Define physical and logical data independence and say which is harder to achieve"
+  - "State the objectives of the three-level architecture"
+estimatedMinutes: 30
+prerequisites: ["database/concepts-architecture/data-models-schemas-states"]
+tags: ["three-schema architecture", "ANSI-SPARC", "external schema", "conceptual schema", "internal schema", "mapping", "physical data independence", "logical data independence", "views"]
+sourceSlides:
+  - "year2_firstsemester_Database_Course.pdf"
+  - "DB_Lecture_Notes 2_2026-27.pdf"
+---
+
+import ThreeSchemaSim from "@/components/database/ThreeSchemaSim";
+
+## Why three levels?
+
+The **three-schema architecture** (also called the **ANSI-SPARC architecture**) separates user applications from the
+physical database. It supports two characteristics of the database approach: **program-data independence** and
+**multiple user views**. It does this by putting layers between the user and the disk.
+
+<ThreeSchemaSim />
+
+## The three levels
+
+### External (view) level
+
+The highest level. It has many **external schemas**, also called **user views**. Each one describes the part of the
+database that one user group is interested in and **hides the rest**. In a university, a lecturer sees names, courses
+and results; an accountant sees names, fees and payments; an administrator sees personal details and programmes.
+Views make the system simpler to use and more **secure**, because users see only what they are authorised to see.
+
+### Conceptual (logical) level
+
+A single **conceptual schema** describes the structure of the **whole database** for the whole community of users:
+entities, data types, relationships, user operations and constraints. It hides physical storage details. It is usually
+written in a representational model, such as the relational model:
+`STUDENT(Student_ID, Student_Name, Programme_ID)`, `COURSE(Course_ID, Course_Name)`, …
+
+### Internal (physical) level
+
+The **internal schema** describes the **physical storage structure**: data files on a disk or SSD, B-tree indexes on
+Student_ID, storage blocks and pages, and file organisations such as hashing. It uses a **physical data model**.
+
+<Callout type="note" title="Only the bottom holds data">
+The three schemas are only **descriptions** of the data. The stored data that actually exists is at the physical
+level.
+</Callout>
+
+## Mappings
+
+Each user group refers only to its own external schema. The DBMS must therefore **transform** a request on an
+external schema into a request on the conceptual schema, then into a request on the internal schema, to run it on the
+stored database. Data that is retrieved is **reformatted** on the way back up to match the user's view. These
+transformations are called **mappings**.
+
+## Data independence
+
+**Data independence** is the ability to change the schema at one level **without having to change the schema at the
+next higher level**. Only the mapping between the two levels changes.
+
+| | Physical data independence | Logical data independence |
+| --- | --- | --- |
+| **What changes** | The **internal** schema: a new index, a different file organisation, a new disk | The **conceptual** schema: a new entity or attribute, a constraint |
+| **What stays the same** | The conceptual schema, and so the views and programs | The external schemas (views) and the programs written against them |
+| **Which mapping is updated** | Conceptual/internal | External/conceptual |
+| **Difficulty** | Easier, and common | **Harder**: programs depend closely on the logical structure |
+
+Press **Change the storage** and **Add an attribute** in the simulation above to see each one.
+
+## Objectives of the three-level architecture
+
+- All users can access the **same** data.
+- A user's view is **immune** to changes made in other views.
+- Users don't need to know physical storage details.
+- The DBA can change the **storage structures** without affecting users' views.
+- The internal structure is unaffected by changes to the physical aspects of storage (such as moving to a new disk).
+- The DBA can change the **conceptual structure** without affecting all users.
+
+## Practice
+
+<Question n={1} prompt="A DBA adds a B-tree index on Student_number. Which level changed, and which kind of data independence keeps the programs working?">
+<Answer>The **internal** level changed. **Physical data independence**: only the conceptual/internal mapping is updated.</Answer>
+</Question>
+
+<Question n={2} prompt="Why is logical data independence harder to achieve than physical?">
+<Answer>
+Application programs depend much more closely on the **logical structure** (which tables and attributes exist) than on
+how the data is stored. Removing or restructuring something in the conceptual schema can break views that use it.
+</Answer>
+</Question>
+
+<Question n={3} prompt="What are the transformations of requests and results between levels called?">
+<Answer>**Mappings.**</Answer>
+</Question>

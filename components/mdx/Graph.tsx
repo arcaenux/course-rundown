@@ -1,38 +1,27 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useRef } from "react";
-import { useNearViewport } from "./useNearViewport";
-import type { GraphProps } from "./GraphCanvas";
+import FlowDiagram, { type GraphProps } from "./FlowDiagram";
 
-// React Flow is only downloaded on lessons that contain a <Graph>.
-const GraphCanvas = dynamic(() => import("./GraphCanvas"), {
-  ssr: false,
-  loading: () => <div className="flex h-full items-center justify-center text-sm text-secondary">Loading graph…</div>,
-});
+export type { GraphProps, GraphNode, GraphEdge } from "./FlowDiagram";
 
 /**
- * An interactive node graph (pipelines, trees, networks), e.g.
+ * An animated, steppable node graph (pipelines, trees, flows), e.g.
  *   <Graph title="A DC power supply" description="…"
  *     nodes={[{ id: "ac", label: "AC mains" }, { id: "t", label: "Transformer" }]}
  *     edges={[{ from: "ac", to: "t" }]} direction="horizontal" />
- * Nodes are laid out automatically in order; they can be panned and zoomed but not dragged
- * (dragging isn't needed to understand the graph — WCAG 2.5.7).
+ * Nodes are laid out in order unless they set their own row/col. Drawn in SVG
+ * and animated with GSAP (see FlowDiagram); no graph library is downloaded.
  */
 export default function Graph(props: GraphProps) {
-  const { title, description, nodes, edges, height = 260 } = props;
-  const ref = useRef<HTMLDivElement>(null);
-  const near = useNearViewport(ref);
+  const { title, description, nodes, edges } = props;
   return (
     <figure className="not-prose my-6 space-y-2">
       <div
-        ref={ref}
         className="overflow-hidden rounded-[var(--radius-md)] border border-card-border bg-card"
-        style={{ height }}
         role="group"
         aria-label={`${title}. ${description}`}
       >
-        {near ? <GraphCanvas {...props} /> : <div className="flex h-full items-center justify-center text-sm text-secondary">Loading graph…</div>}
+        <FlowDiagram {...props} />
       </div>
       <figcaption className="text-sm text-secondary">
         {title}

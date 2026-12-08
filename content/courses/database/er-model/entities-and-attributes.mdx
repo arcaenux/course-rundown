@@ -1,0 +1,90 @@
+---
+title: "Entities, attributes and keys"
+slug: entities-and-attributes
+course: database
+module: er-model
+order: 2
+summary: "Entities and entity types, the five kinds of attribute (simple, composite, multivalued, derived, key), value sets, NULL values, and the Chen notation for each, explored on an interactive diagram."
+objectives:
+  - "Define entity, entity type and entity set"
+  - "Classify attributes as simple, composite, multivalued or derived"
+  - "Identify key attributes, including composite keys and entity types with several keys"
+  - "Draw each kind of attribute in Chen notation"
+estimatedMinutes: 35
+prerequisites: ["database/er-model/design-process"]
+tags: ["entity", "entity type", "entity set", "attribute", "composite attribute", "multivalued attribute", "derived attribute", "key attribute", "value set", "NULL", "Chen notation"]
+sourceSlides:
+  - "ER_Model_Lecture_Notes 3_2026-27.pdf"
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import ERDiagram from "@/components/database/ERDiagram";
+
+## Entities
+
+An **entity** is a thing in the miniworld with an independent existence: physical (the employee John Smith, a car)
+or conceptual (the Research department, a job, a university course).
+
+Entities that share the same attributes are grouped into an **entity type**, such as EMPLOYEE. An entity type is
+similar to a **class** in object-oriented languages. The collection of all entities of one type stored at a moment is
+the **entity set** (or entity collection), the current state of that type. In a diagram, an entity type is a
+**rectangle**.
+
+## Attributes
+
+**Attributes** are the properties that describe an entity. A particular entity has a **value** for each attribute:
+John Smith has Name = 'John Smith', Ssn = '123456789', Sex = 'M'.
+
+Each attribute has a **value set** (or **domain**, a data type) of allowed values, such as integer, string, date, a
+subrange like 16–70, or an enumerated type such as \{'M', 'F'\}.
+
+<ERDiagram name="notation" />
+
+Step through the diagram above, then click each oval to see what it means.
+
+| Kind | Meaning | Chen notation | Examples |
+| --- | --- | --- | --- |
+| **Simple (atomic)** | Cannot be divided | Oval | Ssn, Sex, Salary |
+| **Composite** | Made of smaller parts with their own meaning; can form a hierarchy | Oval with smaller ovals attached | Name (Fname, Minit, Lname); Address (Street, City, State, Zip) |
+| **Single-valued** vs **multivalued** | One value vs **a set** of values for one entity | Multivalued: **double oval**, written in braces | \{Colour\} of a CAR, \{PreviousDegrees\} of a STUDENT, \{Locations\} of a DEPARTMENT |
+| **Stored** vs **derived** | Derived values are **computed** from other data | Derived: **dashed oval** | Age (from Birth_date); Number_of_employees (count the employees) |
+| **Key** | Its value is **unique** for each entity | **Underlined** name | Ssn of EMPLOYEE, Number of PROJECT |
+
+Attributes can also be nested: a **composite multivalued** attribute such as
+\{PreviousDegrees(College, Year, Degree, Field)\} means a student may have several degrees, and each one has four parts.
+
+### NULL values
+
+When an entity has no applicable value, or the value is unknown, the attribute holds **NULL**: a flat has an apartment
+number but a house doesn't; a person's college degree may be unknown, or may not apply at all.
+
+## Key attributes
+
+A **key attribute** has a value that is **distinct for every entity** of the type, so it identifies each one. It is
+**underlined** in the diagram.
+
+- A key can be **composite**: VehicleTagNumber = (Number, State) identifies a CAR only as a combination.
+- An entity type can have **more than one key**: a CAR has both a VIN and a VehicleTagNumber, so both are underlined.
+- An entity type with **no key** of its own is a **weak entity type** (a later lesson).
+
+<Callout type="mistake" title="Derived ≠ multivalued">
+Number_of_employees of a DEPARTMENT has one value at a time, so it is **not** multivalued. It is **derived**,
+because you get it by counting. \{Locations\} is multivalued because a department really has several locations at once.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Classify: (a) Address = (Street, Town, Region), (b) a doctor's phone numbers, (c) a patient's age, (d) Student_number.">
+<Answer>
+(a) **composite**, (b) **multivalued**, (c) **derived** from date of birth, (d) a **key** attribute (simple and
+single-valued).
+</Answer>
+</Question>
+
+<Question n={2} prompt="A collection of similar entities, like a class in an OO language, is called what?">
+<Answer>An **entity type**. Its stored members at a given moment form the **entity set**.</Answer>
+</Question>
+
+<Question n={3} prompt="How is a key attribute shown in a Chen ER diagram?">
+<Answer>Its name is **underlined** inside the oval.</Answer>
+</Question>

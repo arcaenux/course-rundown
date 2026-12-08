@@ -1,0 +1,100 @@
+---
+title: "Weak entities and the COMPANY ER diagram"
+slug: weak-entities-and-company
+course: database
+module: er-model
+order: 4
+summary: "Weak entity types, owners, partial keys and identifying relationships; then the complete COMPANY ER diagram built step by step; naming conventions and design choices."
+objectives:
+  - "Define a weak entity type, its owner, its partial key and its identifying relationship"
+  - "Draw weak entities and identifying relationships in Chen notation"
+  - "Read every entity, attribute, relationship and constraint in the COMPANY ER diagram"
+  - "Choose between an attribute, an entity and a relationship when refining a design"
+estimatedMinutes: 40
+prerequisites: ["database/er-model/relationships"]
+tags: ["weak entity", "owner entity", "identifying relationship", "partial key", "discriminator", "COMPANY ER diagram", "naming conventions"]
+sourceSlides:
+  - "ER_Model_Lecture_Notes 3_2026-27.pdf"
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+import ERDiagram from "@/components/database/ERDiagram";
+
+## Weak entity types
+
+A **weak entity type** has **no key attribute of its own**. Its entities are identified by being related to a
+specific entity of another type, the **owner** (or **identifying entity type**), through an **identifying
+relationship**.
+
+Entities of a weak type are identified by the combination of:
+
+1. a **partial key** (or **discriminator**) of the weak entity type: an attribute that tells apart the weak entities
+   **of the same owner**; and
+2. the **key of the owner** entity they are related to.
+
+In COMPANY, DEPENDENT is weak. Two employees might both have a daughter called Abena, so Name alone is not enough, but
+(Employee Ssn, Dependent Name) is unique.
+
+A weak entity always has **total participation** in its identifying relationship: a dependent can't exist without its
+employee.
+
+| Concept | Chen notation |
+| --- | --- |
+| Weak entity type | **Double rectangle** |
+| Identifying relationship | **Double diamond** |
+| Partial key | Name with a **dashed underline** |
+| Weak entity's participation | **Double line** (total) |
+
+## The COMPANY ER diagram
+
+Here is the complete COMPANY schema (Elmasri & Navathe, Figure 3.2). Step through it in the order a designer would
+build it. Click any shape to see its role, and drag shapes around if you want to rearrange the diagram.
+
+<ERDiagram name="company" />
+
+What to notice:
+
+- **DEPARTMENT** has **two keys** (Name and Number), a **multivalued** \{Locations\} and a **derived**
+  Number_of_employees.
+- **MANAGES** is 1:1 with **Start_date** on the relationship; DEPARTMENT's participation is total (double line),
+  EMPLOYEE's is partial.
+- **WORKS_ON** is M:N with **Hours** on the relationship; both sides are total.
+- **SUPERVISION** is recursive, with role names **supervisor** (1) and **supervisee** (N).
+- **DEPENDENT** is weak, owned by EMPLOYEE through the double diamond **DEPENDENTS_OF**, with partial key Name.
+
+## Design choices and conventions
+
+- **Naming**: entity types are singular nouns in UPPERCASE (EMPLOYEE); relationship types are verbs in UPPERCASE
+  (WORKS_ON); attributes are nouns with an initial capital (Start_date). Choose names that make the diagram read from
+  left to right and top to bottom.
+- **Attribute or relationship?** In the first design, DEPARTMENT had a Manager attribute. Because a manager is an
+  EMPLOYEE, it became the relationship MANAGES.
+- **Attribute or entity?** If an attribute is shared by several entity types, or has properties of its own, promote it
+  to an entity type.
+- **Weak or strong?** An ADMISSION with its own unique admission number is a strong entity; a ward numbered only within
+  its department is weak.
+
+<Callout type="mistake" title="Putting relationship attributes on an entity">
+Writing Hours on EMPLOYEE says each employee has one number of hours. But hours are per project, so Hours belongs on
+WORKS_ON.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Entities of a weak entity type are identified by the combination of what?">
+<Answer>
+A **partial key** of the weak entity type and the **key of the owner entity** it is related to through the identifying
+relationship.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Wards are numbered 1, 2, 3… inside each department. Model WARD.">
+<Answer>
+WARD is a **weak** entity type (double rectangle) owned by DEPARTMENT through an identifying relationship (double
+diamond), with partial key **Ward_no** (dashed underline) and total participation of WARD.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Which relationship connects EMPLOYEE to DEPARTMENT for management purposes, and what is its ratio?">
+<Answer>**MANAGES**, **1:1**, with Start_date as a relationship attribute.</Answer>
+</Question>

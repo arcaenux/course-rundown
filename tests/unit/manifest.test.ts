@@ -12,10 +12,10 @@ import {
 } from "@/lib/content/manifest";
 
 describe("course manifest", () => {
-  it("lists every course, Electronics first", () => {
+  it("lists every course, the current semester's Database course first", () => {
     const slugs = getCourses().map((c) => c.slug);
-    expect(slugs[0]).toBe("electronics");
-    expect(slugs).toEqual(expect.arrayContaining(["cpp", "networking", "econs", "discrete-maths", "statistics", "comm-skills"]));
+    expect(slugs.slice(0, 2)).toEqual(["database", "electronics"]);
+    expect(slugs).toEqual(expect.arrayContaining(["database", "cpp", "networking", "econs", "discrete-maths", "statistics", "comm-skills"]));
   });
 
   it("gives every lesson a unique id and a matching URL", () => {

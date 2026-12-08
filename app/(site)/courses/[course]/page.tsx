@@ -19,7 +19,16 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/courses/[course]">): Promise<Metadata> {
   const course = getCourse((await params).course);
   if (!course) return {};
-  return { title: course.title, description: course.description };
+  const title = course.code ? `${course.code}: ${course.title}` : course.title;
+  // Chat apps clip long previews, so the share text is the tagline plus a short cut of the description.
+  const short = course.description.length > 150 ? course.description.slice(0, 147).replace(/\s+\S*$/, "") + "…" : course.description;
+  const shareText = `${course.tagline}. ${short}`;
+  return {
+    title: course.title,
+    description: course.description,
+    openGraph: { type: "website", siteName: "Course Rundown", title, description: shareText },
+    twitter: { card: "summary_large_image", title, description: shareText },
+  };
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[course]">) {

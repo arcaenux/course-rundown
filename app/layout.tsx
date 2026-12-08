@@ -2,14 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
+import { siteUrl } from "@/lib/siteUrl";
+
+const SITE_DESCRIPTION =
+  "Interactive lessons, animated diagrams, simulators and past-exam practice for databases, Java, C++/OOP, networking, economics, discrete maths, statistics, communication skills and electronics.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Course Rundown — learn by doing", template: "%s · Course Rundown" },
-  description:
-    "Interactive lessons, simulators and past-exam practice for C++/OOP, networking, economics, discrete maths, statistics, communication skills and electronics.",
+  description: SITE_DESCRIPTION,
   applicationName: "Course Rundown",
-  openGraph: { type: "website", siteName: "Course Rundown" },
+  openGraph: { type: "website", siteName: "Course Rundown", title: "Course Rundown — learn by doing", description: SITE_DESCRIPTION, locale: "en_GB" },
+  twitter: { card: "summary_large_image", title: "Course Rundown — learn by doing", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

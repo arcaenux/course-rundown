@@ -1,0 +1,117 @@
+---
+title: "Relationships and their constraints"
+slug: relationships
+course: database
+module: er-model
+order: 3
+summary: "Relationship types, sets and instances; degree (unary/recursive, binary, ternary); role names; attributes on relationships; cardinality ratios (1:1, 1:N, M:N) and participation constraints (total vs partial)."
+objectives:
+  - "Distinguish a relationship type, relationship set and relationship instance"
+  - "Give the degree of a relationship and explain recursive relationships and role names"
+  - "Read and assign cardinality ratios and participation constraints"
+  - "Decide when an attribute belongs on a relationship"
+estimatedMinutes: 40
+prerequisites: ["database/er-model/entities-and-attributes"]
+tags: ["relationship type", "relationship set", "degree", "binary", "ternary", "recursive relationship", "role name", "cardinality ratio", "participation", "total participation", "partial participation", "existence dependency"]
+sourceSlides:
+  - "ER_Model_Lecture_Notes 3_2026-27.pdf"
+  - "year2_firstsemester_Database_Course.pdf"
+---
+
+## Relationships
+
+A **relationship** associates entities and means something in the application: John Smith *works on* ProductX;
+Franklin Wong *manages* Research.
+
+- A **relationship type** is the schema-level definition: its name, the entity types that take part, and its
+  constraints. WORKS_ON is a relationship type between EMPLOYEE and PROJECT. Relationships of the same kind are
+  **grouped or typed into a relationship type**.
+- A **relationship instance** is one association, such as (John Smith, ProductX).
+- The **relationship set** is the current collection of instances in the database: the **current state** of the
+  relationship type.
+
+In a diagram a relationship type is a **diamond**, joined by lines to the entity types it relates. COMPANY has six,
+all binary: **WORKS_FOR, MANAGES, CONTROLS, WORKS_ON, SUPERVISION and DEPENDENTS_OF**.
+
+## Degree
+
+The **degree** is the number of participating entity types.
+
+- **Binary** (degree 2) is by far the most common: WORKS_FOR between EMPLOYEE and DEPARTMENT.
+- **Ternary** (degree 3): SUPPLY between SUPPLIER, PART and PROJECT, meaning a supplier supplies a part *to* a project.
+- **Unary / recursive**: one entity type takes part **in two different roles**. In SUPERVISION, an EMPLOYEE is the
+  **supervisor** and another EMPLOYEE is the **supervisee**. The **role names** written on the lines say which is which.
+
+## Attributes of relationships
+
+Sometimes a property belongs to **the pairing**, not to either entity. **Hours** in WORKS_ON is how long *this*
+employee works on *this* project; it can't be stored with EMPLOYEE (they work on several projects) or with PROJECT
+(it has several employees). Likewise **Start_date** belongs to MANAGES.
+
+## Constraints on relationships
+
+### Cardinality ratio (maximum participation)
+
+The **cardinality ratio** gives the **maximum** number of relationship instances an entity can take part in.
+
+| Ratio | Meaning | COMPANY example |
+| --- | --- | --- |
+| **1:1** | Each A with at most one B, and each B with at most one A | **MANAGES**: one manager per department, and an employee manages at most one department |
+| **1:N** | One A with many Bs; each B with at most one A | **CONTROLS**: a department controls many projects |
+| **N:1** | The same, read the other way | **WORKS_FOR**: many employees, one department each |
+| **M:N** | Many with many | **WORKS_ON**: employees and projects |
+
+In Chen notation the numbers **1**, **N** and **M** are written on the lines next to the diamond.
+
+### Participation (minimum participation)
+
+The **participation constraint** says whether every entity **must** take part, which is also called **existence
+dependency**.
+
+- **Total** (mandatory): every entity takes part in at least one instance. Every employee must work for a department,
+  so EMPLOYEE has total participation in WORKS_FOR. Drawn as a **double line**.
+- **Partial** (optional): only some do. Not every employee manages a department, so EMPLOYEE has partial participation
+  in MANAGES. Drawn as a **single line**.
+
+Cardinality ratio plus participation together are the **structural constraints** of a relationship.
+
+<Graph
+  title="Reading one relationship: MANAGES"
+  description="EMPLOYEE takes part in MANAGES with cardinality 1 and partial participation, because not every employee manages. DEPARTMENT takes part with cardinality 1 and total participation, because every department must have a manager. MANAGES has the attribute Start_date."
+  height={250}
+  nodes={[
+    { id: "e", label: "EMPLOYEE", detail: "partial: not every employee manages" },
+    { id: "m", label: "MANAGES", detail: "1 : 1 · attribute Start_date" },
+    { id: "d", label: "DEPARTMENT", detail: "total: every department is managed" },
+  ]}
+  edges={[
+    { from: "e", to: "m", label: "1 · single line", animated: true },
+    { from: "m", to: "d", label: "1 · double line", animated: true },
+  ]}
+/>
+
+<Callout type="tip" title="How to find the ratio">
+Ask two questions, one from each side. "How many departments can **one employee** work for?" One. "How many employees
+can **one department** have?" Many. So WORKS_FOR is **N:1** (EMPLOYEE : DEPARTMENT). For participation ask "Must
+**every** employee work for one?" Yes, so it's total.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="A doctor may treat many patients and a patient may be treated by many doctors; each treatment has a date and a diagnosis. Give the ratio and say where Date and Diagnosis go.">
+<Answer>
+**M:N**. Date and Diagnosis belong to the **TREATS relationship**: they describe one doctor–patient treatment, not
+the doctor or the patient alone.
+</Answer>
+</Question>
+
+<Question n={2} prompt="What is the name for the current set of relationship instances of a relationship type?">
+<Answer>The **relationship set**.</Answer>
+</Question>
+
+<Question n={3} prompt="Each junior doctor has at most one supervising consultant; a consultant supervises several juniors. Model it.">
+<Answer>
+A **recursive** relationship SUPERVISES on DOCTOR, **1:N**, with role names *consultant* (1) and *junior* (N).
+Participation is partial on both sides.
+</Answer>
+</Question>
