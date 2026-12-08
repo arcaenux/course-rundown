@@ -235,7 +235,8 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
               const stroke = lit ? "var(--accent)" : "var(--heading)";
               const t = Math.min(0.42, 70 / len);
               const cx = r.x + (e.x - r.x) * (1 - t) + nx * 11, cy = r.y + (e.y - r.y) * (1 - t) + ny * 11;
-              const rx = r.x + (e.x - r.x) * 0.55 - nx * 13, ry = r.y + (e.y - r.y) * 0.55 - ny * 13;
+              const side = 13 * (l.roleSide ?? 1);
+              const rx = r.x + (e.x - r.x) * 0.5 - nx * side, ry = r.y + (e.y - r.y) * 0.5 - ny * side;
               return (
                 <g
                   key={`l-${i}`}

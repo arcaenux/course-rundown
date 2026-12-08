@@ -129,3 +129,33 @@ test("the electronics midsem questions and model answers work", async ({ page })
   await answer.getByText("Show the model answer").click();
   await expect(answer).toHaveAttribute("open", "");
 });
+
+test("the database midsem blanks are checked", async ({ page }) => {
+  await page.goto("/courses/database/practice/midsem");
+  const gap = page.getByLabel("Answer for question 1", { exact: true });
+  await gap.fill("implicit");
+  await gap.press("Enter");
+  await expect(gap).toHaveClass(/border-success/);
+});
+
+test("the SQL playground runs a query", async ({ page }) => {
+  await page.goto("/courses/database/sql/basic-select");
+  const editor = page.locator("#sql-editor");
+  await editor.fill("CREATE TABLE T (ID INT PRIMARY KEY, NAME VARCHAR(10));\nINSERT INTO T VALUES (1, 'Ama');\nSELECT * FROM T;");
+  await page.getByRole("button", { name: "▶ Run" }).click();
+  await expect(page.locator(".sp-result").last()).toContainText("1 row");
+  await expect(page.locator(".sp-error")).toHaveCount(0);
+});
+
+test("database diagrams draw: Mermaid and the ER explorer", async ({ page }) => {
+  await page.goto("/courses/database/relational-model/relational-constraints");
+  const mermaid = page.locator("figure", { hasText: "COMPANY relational schema" });
+  await mermaid.scrollIntoViewIfNeeded();
+  await expect(mermaid.locator("svg").first()).toBeVisible({ timeout: 15_000 });
+  await expect(mermaid.getByRole("button", { name: /Replay/ })).toBeVisible();
+
+  await page.goto("/courses/database/er-model/weak-entities-and-company");
+  const er = page.locator("figure", { hasText: "SUPERVISION" }).first();
+  await er.getByRole("button", { name: "Show all" }).click();
+  await expect(er.getByText("supervisee", { exact: true })).toBeVisible();
+});
