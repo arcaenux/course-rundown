@@ -5,10 +5,23 @@ import EconsPassQuestionCard, { type EconsPassAnswerRecord } from "./EconsPassQu
 import { ECONS_PASS_SECTIONS, type EconsPassIndexedQuestion } from "@/lib/econs/passcoBank";
 import { trackInteract } from "@/lib/track";
 
-const allTopicIds = ECONS_PASS_SECTIONS.map((t) => t.id);
+/** A past question as the room needs it: any topic id, options and the index of the right one. */
+export type PassRoomQuestion = Omit<EconsPassIndexedQuestion, "topic"> & { topic: string };
 
-export default function EconsPassRoom({ bank }: { bank: EconsPassIndexedQuestion[] }) {
-  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set(allTopicIds));
+/**
+ * A past-question room: filter by topic, answer one question at a time with instant feedback,
+ * jump around with the palette, then see the score. Economics uses its own sections by default;
+ * other courses pass `sections`.
+ */
+export default function EconsPassRoom({
+  bank,
+  sections = ECONS_PASS_SECTIONS,
+}: {
+  bank: PassRoomQuestion[];
+  sections?: { id: string; label: string }[];
+}) {
+  const allTopicIds = sections.map((t) => t.id);
+  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(() => new Set(sections.map((t) => t.id)));
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [index, setIndex] = useState(0);
@@ -75,7 +88,7 @@ export default function EconsPassRoom({ bank }: { bank: EconsPassIndexedQuestion
             </button>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
-            {ECONS_PASS_SECTIONS.map((t) => {
+            {sections.map((t) => {
               const count = bank.filter((q) => q.topic === t.id).length;
               return (
                 <label
@@ -155,7 +168,7 @@ export default function EconsPassRoom({ bank }: { bank: EconsPassIndexedQuestion
   }
 
   const question = questions[index];
-  const topicLabel = ECONS_PASS_SECTIONS.find((t) => t.id === question.topic)?.label ?? question.topic;
+  const topicLabel = sections.find((t) => t.id === question.topic)?.label ?? question.topic;
   const answeredCount = answers.filter((a) => a !== null).length;
   const isLastQuestion = index === questions.length - 1;
 
