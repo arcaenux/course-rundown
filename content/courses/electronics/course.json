@@ -24,5 +24,11 @@
       "title": "Diode applications"
     }
   ],
-  "practice": []
+  "practice": [
+    {
+      "slug": "passco",
+      "title": "Past questions",
+      "description": "A full CSM 251 end-of-semester paper as an interactive quiz, with every answer worked out and explained."
+    }
+  ]
 }
