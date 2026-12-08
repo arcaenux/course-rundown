@@ -159,3 +159,32 @@ test("database diagrams draw: Mermaid and the ER explorer", async ({ page }) => 
   await er.getByRole("button", { name: "Show all" }).click();
   await expect(er.getByText("supervisee", { exact: true })).toBeVisible();
 });
+
+test("the practice Ubuntu terminal runs commands and ticks lab tasks", async ({ page }) => {
+  await page.goto("/courses/open-source-os/command-line/filesystem-hierarchy");
+  const term = page.getByRole("figure", { name: /practice Ubuntu terminal/ });
+  const input = term.getByRole("textbox", { name: "Command" });
+  await input.fill("pwd");
+  await input.press("Enter");
+  await expect(term.getByLabel("Terminal output")).toContainText("/home/student");
+  await expect(term).toContainText("1/5 done");
+  await input.fill("ls /nope");
+  await input.press("Enter");
+  await expect(term.getByLabel("Terminal output")).toContainText("No such file or directory");
+});
+
+test("the permission calculator converts modes", async ({ page }) => {
+  await page.goto("/courses/open-source-os/users-permissions/permission-model");
+  const calc = page.getByRole("figure", { name: "Permission calculator" });
+  await calc.getByLabel("Type a mode").fill("2770");
+  await calc.getByRole("button", { name: "Apply" }).click();
+  await expect(calc).toContainText("rwxrws---");
+  await expect(calc).toContainText("chmod 2770");
+});
+
+test("the Linux past questions can be answered", async ({ page }) => {
+  await page.goto("/courses/open-source-os/practice/past-questions");
+  await page.getByRole("button", { name: /^Start \(\d+ questions\)$/ }).click();
+  await page.getByRole("button", { name: /GNU's Not Unix/ }).click();
+  await expect(page.getByText("Correct!")).toBeVisible();
+});

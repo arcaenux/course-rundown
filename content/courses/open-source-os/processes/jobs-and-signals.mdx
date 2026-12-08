@@ -1,0 +1,112 @@
+---
+title: "Jobs, signals and resource monitoring"
+slug: jobs-and-signals
+course: open-source-os
+module: processes
+order: 2
+summary: "Foreground and background jobs with &, Ctrl + Z, jobs, fg and bg; signals and the kill command; process priority with nice and renice; and checking CPU, memory and load with top, free, uptime and vmstat."
+objectives:
+  - "Control foreground and background jobs"
+  - "Send signals with kill and explain SIGTERM, SIGKILL, SIGSTOP and SIGCONT"
+  - "Monitor CPU, memory and load and adjust priority"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/processes/processes-and-states"]
+tags: ["jobs", "fg", "bg", "kill", "signals", "SIGTERM", "SIGKILL", "nice", "free", "uptime", "load average"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+import ProcessSim from "@/components/linux/ProcessSim";
+
+## Foreground and background jobs
+
+A command started normally runs in the **foreground**: it owns the terminal until it ends. A command followed by
+**`&`** runs in the **background**, and the prompt comes straight back.
+
+| Action | Effect |
+| --- | --- |
+| `sleep 300 &` | Start in the background; prints `[1] 4021` (job number and PID) |
+| `jobs` | List this shell's jobs |
+| **Ctrl + Z** | **Stop** (pause) the foreground job |
+| `bg %1` | Resume job 1 in the background |
+| `fg %1` | Bring job 1 to the foreground |
+| **Ctrl + C** | Interrupt (end) the foreground job |
+| `nohup cmd &` | Keep running after you log out |
+
+The practice console below models this: start jobs, stop and resume them, and send signals, while the process table
+updates.
+
+<ProcessSim />
+
+## Signals
+
+A **signal** is a small message the kernel delivers to a process. `kill` sends them; despite the name, it can send
+any signal.
+
+| Signal | Number | Sent by | Default effect |
+| --- | --- | --- | --- |
+| **SIGHUP** | 1 | Terminal closed; `kill -HUP` | End (many daemons reload their configuration instead) |
+| **SIGINT** | 2 | **Ctrl + C** | End |
+| **SIGKILL** | 9 | `kill -9` | End **immediately**; cannot be caught or ignored |
+| **SIGTERM** | 15 | `kill` (the default) | Ask to end; the program may clean up first |
+| **SIGSTOP** | 19 | `kill -STOP` | Pause; cannot be caught |
+| **SIGTSTP** | 20 | **Ctrl + Z** | Pause |
+| **SIGCONT** | 18 | `fg`, `bg`, `kill -CONT` | Resume |
+
+```bash
+kill 4021            # SIGTERM: please finish
+kill -9 4021         # SIGKILL: only if it ignores SIGTERM
+killall firefox      # by name
+pkill -u ama         # every process of user ama
+kill -l              # list all signals
+```
+
+<Callout type="tip" title="TERM first, KILL last">
+SIGTERM lets a program save files and release locks. SIGKILL gives it no chance, which can leave half-written data.
+Send SIGKILL only to a process that ignores SIGTERM. You may signal only your own processes, unless you use sudo.
+</Callout>
+
+## Priority: nice and renice
+
+The scheduler shares the CPU according to each process's **niceness**, from **−20** (highest priority) to **19**
+(lowest). The default is 0. Any user can make their own processes **nicer** (lower priority); only root can raise
+priority.
+
+```bash
+nice -n 10 tar czf backup.tgz /home   # start a heavy job politely
+renice -n 15 -p 4021                  # lower an existing process
+sudo renice -n -5 -p 812              # raise priority (root only)
+```
+
+## Watching resources
+
+| Command | Shows |
+| --- | --- |
+| `top`, `htop` | Live CPU, memory and per-process use |
+| `free -h` | RAM and swap: total, used, free, buff/cache, **available** |
+| `uptime` | Time since boot, users, **load average** over 1, 5 and 15 minutes |
+| `vmstat 2` | CPU, memory, swap and I/O every 2 seconds |
+| `nproc` | Number of CPU cores |
+
+A **load average** is the average number of processes running or waiting to run. Compare it with the number of
+cores: on a 4-core machine, a load of 4.0 means fully busy; 8.0 means processes are queuing.
+
+In `free -h`, look at **available** rather than **free**: Linux uses spare RAM as disk cache and gives it back when a
+program needs it.
+
+## Review
+
+<Question n={1} prompt="You started `./backup.sh` in the foreground and need the terminal back without stopping it. What do you press and type?">
+<Answer>Press **Ctrl + Z** to stop it, then type **`bg`** to resume it in the background.</Answer>
+</Question>
+
+<Question n={2} prompt="What is the difference between kill PID and kill -9 PID?">
+<Answer>
+`kill PID` sends **SIGTERM** (15), which asks the process to exit and lets it clean up. `kill -9` sends **SIGKILL**,
+which the kernel enforces immediately; the process cannot catch it or tidy up.
+</Answer>
+</Question>
+
+<Question n={3} prompt="A 2-core server shows load average 6.0. What does that mean?">
+<Answer>On average about 6 processes want a CPU but only 2 cores exist, so the system is **overloaded**: work is queuing (or waiting on disk I/O).</Answer>
+</Question>

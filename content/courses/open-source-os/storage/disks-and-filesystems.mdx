@@ -1,0 +1,147 @@
+---
+title: "Disks, partitions, filesystems and mounting"
+slug: disks-and-filesystems
+course: open-source-os
+module: storage
+order: 1
+summary: "How Linux names disks and partitions, what a filesystem such as ext4 provides, how mounting attaches a filesystem to the directory tree, /etc/fstab, measuring space with df and du, and the idea behind LVM."
+objectives:
+  - "Identify disks and partitions with lsblk and explain device names"
+  - "Mount and unmount filesystems and read /etc/fstab"
+  - "Investigate disk usage with df and du, and describe LVM"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/processes/jobs-and-signals"]
+tags: ["lsblk", "partitions", "ext4", "mount", "umount", "/etc/fstab", "df", "du", "LVM", "inode"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+import FieldDecoder from "@/components/linux/FieldDecoder";
+
+## Disks and partitions
+
+The kernel shows each disk as a device file in `/dev`:
+
+| Name | Is |
+| --- | --- |
+| `/dev/sda`, `/dev/sdb` | First and second SATA/SCSI/USB disk |
+| `/dev/sda1`, `/dev/sda2` | Partitions on the first disk |
+| `/dev/nvme0n1`, `/dev/nvme0n1p1` | First NVMe SSD, and its first partition |
+| `/dev/vda` | A virtual disk in a VM |
+
+A **partition** divides a disk into independent regions. The partition table is **GPT** on modern systems (up to 128
+partitions) or the older **MBR** (4 primary partitions, 2 TiB limit).
+
+```text
+$ lsblk
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   40G  0 disk
+├─sda1   8:1    0    1M  0 part
+├─sda2   8:2    0  513M  0 part /boot/efi
+└─sda3   8:3    0 39.5G  0 part /
+sdb      8:16   1  7.5G  0 disk
+└─sdb1   8:17   1  7.5G  0 part /media/student/USB
+```
+
+`lsblk -f` adds the filesystem type and UUID; `sudo fdisk -l` prints partition tables; `blkid` lists UUIDs.
+
+## Filesystems
+
+A **filesystem** organises a partition into files and directories. Each file has an **inode** that stores its
+metadata (owner, permissions, size, timestamps, where its data blocks are); the **name** lives in the directory.
+
+| Filesystem | Used for |
+| --- | --- |
+| **ext4** | Ubuntu's default: journaled, mature, reliable |
+| **XFS** | Large files and servers |
+| **Btrfs** | Snapshots, checksums, built-in volume management |
+| **vfat / exFAT** | USB drives and the EFI partition, readable by Windows and macOS |
+| **swap** | Not a filesystem for files: extra virtual memory |
+
+A **journal** records changes before they are made, so after a crash or power cut the filesystem can be repaired
+quickly. `sudo mkfs.ext4 /dev/sdb1` creates (formats) a filesystem, erasing what was there.
+
+## Mounting
+
+**Mounting** attaches a filesystem to a directory, its **mount point**, so its files appear inside the single tree.
+
+```bash
+sudo mkdir -p /mnt/usb
+sudo mount /dev/sdb1 /mnt/usb    # attach
+ls /mnt/usb
+sudo umount /mnt/usb             # detach before unplugging (note: umount, not unmount)
+mount | grep sdb                 # what is mounted where
+findmnt /                        # details for one mount
+```
+
+`umount` fails with **target is busy** while a process is using the filesystem, including a shell whose current
+directory is inside it.
+
+## /etc/fstab: mounts at boot
+
+Each line of `/etc/fstab` describes a filesystem to mount at boot.
+
+<FieldDecoder kind="fstab" />
+
+<Callout type="mistake" title="Test fstab before rebooting">
+A wrong line can stop the system from booting normally. After editing, run `sudo mount -a`: it mounts everything in
+the file and reports errors while you can still fix them. Use `UUID=` rather than `/dev/sdb1`, because device names
+can change when disks are added.
+</Callout>
+
+## How full is it?
+
+| Command | Answers |
+| --- | --- |
+| `df -h` | Size, used and available space **per mounted filesystem** |
+| `df -i` | Inode use: a disk can be "full" of tiny files with space left |
+| `du -sh ~/Downloads` | Total size of one directory |
+| `du -h --max-depth=1 /var \| sort -h` | Which subdirectory is biggest |
+
+```text
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        39G   18G   19G  49% /
+```
+
+## LVM: flexible volumes
+
+The **Logical Volume Manager** adds a layer between disks and filesystems, so storage can grow without
+repartitioning.
+
+<Mermaid
+  caption="LVM: physical volumes pool into a volume group, which is carved into logical volumes."
+  description="Two physical volumes, /dev/sdb1 and /dev/sdc1, join one volume group called vg_data. The volume group is divided into two logical volumes, lv_home and lv_db, each holding an ext4 filesystem mounted at /home and /var/lib/mysql."
+  chart={`flowchart LR
+  P1["PV /dev/sdb1"] --> VG["VG vg_data"]
+  P2["PV /dev/sdc1"] --> VG
+  VG --> L1["LV lv_home<br/>ext4 → /home"]
+  VG --> L2["LV lv_db<br/>ext4 → /var/lib/mysql"]`}
+/>
+
+| Term | Command | Meaning |
+| --- | --- | --- |
+| **Physical volume (PV)** | `pvcreate /dev/sdb1` | A disk or partition given to LVM |
+| **Volume group (VG)** | `vgcreate vg_data /dev/sdb1 /dev/sdc1` | A pool of space from one or more PVs |
+| **Logical volume (LV)** | `lvcreate -L 20G -n lv_home vg_data` | A "virtual partition" carved from the pool |
+| Grow it | `lvextend -r -L +10G /dev/vg_data/lv_home` | Add space and resize the filesystem (`-r`) |
+
+`pvs`, `vgs` and `lvs` summarise each layer.
+
+## Review
+
+<Question n={1} prompt="What is /dev/nvme0n1p2?">
+<Answer>The **second partition** on the **first NVMe** SSD.</Answer>
+</Question>
+
+<Question n={2} prompt="df says / is 100% full. Which command finds the directory using the space?">
+<Answer>`sudo du -h --max-depth=1 / 2>/dev/null | sort -h`, then repeat inside the largest directory (often `/var/log` or `/home`).</Answer>
+</Question>
+
+<Question n={3} prompt="`umount /mnt/usb` says 'target is busy'. Why, and what do you do?">
+<Answer>A process is using a file or has its working directory there, often your own shell. `cd` out of it, close the programs using it (`lsof /mnt/usb` or `fuser -m /mnt/usb` shows them), then unmount again.</Answer>
+</Question>
+
+<Question n={4} prompt="Give one advantage of LVM over plain partitions.">
+<Answer>Logical volumes can be **resized** and can span **several disks**; space can be added to a volume group and given to a volume without repartitioning. LVM also supports snapshots.</Answer>
+</Question>

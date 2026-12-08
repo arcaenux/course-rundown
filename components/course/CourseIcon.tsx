@@ -80,6 +80,15 @@ export default function CourseIcon({ name, size = 20 }: { name: Course["icon"]; 
           <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" />
         </svg>
       );
+    case "terminal":
+      return (
+        <svg {...common}>
+          {/* a terminal window with a prompt */}
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 9l3 3-3 3" />
+          <path d="M12.5 15H17" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>

@@ -1,0 +1,109 @@
+---
+title: "Logs, scheduling and troubleshooting"
+slug: logs-scheduling-troubleshooting
+course: open-source-os
+module: server-admin
+order: 2
+summary: "Reading system logs in /var/log and with journalctl, scheduling jobs with cron and systemd timers, and a step-by-step approach to troubleshooting a misbehaving server."
+objectives:
+  - "Find and filter log messages with journalctl and the files in /var/log"
+  - "Schedule recurring jobs with crontab"
+  - "Apply a systematic troubleshooting method"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/server-admin/packages-and-services"]
+tags: ["logs", "journalctl", "/var/log", "cron", "crontab", "systemd timers", "troubleshooting"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## Where the logs are
+
+| Log | Records |
+| --- | --- |
+| `/var/log/syslog` | General system messages |
+| `/var/log/auth.log` | Logins, **sudo** use, SSH attempts |
+| `/var/log/kern.log` | Kernel messages (also `dmesg`) |
+| `/var/log/apt/history.log` | Packages installed and removed |
+| `/var/log/nginx/`, `/var/log/apache2/` | Web server access and error logs |
+
+Reading most of them needs `sudo` or membership of the `adm` group.
+
+```bash
+sudo tail -f /var/log/auth.log            # watch logins live
+grep "Failed password" /var/log/auth.log  # failed SSH logins
+sudo dmesg | tail                         # recent kernel messages (USB plugged in, disk errors)
+```
+
+## journalctl: the systemd journal
+
+systemd collects messages from every service in a **journal**:
+
+| Command | Shows |
+| --- | --- |
+| `journalctl -u nginx` | Messages from one unit |
+| `journalctl -u ssh --since "1 hour ago"` | One unit, recent only |
+| `journalctl -f` | Follow new messages |
+| `journalctl -p err -b` | Errors (and worse) since the last **b**oot |
+| `journalctl -xe` | The latest messages, with explanations |
+| `journalctl --disk-usage` | Space the journal uses |
+
+Old logs are rotated, compressed and deleted by **logrotate** (`/etc/logrotate.d/`), so they do not fill the disk.
+
+## cron: run jobs on a schedule
+
+Each user has a **crontab**: `crontab -e` edits it, `crontab -l` lists it. A line has five time fields, then the
+command:
+
+```text
+# ┌ minute (0–59)
+# │ ┌ hour (0–23)
+# │ │ ┌ day of month (1–31)
+# │ │ │ ┌ month (1–12)
+# │ │ │ │ ┌ day of week (0–7, 0 and 7 = Sunday)
+# │ │ │ │ │
+  30 2 * * *   /home/admin/backup.sh >> /home/admin/backup.log 2>&1
+```
+
+| Schedule | Means |
+| --- | --- |
+| `30 2 * * *` | Every day at 02:30 |
+| `*/15 * * * *` | Every 15 minutes |
+| `0 9 * * 1-5` | 09:00, Monday to Friday |
+| `0 0 1 * *` | Midnight on the 1st of every month |
+| `@reboot` | Once at every boot |
+
+<Callout type="mistake" title="cron's environment is tiny">
+Jobs run with a minimal `PATH` and no terminal. Use **full paths** to programs and files, and redirect output to a log
+file, or a failing job fails silently.
+</Callout>
+
+**systemd timers** are the modern alternative: a `backup.timer` unit triggers `backup.service`, and the result shows
+in `journalctl -u backup` and `systemctl list-timers`.
+
+## Troubleshooting method
+
+1. **Define the symptom** precisely: what fails, for whom, since when, with what message?
+2. **Check the obvious**: is the service running (`systemctl status`)? Is the disk full (`df -h`)? Is memory
+   exhausted (`free -h`)? Is the CPU saturated (`top`)?
+3. **Read the logs**: `journalctl -u service -n 50`, `/var/log/syslog`.
+4. **Check what changed**: recent updates (`/var/log/apt/history.log`), edited configuration files.
+5. **Change one thing at a time** and test after each change. Validate configuration before reloading
+   (`sudo nginx -t`, `sudo sshd -t`).
+6. **Write down** the cause and the fix.
+
+## Review
+
+<Question n={1} prompt="Write a crontab line that runs /usr/local/bin/cleanup.sh at 23:00 every Sunday.">
+<Answer>`0 23 * * 0 /usr/local/bin/cleanup.sh` (day of week 0 or 7 is Sunday).</Answer>
+</Question>
+
+<Question n={2} prompt="How do you see the errors the ssh service logged since the last boot?">
+<Answer>`journalctl -u ssh -b -p err` (or without `-p err` to see everything).</Answer>
+</Question>
+
+<Question n={3} prompt="A website is down. List the first three checks you would make.">
+<Answer>
+`systemctl status nginx` (is the service running, and its last log lines), `df -h` and `free -h` (disk or memory
+exhausted), then `journalctl -u nginx` and the web server's error log for the reason.
+</Answer>
+</Question>

@@ -1,0 +1,101 @@
+---
+title: "The permission model: owner, group, others"
+slug: permission-model
+course: open-source-os
+module: users-permissions
+order: 3
+summary: "Every file has an owner, a group and nine permission bits. What r, w and x mean for files and for directories, how ls -l shows them, how they convert to octal, and the order in which Linux checks them."
+objectives:
+  - "Read the permission string in ls -l output"
+  - "Explain read, write and execute for files and for directories"
+  - "Convert between symbolic (rwxr-x---) and octal (750) permissions"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/users-permissions/account-files"]
+tags: ["permissions", "rwx", "octal", "ownership", "ls -l"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import FieldDecoder from "@/components/linux/FieldDecoder";
+import PermissionCalculator from "@/components/linux/PermissionCalculator";
+
+## Reading ls -l
+
+<FieldDecoder kind="ls" />
+
+Every file and directory has an **owner** (a user), a **group**, and three sets of permissions:
+
+| Class | Applies to |
+| --- | --- |
+| **u**: user (owner) | The file's owner |
+| **g**: group | Members of the file's group |
+| **o**: others | Everyone else |
+
+## What r, w and x mean
+
+| | On a **file** | On a **directory** |
+| --- | --- | --- |
+| **r** (read) | Read the contents | **List** the names inside (`ls`) |
+| **w** (write) | Change the contents | **Create, delete and rename** entries inside (needs x too) |
+| **x** (execute) | Run it as a program or script | **Enter** it (`cd`) and reach files inside by name |
+
+<Callout type="mistake" title="Deleting is a directory permission">
+Whether you can delete a file depends on **write permission on the directory** that holds it, not on the file's own
+permissions. A read-only file in your home directory can still be removed by you.
+</Callout>
+
+## How Linux decides
+
+Linux checks **one** class, in order, and stops at the first that applies:
+
+1. If you are **root**, read and write are allowed (execute needs at least one x bit).
+2. If you are the **owner**, the **user** bits decide.
+3. Otherwise, if you are in the file's **group**, the **group** bits decide.
+4. Otherwise the **others** bits decide.
+
+So a file with `----r--r--` is unreadable by its own owner, even though everyone else can read it.
+
+## Octal notation
+
+Each class is one octal digit: **r = 4, w = 2, x = 1**, added together.
+
+| Symbolic | Sum | Octal |
+| --- | --- | --- |
+| `rwx` | 4 + 2 + 1 | **7** |
+| `rw-` | 4 + 2 | **6** |
+| `r-x` | 4 + 1 | **5** |
+| `r--` | 4 | **4** |
+| `---` | 0 | **0** |
+
+`rwxr-x---` is **750**; `rw-r--r--` is **644**. Toggle the bits, or type a mode, and watch both forms change.
+
+<PermissionCalculator />
+
+## Common modes
+
+| Mode | Use |
+| --- | --- |
+| `644` (`rw-r--r--`) | Ordinary files: you edit, others read |
+| `600` (`rw-------`) | Private files: SSH keys, personal notes |
+| `755` (`rwxr-xr-x`) | Programs, scripts and ordinary directories |
+| `700` (`rwx------`) | Private directories |
+| `770` (`rwxrwx---`) | A directory shared by one group |
+
+<Callout type="mistake" title="chmod 777 is not a fix">
+`777` lets **every** user change or replace the file. When something is refused, work out which class you are in and
+grant only the permission that is missing.
+</Callout>
+
+## Review
+
+<Question n={1} prompt="Convert rwxr-xr-- to octal, and 640 to symbolic.">
+<Answer>`rwxr-xr--` = **754**. `640` = **rw-r-----**.</Answer>
+</Question>
+
+<Question n={2} prompt="A directory has mode r--r--r--. Can its owner cd into it, and list it?">
+<Answer>They can **list** the names (r), but **cannot cd** into it or open files inside, because there is no **x** bit.</Answer>
+</Question>
+
+<Question n={3} prompt="File report.txt is `-rw-r--r-- ama staff`. Kofi is in staff. Can he change it?">
+<Answer>No. Kofi is not the owner but is in the group, so the **group** bits apply: `r--`, read only.</Answer>
+</Question>

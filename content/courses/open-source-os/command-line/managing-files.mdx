@@ -1,0 +1,95 @@
+---
+title: "Creating, copying, moving and deleting files"
+slug: managing-files
+course: open-source-os
+module: command-line
+order: 4
+summary: "The everyday file commands: mkdir, touch, cp, mv, rm and rmdir, viewing files with cat, less, head and tail, and the options that make them safe or recursive."
+objectives:
+  - "Create directories and files with mkdir and touch"
+  - "Copy, move, rename and delete with cp, mv, rm and rmdir"
+  - "View files with cat, less, head and tail"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/command-line/filesystem-hierarchy"]
+tags: ["mkdir", "touch", "cp", "mv", "rm", "rmdir", "cat", "less", "head", "tail"]
+sourceSlides:
+  - "Lesson 2_Ubuntu_Architecture_and_Command_Line.pptx"
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## Creating
+
+| Command | Does | Example |
+| --- | --- | --- |
+| `mkdir` | Make a directory | `mkdir projects` |
+| `mkdir -p` | Make a path, creating parents as needed | `mkdir -p projects/2026/notes` |
+| `touch` | Create an empty file, or update an existing file's timestamp | `touch report.txt` |
+
+## Copying, moving and renaming
+
+| Command | Does | Example |
+| --- | --- | --- |
+| `cp src dest` | Copy a file; the original stays | `cp report.txt backup/` |
+| `cp -r` | Copy a directory and everything inside it | `cp -r projects projects-old` |
+| `cp -i` | Ask before overwriting | `cp -i a.txt b.txt` |
+| `mv src dest` | **Move** a file or directory | `mv report.txt Documents/` |
+| `mv old new` | **Rename** (a move within the same directory) | `mv draft.txt final.txt` |
+
+If the destination is an existing directory, the file goes **inside** it with the same name. Otherwise the destination
+is the new name.
+
+## Deleting
+
+| Command | Does |
+| --- | --- |
+| `rm file` | Remove a file |
+| `rm -i file` | Ask first |
+| `rm -r dir` | Remove a directory and **everything in it** |
+| `rmdir dir` | Remove a directory only if it is **empty** |
+
+<Callout type="mistake" title="There is no recycle bin">
+`rm` deletes immediately; nothing goes to a trash folder. Be especially careful with `rm -r`, with wildcards
+(`rm *`), and with `sudo`. Check with `ls` first, or use `rm -i`.
+</Callout>
+
+## Viewing files
+
+| Command | Shows |
+| --- | --- |
+| `cat file` | The whole file at once (good for short files) |
+| `less file` | One screen at a time: space for next page, **/** to search, **q** to quit |
+| `head file` | The first 10 lines (`head -n 3` for three) |
+| `tail file` | The last 10 lines (`tail -n 5`; `tail -f` follows a growing log) |
+| `wc file` | Counts of lines, words and bytes (`wc -l` for lines only) |
+
+`cat > file` lets you type a file's contents: finish with **Ctrl + D**. `echo "text" > file` writes one line.
+
+## Practise: the Lesson 2 practicals
+
+Build a small workspace for your notes: create `~/ubuntu-lab`, write `notes.txt` with `cat >`, copy it into a
+`backup` directory, rename the original, and create and delete a temporary file. The task list checks each step.
+
+<LinuxTerminal lab="file-management" />
+
+## Review
+
+<Question n={1} prompt="What does `cp report.txt backup/` do?">
+<Answer>It copies **report.txt into the backup directory** and keeps the original where it was.</Answer>
+</Question>
+
+<Question n={2} prompt="Write one command that creates a/b/c even when a and b don't exist.">
+<Answer>`mkdir -p a/b/c`</Answer>
+</Question>
+
+<Question n={3} prompt="`rmdir photos` fails with 'Directory not empty'. What are your options?">
+<Answer>
+Empty it first (`rm photos/*`, then `rmdir photos`), or remove it with its contents in one go: `rm -r photos`.
+Check what is inside with `ls photos` first, because `rm -r` cannot be undone.
+</Answer>
+</Question>
+
+<Question n={4} prompt="How do you see only the last 20 lines of /var/log/syslog?">
+<Answer>`tail -n 20 /var/log/syslog` (add `-f` to keep watching new lines arrive).</Answer>
+</Question>

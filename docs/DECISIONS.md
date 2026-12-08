@@ -122,3 +122,16 @@ localhost. `lib/siteUrl.ts` now finds the deployed URL in this order: `NEXT_PUBL
 URL, then the Vercel deployment URL. `next/og` renders a 1200×630 card for the site and one for each course, in that
 course's tint and icon. They are generated when the site is built. Following the branding rule, the cards don't show
 "astrolab". The share description is the course tagline plus a short cut of the description.
+
+### D25. Open-Source Operating Systems (CSM 255) course
+This course follows the CSM 255 outline, the Lesson 1, 2 and 4 slides and the Linux commands reference guide: 9 modules
+and 27 lessons, from open-source philosophy to Bash scripting and containers. The slides stop at week 4, so the later
+weeks are written from the outline's topics and textbooks. The labs run in a practice Ubuntu terminal, a pure
+simulator (`lib/linux/shell.ts`, covered by unit tests). It has a virtual filesystem that checks permissions, including
+the sticky bit and SGID. It handles users, groups, sudo and su (new group membership needs a new login, as on Ubuntu),
+pipes, redirection, globbing, brace expansion and substitution. MDX can't pass functions to client components, so each
+lab's tasks and checks are presets in `lib/linux/labs.ts`, chosen by name. Other interactives: an architecture stack, an
+FHS tree, a glob tester, a pipeline visualiser, field decoders (passwd, shadow, group, ls -l, fstab), a permission
+calculator, a process and signal simulator, and an Open Source Definition checker. The past questions are the 27
+readable ones from four photos of older Linux papers that were mixed into the electronics PDF. The questions that were
+unreadable are listed on the page.

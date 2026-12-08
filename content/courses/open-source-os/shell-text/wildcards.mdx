@@ -1,0 +1,82 @@
+---
+title: "Wildcards and globbing"
+slug: wildcards
+course: open-source-os
+module: shell-text
+order: 1
+summary: "The shell expands * ? [ ] and { } into matching file names before the command runs. What each pattern matches, and how to use them safely with ls, cp and rm."
+objectives:
+  - "Match file names with *, ? and [ ] character classes"
+  - "Explain that the shell, not the command, expands wildcards"
+  - "Use brace expansion to generate names"
+estimatedMinutes: 20
+prerequisites: ["open-source-os/command-line/managing-files"]
+tags: ["wildcards", "glob", "*", "?", "[ ]", "brace expansion"]
+sourceSlides:
+  - "Linux Commands Reference Guide_261202_195853.pdf"
+---
+
+import GlobTester from "@/components/linux/GlobTester";
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## The patterns
+
+| Pattern | Matches | Example | Matches in the example |
+| --- | --- | --- | --- |
+| `*` | Any run of characters, including none | `*.txt` | every name ending in `.txt` |
+| `?` | Exactly **one** character | `report?.txt` | `report1.txt`, not `report10.txt` |
+| `[abc]` | One character from the set | `chap0[124]` | `chap01`, `chap02`, `chap04` |
+| `[a-z]`, `[0-9]` | One character from a range | `file[0-9]` | `file0` … `file9` |
+| `[!abc]` | One character **not** in the set | `[!r]*` | names not starting with `r` |
+
+Type a pattern and watch which names it selects.
+
+<GlobTester />
+
+## The shell expands them
+
+Wildcards are expanded by the **shell** before the command starts. `ls *.txt` actually runs
+`ls fruits.txt numbers.txt report1.txt …`: `ls` never sees the `*`. That is why the same patterns work with any
+command (`cp *.txt backup/`, `rm report?.txt`, `wc -l *.csv`).
+
+- A leading dot is not matched by `*`: `ls *` skips hidden files.
+- If nothing matches, Bash passes the pattern through unchanged, so `ls *.pdf` says it cannot access `*.pdf`.
+- Put a pattern in quotes to stop expansion: `find . -name "*.txt"` hands the pattern to `find` itself.
+
+## Brace expansion
+
+Braces **generate** words whether or not the files exist:
+
+```bash
+mkdir -p project/{src,docs,tests}   # three directories
+touch week{1..4}.md                 # week1.md … week4.md
+cp config.txt{,.bak}                # copy config.txt to config.txt.bak
+```
+
+<Callout type="mistake" title="Look before you delete">
+`rm *` and `rm -r *` delete everything that matches. Run the same pattern with `ls` first to see exactly what will go.
+A stray space, as in `rm * .txt`, means "delete everything, then `.txt`".
+</Callout>
+
+## Practise
+
+The data files are in `~/data`. Try `ls *.txt`, `ls report?.txt`, `ls chap0[124]` and `echo week{1..3}`.
+
+<LinuxTerminal lab="free" height={260} />
+
+## Review
+
+<Question n={1} prompt="Which of report1.txt, report2.txt and report10.txt does `ls report?.txt` list?">
+<Answer>`report1.txt` and `report2.txt`. `?` matches exactly one character, so `report10.txt` (two characters) does not match.</Answer>
+</Question>
+
+<Question n={2} prompt="Write a pattern that matches chap01, chap02 and chap04 but not chap03.">
+<Answer>`chap0[124]`</Answer>
+</Question>
+
+<Question n={3} prompt={"Why does `find . -name \"*.log\"` put the pattern in quotes?"}>
+<Answer>
+So the **shell does not expand it**. `find` needs to receive the pattern itself and match it against names in every
+subdirectory; unquoted, the shell would replace it with the `.log` files in the current directory only.
+</Answer>
+</Question>

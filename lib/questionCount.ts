@@ -23,6 +23,7 @@ import { electronicsPastPaper } from "./electronics/pastPaper";
 import { electronicsMidsemQuestions } from "./electronics/midsemQuestions";
 import { javaPastPaper } from "./java/pastPaper";
 import { databaseMidsemQuestions } from "./database/midsemQuestions";
+import { linuxPastPaper } from "./linux/pastPaper";
 
 export const totalQuestionCount = [
   examBank,
@@ -47,4 +48,5 @@ export const totalQuestionCount = [
   electronicsMidsemQuestions,
   javaPastPaper,
   databaseMidsemQuestions,
+  linuxPastPaper,
 ].reduce((sum, bank) => sum + bank.length, 0);

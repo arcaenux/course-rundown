@@ -1,0 +1,119 @@
+---
+title: "SSH, the firewall and server hardening"
+slug: ssh-firewall-hardening
+course: open-source-os
+module: networking-security
+order: 2
+summary: "Remote administration with SSH and key-based login, a host firewall with ufw, and a practical hardening checklist: updates and patching, least privilege, minimal services and monitoring."
+objectives:
+  - "Connect with SSH and set up key-based authentication"
+  - "Configure a host firewall with ufw"
+  - "Apply basic hardening and patching practices to an Ubuntu server"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/networking-security/linux-networking"]
+tags: ["SSH", "ssh-keygen", "sshd_config", "ufw", "firewall", "hardening", "unattended-upgrades", "fail2ban"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## SSH: the secure shell
+
+**SSH** gives an encrypted terminal session on a remote machine, on TCP port **22**. The server runs **sshd** (package
+`openssh-server`); the client is `ssh`.
+
+```bash
+sudo apt install openssh-server
+ssh ama@192.168.1.50                 # log in
+ssh -p 2222 ama@server               # a non-standard port
+scp report.pdf ama@server:~/         # copy a file over SSH
+ssh ama@server 'df -h'               # run one command remotely
+```
+
+The first connection asks you to confirm the server's **host key fingerprint**; it is then stored in
+`~/.ssh/known_hosts`. A changed key later triggers a warning, which may mean a man-in-the-middle attack (or a
+reinstalled server).
+
+## Key-based authentication
+
+Instead of a password, prove your identity with a **key pair**: the **private key** never leaves your computer; the
+**public key** is copied to the server.
+
+<Mermaid
+  caption="SSH key login: the server checks a signature made with the private key against the stored public key."
+  description="On the client, ssh-keygen creates a private key, which stays on the client, and a public key. ssh-copy-id appends the public key to the server's authorized_keys file. At login, the server sends a challenge, the client signs it with its private key, and the server verifies the signature with the stored public key."
+  chart={`sequenceDiagram
+  participant C as Client (private key)
+  participant S as Server (~/.ssh/authorized_keys)
+  C->>S: ssh-copy-id: send the public key once
+  C->>S: Log in as ama
+  S->>C: Challenge
+  C->>S: Signature made with the private key
+  S->>S: Verify with the stored public key
+  S->>C: Access granted`}
+/>
+
+```bash
+ssh-keygen -t ed25519 -C "ama laptop"   # creates ~/.ssh/id_ed25519 and id_ed25519.pub
+ssh-copy-id ama@server                   # appends the public key to the server's ~/.ssh/authorized_keys
+ssh ama@server                           # no password asked
+```
+
+Protect the private key with a passphrase, and keep `~/.ssh` at mode **700** and the private key at **600**: sshd
+refuses keys with loose permissions.
+
+## Locking down sshd
+
+In `/etc/ssh/sshd_config` (or a file in `/etc/ssh/sshd_config.d/`):
+
+```text
+PermitRootLogin no
+PasswordAuthentication no      # keys only: test key login first!
+AllowUsers ama kofi
+```
+
+Check the syntax with `sudo sshd -t`, then `sudo systemctl reload ssh`. **Keep your current session open** and test
+from a second terminal, so a mistake cannot lock you out.
+
+## ufw: the uncomplicated firewall
+
+```bash
+sudo ufw allow OpenSSH          # allow SSH FIRST, or enabling may cut you off
+sudo ufw allow 80/tcp
+sudo ufw allow from 192.168.1.0/24 to any port 3306   # MySQL from the LAN only
+sudo ufw enable
+sudo ufw status numbered
+sudo ufw delete 3
+```
+
+ufw's defaults **deny incoming** and **allow outgoing** connections. It is a front end to the kernel's netfilter
+(nftables / iptables).
+
+## Hardening checklist
+
+| Area | Practice |
+| --- | --- |
+| **Patching** | `sudo apt update && sudo apt upgrade` regularly; `unattended-upgrades` installs security updates automatically |
+| **Accounts** | No shared accounts; strong passwords; remove unused users; lock root (Ubuntu's default) |
+| **Least privilege** | Give sudo only to administrators; run services as their own system users; correct file permissions |
+| **Minimal services** | Remove what you do not need; check `ss -tulpn` for unexpected listeners |
+| **Network** | Firewall on, only required ports open; SSH keys only, no root login |
+| **Brute force** | `fail2ban` bans IPs after repeated failed logins |
+| **Monitoring** | Review `auth.log` and `journalctl`; keep backups and test them |
+| **Kernel updates** | Reboot when `/var/run/reboot-required` exists, or use Livepatch |
+
+## Review
+
+<Question n={1} prompt="In SSH key authentication, which key goes on the server and which must never leave your machine?">
+<Answer>The **public** key goes into the server's `~/.ssh/authorized_keys`. The **private** key stays on your computer.</Answer>
+</Question>
+
+<Question n={2} prompt="Why should you run `sudo ufw allow OpenSSH` before `sudo ufw enable` on a remote server?">
+<Answer>ufw blocks incoming connections by default. Enabling it without an SSH rule would cut off your SSH session and lock you out.</Answer>
+</Question>
+
+<Question n={3} prompt="List three hardening steps for a new Ubuntu web server.">
+<Answer>
+For example: install updates and enable `unattended-upgrades`; use SSH keys with `PermitRootLogin no` and
+`PasswordAuthentication no`; enable ufw allowing only SSH, 80 and 443; remove unneeded services; install fail2ban.
+</Answer>
+</Question>

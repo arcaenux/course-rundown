@@ -1,0 +1,24 @@
+{
+  "slug": "open-source-os",
+  "title": "Open-Source Operating Systems",
+  "code": "CSM 255",
+  "tagline": "Open source → the shell → permissions → servers",
+  "order": 0,
+  "icon": "terminal",
+  "description": "The ideas behind open source and Linux, how Ubuntu is built, and how to drive it from the command line: files, pipelines, users, groups and permissions, processes, storage, server administration, networking and security, and Bash scripting. Follows the CSM 255 outline and lecture slides, with a practice Ubuntu terminal in the browser that checks your lab work as you go.",
+  "modules": [
+    { "slug": "introduction", "title": "Open source and Linux", "summary": "Week 1: software and source code, the Open Source Definition, free software, the history of Unix and Linux, distributions and Ubuntu." },
+    { "slug": "command-line", "title": "Ubuntu architecture and the command line", "summary": "Week 2: kernel, user space, shell and terminal; command syntax and help; the filesystem hierarchy; navigating and managing files." },
+    { "slug": "shell-text", "title": "Shell operations and text processing", "summary": "Week 3: wildcards, pipes and redirection, grep, find, sort, head and tail, variables and command substitution." },
+    { "slug": "users-permissions", "title": "Users, groups, ownership and permissions", "summary": "Week 4: root and ordinary users, the account files, read/write/execute, chmod, chown, chgrp, sudo, special permissions and a guided lab." },
+    { "slug": "processes", "title": "Processes and resource management", "summary": "Week 5: what a process is, its states, PIDs, foreground and background jobs, monitoring and signals." },
+    { "slug": "storage", "title": "Storage and Linux filesystems", "summary": "Week 7: disks, partitions, filesystems, mounting and /etc/fstab, disk usage, archives and backups, and LVM." },
+    { "slug": "server-admin", "title": "Linux server administration", "summary": "Week 8: Ubuntu Server, packages with apt, services with systemd, SSH, logs, scheduling and troubleshooting." },
+    { "slug": "networking-security", "title": "Networking and server security", "summary": "Week 9: interfaces and addresses, DNS and routing, ping, ss and traceroute, SSH keys, the firewall and hardening." },
+    { "slug": "scripting", "title": "Bash scripting, virtualization and containers", "summary": "Week 10: variables, conditions, loops, functions and parameters; automation and script safety; virtual machines, containers and the cloud." }
+  ],
+  "practice": [
+    { "slug": "past-questions", "title": "Past questions", "description": "27 multiple-choice questions from older Linux papers, with every answer explained." },
+    { "slug": "lab-challenges", "title": "Lab challenges", "description": "Seven practicals in the practice terminal, checked automatically: system information, navigation, files, text processing, permissions, the Lesson 4 challenge and a first script." }
+  ]
+}

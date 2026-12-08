@@ -1,0 +1,90 @@
+---
+title: "The account files: passwd, shadow and group"
+slug: account-files
+course: open-source-os
+module: users-permissions
+order: 2
+summary: "Where Linux stores accounts: the seven fields of /etc/passwd, the hashed passwords and ageing data in /etc/shadow, and group membership in /etc/group, with who may read each file and why."
+objectives:
+  - "Decode each field of an /etc/passwd, /etc/shadow and /etc/group line"
+  - "Explain why password hashes live in /etc/shadow"
+  - "Look up accounts with getent and grep"
+estimatedMinutes: 25
+prerequisites: ["open-source-os/users-permissions/users-and-groups"]
+tags: ["/etc/passwd", "/etc/shadow", "/etc/group", "getent", "password hash"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import FieldDecoder from "@/components/linux/FieldDecoder";
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## /etc/passwd: one line per account
+
+The file is readable by everyone (`-rw-r--r--`), because programs such as `ls` need it to turn UIDs into names.
+Fields are separated by colons. Click a field to see what it means.
+
+<FieldDecoder kind="passwd" />
+
+The `x` in the second field means "the password is in `/etc/shadow`". A login shell of `/usr/sbin/nologin` stops a
+system account from logging in.
+
+## /etc/shadow: the password hashes
+
+Only root can read it (`-rw-r-----`, owner root, group shadow). It holds the **hashed** password and its ageing rules.
+
+<FieldDecoder kind="shadow" />
+
+<Callout type="note" title="Why a separate file?">
+Hashes cannot be reversed, but an attacker who can read them can try millions of guesses offline. Moving them out of
+the world-readable `/etc/passwd` into the root-only `/etc/shadow` closes that door. `$y$` marks yescrypt, Ubuntu's
+current hashing method; `!` or `*` in place of a hash means the password is locked or unset.
+</Callout>
+
+## /etc/group: who is in each group
+
+<FieldDecoder kind="group" />
+
+A user's **primary** group is the GID in `/etc/passwd`; that user is normally **not** listed in the group's member
+field. The member list shows **supplementary** members.
+
+## Looking things up
+
+```bash
+grep student /etc/passwd
+getent passwd student        # same, but also asks network directories (LDAP)
+getent group sudo
+sudo grep student /etc/shadow
+```
+
+<Callout type="mistake" title="Edit with the tools, not a text editor">
+Change accounts with `adduser`, `usermod`, `passwd` and friends (or `vipw` / `vigr`, which lock the file). A typo
+made by hand in `/etc/passwd` can stop everyone, root included, from logging in.
+</Callout>
+
+## Practise
+
+Try `cat /etc/passwd`, `cat /etc/shadow` (refused), `sudo cat /etc/shadow`, `sudo adduser ama`, then
+`tail -n 1 /etc/passwd` and `getent group ama`.
+
+<LinuxTerminal lab="free" height={280} />
+
+## Review
+
+<Question n={1} prompt="Decode: `ama:x:1001:1001:Ama Mensah,,,:/home/ama:/bin/bash`">
+<Answer>
+User name **ama**; password **x** (stored in /etc/shadow); UID **1001**; primary GID **1001**; comment (GECOS)
+**Ama Mensah**; home directory **/home/ama**; login shell **/bin/bash**.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why can every user read /etc/passwd but not /etc/shadow?">
+<Answer>
+Many programs need to map UIDs to names and homes, so `/etc/passwd` must be public. `/etc/shadow` holds password
+hashes, which could be attacked offline, so only root may read it.
+</Answer>
+</Question>
+
+<Question n={3} prompt="In `developers:x:1005:ama,kofi`, what are ama and kofi?">
+<Answer>**Supplementary members** of the group developers (GID 1005).</Answer>
+</Question>

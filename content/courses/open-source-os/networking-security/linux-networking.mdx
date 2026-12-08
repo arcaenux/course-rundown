@@ -1,0 +1,127 @@
+---
+title: "Linux networking"
+slug: linux-networking
+course: open-source-os
+module: networking-security
+order: 1
+summary: "Network interfaces and IPv4/IPv6 addresses, routes and the default gateway, DNS name resolution, configuring Ubuntu with Netplan, and testing connectivity with ip, ping, traceroute, ss, dig and curl."
+objectives:
+  - "Inspect interfaces, addresses and routes with ip"
+  - "Explain how DNS resolution works on Ubuntu"
+  - "Troubleshoot connectivity layer by layer with ping, traceroute, ss and dig"
+estimatedMinutes: 35
+prerequisites: ["open-source-os/server-admin/logs-scheduling-troubleshooting"]
+tags: ["ip", "IPv4", "IPv6", "routing", "DNS", "Netplan", "ping", "traceroute", "ss", "dig"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+## Interfaces and addresses
+
+```text
+$ ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 ...
+    inet 127.0.0.1/8 scope host lo
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 ...
+    link/ether 08:00:27:4e:66:a1 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic enp0s3
+    inet6 fe80::a00:27ff:fe4e:66a1/64 scope link
+```
+
+| Item | Meaning |
+| --- | --- |
+| `lo` | The **loopback** interface: `127.0.0.1` is always this machine |
+| `enp0s3`, `eth0`, `wlp2s0` | Wired and wireless interfaces (predictable names) |
+| `link/ether` | The **MAC** (hardware) address |
+| `inet 192.168.1.20/24` | **IPv4** address; `/24` means the first 24 bits are the network (mask 255.255.255.0) |
+| `inet6 fe80::…/64` | **IPv6** link-local address |
+| `dynamic` | Assigned by **DHCP** |
+
+`ip link` lists interfaces; `sudo ip link set enp0s3 down` / `up` switches one off and on. (The old `ifconfig` comes
+from the net-tools package and is deprecated.)
+
+## Routing
+
+```text
+$ ip route
+default via 192.168.1.1 dev enp0s3 proto dhcp
+192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.20
+```
+
+Traffic for the local network `192.168.1.0/24` goes straight out of `enp0s3`. Everything else goes to the **default
+gateway** `192.168.1.1`, the router.
+
+## DNS
+
+**DNS** turns names such as `ubuntu.com` into IP addresses. On Ubuntu, `systemd-resolved` answers local lookups;
+`/etc/resolv.conf` points at it (`127.0.0.53`) and `resolvectl status` shows the real DNS servers in use.
+`/etc/hosts` holds fixed name-to-address entries that are checked first.
+
+```bash
+dig ubuntu.com +short        # just the address
+nslookup knust.edu.gh
+resolvectl query ubuntu.com
+```
+
+## Netplan: configuring Ubuntu's network
+
+Ubuntu stores network settings as YAML in `/etc/netplan/*.yaml`. A static address for a server:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.1.50/24]
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
+```
+
+`sudo netplan try` applies it and rolls back after 120 seconds unless you confirm, which protects you from locking
+yourself out of a remote server. `sudo netplan apply` makes it permanent. YAML is indentation-sensitive: use spaces,
+not tabs.
+
+## Testing connectivity
+
+Work from near to far: if a step fails, the problem is at or before it.
+
+| Step | Command | Tests |
+| --- | --- | --- |
+| 1 | `ip a` | Does the interface have an address? |
+| 2 | `ping -c 4 192.168.1.1` | Can I reach the gateway? |
+| 3 | `ping -c 4 8.8.8.8` | Can I reach the internet by IP? |
+| 4 | `ping -c 4 google.com` | Does **DNS** work? (Step 3 works but this fails → DNS problem) |
+| 5 | `traceroute google.com` (or `tracepath`) | Which router along the path stops answering? |
+| 6 | `curl -I https://example.com` | Does the service itself answer? |
+
+## Which ports are open?
+
+`ss` (socket statistics) lists connections and listening ports:
+
+```text
+$ sudo ss -tulpn
+Netid State  Local Address:Port  Process
+tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=812,fd=3))
+tcp   LISTEN 127.0.0.1:3306      users:(("mysqld",pid=930,fd=21))
+```
+
+**-t** TCP, **-u** UDP, **-l** listening, **-p** process, **-n** numeric ports. A service listening on `127.0.0.1` is
+reachable only from the machine itself; `0.0.0.0` means every interface.
+
+## Review
+
+<Question n={1} prompt="What does the /24 in 192.168.1.20/24 mean?">
+<Answer>The first **24 bits** are the network part (subnet mask **255.255.255.0**), so the network is 192.168.1.0 with hosts .1 to .254.</Answer>
+</Question>
+
+<Question n={2} prompt="`ping 8.8.8.8` works but `ping google.com` fails. Where is the problem?">
+<Answer>In **DNS** name resolution: the network and routing work, but names cannot be turned into addresses. Check `resolvectl status` and `/etc/resolv.conf`.</Answer>
+</Question>
+
+<Question n={3} prompt="Which command shows that sshd is listening on port 22?">
+<Answer>`sudo ss -tlnp` (look for `:22` with the process sshd).</Answer>
+</Question>

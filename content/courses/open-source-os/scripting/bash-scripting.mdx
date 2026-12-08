@@ -1,0 +1,176 @@
+---
+title: "Bash scripting and automation"
+slug: bash-scripting
+course: open-source-os
+module: scripting
+order: 1
+summary: "Writing and running Bash scripts: the shebang and execute permission, variables and parameters, tests and if, for and while loops, functions, exit codes, and safe habits for scripts that administer a system."
+objectives:
+  - "Write, make executable and run a Bash script"
+  - "Use parameters, conditions, loops and functions"
+  - "Automate administrative tasks such as backups and reports safely"
+estimatedMinutes: 45
+prerequisites: ["open-source-os/networking-security/ssh-firewall-hardening"]
+tags: ["Bash", "script", "shebang", "if", "for", "while", "functions", "parameters", "exit status", "automation"]
+sourceSlides:
+  - "CSM 255 OUTLINE 2025-2026 - FINAL.pdf"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## A first script
+
+A script is a text file of commands.
+
+```bash
+#!/bin/bash
+# sysinfo.sh: print a short system summary
+echo "Host:   $(hostname)"
+echo "User:   $USER"
+echo "Kernel: $(uname -r)"
+echo "Uptime: $(uptime -p)"
+```
+
+1. The first line, the **shebang** `#!/bin/bash`, names the interpreter that runs the file.
+2. `chmod u+x sysinfo.sh` gives it **execute** permission.
+3. `./sysinfo.sh` runs it. The `./` is needed because the current directory is not on `PATH`. (`bash sysinfo.sh`
+   also works without execute permission.)
+
+<LinuxTerminal lab="scripting" height={300} />
+
+## Parameters
+
+| Variable | Holds |
+| --- | --- |
+| `$0` | The script's name |
+| `$1`, `$2` … | The first, second … argument |
+| `$#` | How many arguments were given |
+| `$@` | All arguments, as separate words (quote it: `"$@"`) |
+| `$?` | Exit status of the last command |
+
+```bash
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 USERNAME" >&2
+  exit 1
+fi
+echo "Groups of $1: $(id -nG "$1")"
+```
+
+`read -p "Name? " NAME` asks the user for input instead.
+
+## Tests and if
+
+```bash
+if [ -f /etc/nginx/nginx.conf ]; then
+  echo "nginx is configured"
+elif [ -d /etc/apache2 ]; then
+  echo "apache is installed"
+else
+  echo "no web server"
+fi
+```
+
+| Test | True when |
+| --- | --- |
+| `-f FILE` / `-d DIR` / `-e PATH` | A regular file / a directory / anything exists |
+| `-r`, `-w`, `-x FILE` | You may read / write / execute it |
+| `-z "$S"` / `-n "$S"` | The string is empty / not empty |
+| `"$A" = "$B"` / `!=` | Strings are equal / differ |
+| `$N -eq 5`, `-ne`, `-lt`, `-le`, `-gt`, `-ge` | Number comparisons |
+
+The spaces inside `[ … ]` are required: `[` is a command. `[[ … ]]` is Bash's safer extended test, and `(( n > 5 ))`
+does arithmetic comparisons. Any command can be a condition: `if grep -q ama /etc/passwd; then …`.
+
+## Loops
+
+```bash
+for user in ama kofi esi; do
+  sudo adduser --disabled-password --gecos "" "$user"
+done
+
+for f in *.log; do
+  gzip "$f"
+done
+
+for i in {1..5}; do echo "Attempt $i"; done
+
+count=0
+while [ $count -lt 3 ]; do
+  count=$((count + 1))
+done
+
+while read -r name; do       # read a file line by line
+  echo "Hello $name"
+done < names.txt
+```
+
+`$(( … ))` does integer arithmetic.
+
+## Functions
+
+```bash
+log() {
+  echo "$(date +%F_%T) $*" >> /var/log/mybackup.log
+}
+
+backup_dir() {
+  local src=$1
+  tar -czf "/backup/$(basename "$src")-$(date +%F).tar.gz" "$src" && log "backed up $src"
+}
+
+backup_dir /etc
+backup_dir /home
+```
+
+`local` keeps a variable inside the function; `return N` sets the function's exit status.
+
+## A monitoring script
+
+```bash
+#!/bin/bash
+# disk-alert.sh: warn when any filesystem is over a limit
+set -euo pipefail
+LIMIT=${1:-90}
+
+df -h --output=pcent,target | tail -n +2 | while read -r used mount; do
+  pct=${used%\%}
+  if [ "$pct" -ge "$LIMIT" ]; then
+    echo "WARNING: $mount is ${pct}% full"
+  fi
+done
+```
+
+Run it from cron (`0 * * * * /usr/local/bin/disk-alert.sh 85`) and you have basic monitoring.
+
+## Script safety
+
+- Start with **`set -euo pipefail`**: stop on errors (`-e`), on unset variables (`-u`), and on failures inside pipes.
+- **Quote variables** (`"$file"`): file names with spaces otherwise split into several words.
+- Never build `rm -rf "$DIR/"` from a variable that might be empty; check it first (`[ -n "$DIR" ]`).
+- Do not store passwords in scripts; restrict scripts that run as root to mode **700** or **750**, owned by root.
+- Test with `bash -n script.sh` (syntax only) and `bash -x script.sh` (trace each line); `shellcheck` finds common bugs.
+
+## Review
+
+<Question n={1} prompt="A script runs with `bash script.sh` but `./script.sh` says Permission denied. Why?">
+<Answer>The file lacks **execute** permission. `bash script.sh` only needs read permission because bash reads it; `./script.sh` asks the kernel to execute it. Fix with `chmod u+x script.sh`.</Answer>
+</Question>
+
+<Question n={2} prompt="Write a loop that prints 'Checking HOST' for the hosts web01, web02 and db01.">
+<Answer>
+```bash
+for host in web01 web02 db01; do
+  echo "Checking $host"
+done
+```
+</Answer>
+</Question>
+
+<Question n={3} prompt="In a script run as `./backup.sh /home ama`, what are $0, $1, $2 and $#?">
+<Answer>`$0` = `./backup.sh`, `$1` = `/home`, `$2` = `ama`, `$#` = **2**.</Answer>
+</Question>
+
+<Question n={4} prompt="Write a test that exits with an error if /backup is not a directory.">
+<Answer>`[ -d /backup ] || { echo "no /backup" >&2; exit 1; }`</Answer>
+</Question>

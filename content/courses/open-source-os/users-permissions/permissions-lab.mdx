@@ -1,0 +1,79 @@
+---
+title: "Lab: a shared project folder"
+slug: permissions-lab
+course: open-source-os
+module: users-permissions
+order: 6
+summary: "The Lesson 4 practical end to end: create users and groups, build a shared directory with SGID, protect a private file, and prove the permissions work by switching users."
+objectives:
+  - "Combine user, group, ownership and permission commands in one administration task"
+  - "Test access control by switching to another user"
+  - "Explain each result in terms of the permission model"
+estimatedMinutes: 40
+prerequisites: ["open-source-os/users-permissions/special-permissions"]
+tags: ["lab", "adduser", "groupadd", "usermod", "chown", "chmod", "SGID", "su"]
+sourceSlides:
+  - "Lesson_4_Ubuntu_Users_Groups_Ownership_Permissions.pptx"
+---
+
+import LinuxTerminal from "@/components/linux/LinuxTerminal";
+
+## The scenario
+
+A networking class needs a shared folder. Students in `network_students` must be able to create and read work in it;
+nobody else may see it. One student also keeps a private notes file there.
+
+```bash
+sudo adduser student1 ; sudo adduser student2 ; sudo adduser lecturer1
+sudo groupadd network_students ; sudo groupadd network_staff
+sudo usermod -aG network_students student1
+sudo usermod -aG network_students student2
+sudo usermod -aG network_staff lecturer1
+
+sudo mkdir -p /shared/network_project
+sudo chown root:network_students /shared/network_project
+sudo chmod 2770 /shared/network_project
+
+sudo touch /shared/network_project/private_notes.txt
+sudo chown student1:network_students /shared/network_project/private_notes.txt
+sudo chmod 600 /shared/network_project/private_notes.txt
+```
+
+Then test it: `su - student2`, try `cat` on the private file (refused: student2 is in the group, but mode 600 gives the
+group nothing), create `student2_work.txt` (allowed: the group has rwx on the directory), check with `ls -l` that it
+belongs to `network_students` (SGID), and `exit`.
+
+<Callout type="tip" title="Passwords in this terminal">
+`adduser` and `su` would normally ask for passwords. The practice terminal accepts them without typing anything, so
+you can focus on the permissions.
+</Callout>
+
+<LinuxTerminal lab="users-lab" height={380} />
+
+## Independent challenge
+
+Repeat the pattern for a cybersecurity class without looking back: a group, two members, a shared SGID directory, a
+report file readable only by its owner and the group, and a check that an outsider is refused.
+
+<LinuxTerminal lab="cyber-challenge" height={380} />
+
+## Assessment questions
+
+<Question n={1} prompt="Why must student1 and student2 log in again (su -) after usermod -aG?">
+<Answer>Group membership is read at **login**. A shell that was already running keeps its old group list until a new login session starts.</Answer>
+</Question>
+
+<Question n={2} prompt="student2 is in network_students. Why can't they read private_notes.txt?">
+<Answer>
+The file's mode is **600** (`rw-------`). student2 is not the owner, so the **group** bits apply, and they are `---`.
+Membership of the group does not help when the group has no permissions.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why does student2_work.txt belong to network_students rather than to student2's own group?">
+<Answer>The directory has the **SGID** bit (the 2 in 2770), so new files inherit the **directory's group**.</Answer>
+</Question>
+
+<Question n={4} prompt="What would an outsider see on `ls /shared/network_project`, and why?">
+<Answer>`Permission denied`. The others class of 2770 is `---`, so they can neither list (r) nor enter (x) the directory.</Answer>
+</Question>

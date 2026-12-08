@@ -1,0 +1,87 @@
+---
+title: "The Open Source Definition and licences"
+slug: open-source-definition
+course: open-source-os
+module: introduction
+order: 2
+summary: "The ten principles of the Open Source Definition, tested on real-looking licence clauses, and the two big families of open-source licence: permissive and copyleft."
+objectives:
+  - "Summarise the ten principles of the Open Source Definition"
+  - "Decide whether a licence clause keeps or breaks the definition"
+  - "Distinguish permissive licences from copyleft licences"
+estimatedMinutes: 30
+prerequisites: ["open-source-os/introduction/what-is-open-source"]
+tags: ["Open Source Definition", "OSD", "licence", "GPL", "MIT", "Apache", "copyleft", "permissive"]
+sourceSlides:
+  - "Lesson 1_Introduction_to_Open_Source.pptx"
+---
+
+import OSDChecker from "@/components/linux/OSDChecker";
+
+## The ten principles
+
+The **Open Source Definition** (OSD), maintained by the OSI, lists ten criteria. A licence must meet **all ten** to be
+open source.
+
+| # | Principle | In plain words |
+| --- | --- | --- |
+| 1 | **Free redistribution** | Copies may be given away or sold without royalties or fees to the author. |
+| 2 | **Source code** | The source must be included, or readily obtainable (for no more than a reasonable reproduction cost). |
+| 3 | **Derived works** | Modifications and derivative works must be permitted. |
+| 4 | **Integrity of the author's source code** | A licence may require changes to be identified, e.g. shipped as patches or under a new name or version. |
+| 5 | **No discrimination against persons or groups** | The licence must not exclude anyone. |
+| 6 | **No discrimination against fields of endeavour** | Use must not be restricted to (or banned from) particular fields, such as business or research. |
+| 7 | **Distribution of licence** | The rights apply to everyone who receives the program, with no extra licence agreement. |
+| 8 | **Licence not specific to a product** | The rights must not depend on the program being part of one distribution. |
+| 9 | **Licence must not restrict other software** | No conditions on separate software distributed alongside it. |
+| 10 | **Technology-neutral licence** | No clause may depend on a particular technology or style of interface. |
+
+Principle 4 is the one that **allows** a restriction: an author may protect the integrity of their code, as long as
+modified versions can still be distributed.
+
+## Try it: keep or break?
+
+Each card is a clause someone might put in a licence. Decide whether it keeps the definition, or which principle it
+breaks.
+
+<OSDChecker />
+
+## Two families of licence
+
+| | Permissive | Copyleft |
+| --- | --- | --- |
+| **Idea** | Do almost anything, including closing your changes, as long as you keep the notice. | You may change and share it, but **derived works must stay under the same licence**. |
+| **Examples** | MIT, BSD, Apache 2.0 | GNU GPL (v2, v3), AGPL; LGPL is a weaker form |
+| **Used by** | React, Node.js (MIT), Kubernetes (Apache 2.0) | **The Linux kernel (GPLv2)**, GNU tools, WordPress |
+| **Effect** | Easy to reuse in commercial, closed products. | Improvements flow back to the community: nobody can make a closed version. |
+
+Both kinds meet the OSD. "Copyleft" is a play on "copyright": it uses copyright law to keep software free.
+
+<Callout type="tip" title="Student task">
+Choose an open-source application you use (Firefox, VLC, VS Code, LibreOffice…). Find its licence (look for a LICENSE
+file in its source repository, or its About box) and list the permissions it gives you. Is it permissive or copyleft?
+</Callout>
+
+## Review
+
+<Question n={1} prompt="Give two principles of the Open Source Definition and explain each.">
+<Answer>
+For example: **Free redistribution (1)**: anyone may give away or sell copies without paying a royalty to the author.
+**Derived works (3)**: the licence must allow modifications and derived works, and allow them to be distributed under
+the same terms. (Any two principles, correctly explained, answer the question.)
+</Answer>
+</Question>
+
+<Question n={2} prompt="A licence says 'free for non-commercial use only'. Is it open source?">
+<Answer>
+No. Banning commercial use discriminates against a **field of endeavour** (principle 6). Open-source software may be
+used for any purpose, including business.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why can a company sell a product built on MIT-licensed code without publishing its changes, but not one built on GPL code?">
+<Answer>
+MIT is **permissive**: it only asks that the copyright and licence notice be kept. The GPL is **copyleft**: anyone
+who distributes a derived work must make its source available under the GPL too.
+</Answer>
+</Question>

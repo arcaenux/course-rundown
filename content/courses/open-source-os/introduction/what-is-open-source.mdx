@@ -1,0 +1,134 @@
+---
+title: "Software, source code and open source"
+slug: what-is-open-source
+course: open-source-os
+module: introduction
+order: 1
+summary: "What software and source code are, how a program reaches its users, how the proprietary and open-source models differ, what the Open Source Initiative does, and why an open-source licence is about rights, not just visible code."
+objectives:
+  - "Explain the relationship between software, source code and compiled programs"
+  - "Define open-source software using the lesson's terminology"
+  - "Describe the role of the Open Source Initiative (OSI)"
+  - "Explain why an open-source licence is more than source-code visibility"
+estimatedMinutes: 25
+prerequisites: []
+tags: ["open source", "source code", "executable", "compiler", "proprietary", "licence", "OSI"]
+sourceSlides:
+  - "Lesson 1_Introduction_to_Open_Source.pptx"
+---
+
+## Three ideas: software, source, open
+
+| Idea | Meaning |
+| --- | --- |
+| **Software** | A computer program: a set of instructions that tells a computer how to work in a desired manner. |
+| **Source code** | The **human-readable** instructions, written in a programming language such as C, C++ or Java. |
+| **Open** | The source code is made available under terms that **permit** activities such as inspection, modification and redistribution. |
+
+The key question for this course: **what changes when users receive the source code as well as the working program?**
+
+## How software reaches the user
+
+<Mermaid
+  caption="From source code to the user: in the common proprietary model only the executable leaves the producer."
+  description="Programmers write source code. A compiler or interpreter translates it into machine code. In the proprietary model the user receives only the executable, while the producer keeps the source. In the open-source model the user receives the source too, with a licence that allows changes."
+  chart={`flowchart LR
+  W["1 · WRITE<br/>programmers create<br/>source code"] --> T["2 · TRANSLATE<br/>compiled to machine code<br/>or interpreted"]
+  T --> P["3 · DELIVER (proprietary)<br/>user gets the executable only"]
+  T --> O["3 · DELIVER (open source)<br/>user gets the executable<br/>+ the source + a licence"]
+  W -. "source kept by the producer" .-> P`}
+/>
+
+1. **Write.** Programmers create source code in a programming language.
+2. **Translate.** The source is **compiled** into machine code (C, C++) or **interpreted** while it runs (Python, Bash).
+3. **Deliver.** In a common proprietary model, users receive the **executable** but not the source code.
+
+The consequence: users may not be able to inspect or change the program unless the producer allows it. A compiled
+program is a long run of machine instructions: it runs, but you cannot sensibly read or edit it.
+
+## The proprietary model and open source
+
+| Typical proprietary model | Open-source model |
+| --- | --- |
+| The user receives the working program | The source code is available |
+| The source code is kept by the producer | The licence permits reading and modification |
+| Changes depend on the producer | Redistribution is permitted under the licence's terms |
+
+<Callout type="note" title="Open source is about rights">
+Open source is about the **rights the licence grants**, not merely whether the code can be seen.
+</Callout>
+
+## Definition: open-source software
+
+**Open-source software** is software whose underlying source code is available to users, with **licence permissions**
+that allow activities such as studying, modifying and building versions of the software. In practice:
+
+- users can **inspect** how the software works;
+- users may **adapt** the code, within the licence terms;
+- users may **redistribute** copies and derived works when the licence permits.
+
+Linux, Firefox, LibreOffice, Python, the Apache web server, PostgreSQL and VLC are all open source.
+
+## The Open Source Initiative (OSI)
+
+The **OSI** is a non-profit organisation, founded in 1998, that **educates about and advocates for** open source and
+builds bridges among groups in the community. It maintains the **Open Source Definition**: the criteria a licence must
+meet to count as open source, and it approves licences that meet them (MIT, Apache 2.0, GPL and many more). See
+[opensource.org](https://opensource.org/).
+
+## Potential benefits
+
+| Benefit | Why |
+| --- | --- |
+| **Quality** | Peer review and transparency can support quality. |
+| **Reliability** | Community review may find problems sooner ("given enough eyeballs, all bugs are shallow"). |
+| **Flexibility** | Users can adapt the software under the licence. |
+| **Cost** | It may reduce what you pay to acquire software. |
+| **Reduced lock-in** | It may reduce dependence on a single vendor: anyone can continue or fork the project. |
+
+These are **potential** benefits: the outcome depends on the project, its community and how it is used. An abandoned
+open-source project with no reviewers is not automatically safer than a well-run commercial one.
+
+## Licences: the distinction that matters
+
+Seeing the code is not enough.
+
+- **Access to source code:** users can inspect the human-readable program.
+- **Licence permissions:** the licence must permit **modification and redistribution**, and meet the Open Source
+  Definition's criteria.
+
+Code you can read but may not change or share is sometimes called **source-available**: it is not open source. Always
+check the specific licence, because open-source licences do not all have the same terms. The next lesson goes through
+the definition principle by principle.
+
+## Review
+
+<Question n={1} prompt="What is source code, and how does it differ from an executable program?">
+<Answer>
+Source code is the **human-readable** instructions written in a programming language. An executable is the result of
+translating (compiling) that code into **machine code** that the CPU runs directly. You can run an executable, but
+without the source you cannot realistically understand or change it.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why is source-code availability alone not enough to make software open source?">
+<Answer>
+Because open source is defined by the **licence's permissions**. Code can be visible yet licensed so that you may not
+modify or redistribute it (source-available). Open source requires the licence to allow modification and
+redistribution and to meet the Open Source Definition.
+</Answer>
+</Question>
+
+<Question n={3} prompt="State two permissions that an open-source licence should provide.">
+<Answer>
+Any two of: permission to **study** the source; to **modify** it and build derived works; to **redistribute** copies
+(free of royalties); to redistribute **modified** versions.
+</Answer>
+</Question>
+
+<Question n={4} prompt="Explain the purpose of the Open Source Initiative.">
+<Answer>
+The OSI is a non-profit that educates about and advocates for open source, builds bridges in the community, and
+maintains the **Open Source Definition**, which is used to decide (and approve) which licences qualify as open source.
+</Answer>
+</Question>
