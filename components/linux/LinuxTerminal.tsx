@@ -275,9 +275,9 @@ export default function LinuxTerminal({ lab = "free", height = 340 }: { lab?: ke
 
       {preset.suggestions && (
         <div className="flex flex-wrap gap-1.5" aria-label="Suggested commands">
-          {preset.suggestions.map((c) => (
+          {preset.suggestions.map((c, i) => (
             <button
-              key={c}
+              key={`${i}-${c}`}
               type="button"
               onClick={() => {
                 setInput(c);
