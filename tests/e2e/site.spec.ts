@@ -110,3 +110,12 @@ test("the dashboard offers the last opened lesson and counts completions", async
   await page.getByRole("button", { name: "In progress" }).click();
   await expect(page.getByRole("region", { name: "Your courses" }).getByRole("article")).toHaveCount(1);
 });
+
+test("the electronics past questions can be answered", async ({ page }) => {
+  await page.goto("/courses/electronics");
+  await page.getByRole("link", { name: /Past questions/ }).first().click();
+  await expect(page).toHaveURL("/courses/electronics/practice/passco");
+  await page.getByRole("button", { name: /^Start \(78 questions\)$/ }).click();
+  await page.getByRole("button", { name: /At 0 K, the electrons in the valence band/ }).click();
+  await expect(page.getByText("Correct!")).toBeVisible();
+});

@@ -112,6 +112,30 @@ docs/                        audit, research, plan, decisions, restructure chang
 6. **Run `npm run dev`** and open `/courses/<course>/<module>/<lesson-slug>`. The lesson appears in the sidebar,
    course page, search and prev/next automatically.
 
+## Simulations
+
+The site leans on hands-on simulations: change a number, watch the concept answer back. Three ships now, each
+embedded in its lesson and lazy-loaded only when the reader scrolls near it:
+
+- **p–n junction** (`electronics/pn-junction/junction-formation`): bias the junction and watch the depletion region,
+  fixed ions, field and current respond.
+- **Doping lattice** (`electronics/semiconductor-fundamentals/doping`): intrinsic, n-type or p-type; change doping and
+  temperature and watch majority/minority carriers and the mass-action law.
+- **Central Limit Theorem sampler** (`statistics/probability/normal-distribution`): draw samples from flat, skewed or
+  bimodal populations and see the means turn into a Normal curve.
+
+Mount one in a lesson like any component:
+
+```mdx
+import PNJunctionSim from "@/components/electronics/PNJunctionSim";
+
+<PNJunctionSim />
+```
+
+The physics lives in pure, unit-tested TypeScript under `lib/sim/`, ambient motion is CSS, and Motion handles the
+small UI motion. The full comparison of tools, the architecture and how to add the next simulation are in
+[docs/SIMULATIONS.md](docs/SIMULATIONS.md).
+
 ## Visual components
 
 All of these work in any `.mdx` lesson without importing them. Each one follows light and dark mode and has a text

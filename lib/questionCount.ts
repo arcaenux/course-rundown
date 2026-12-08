@@ -19,6 +19,7 @@ import { statisticsExamBank } from "./statistics/examBank";
 import { statisticsMcqBank } from "./statistics/mcqBank";
 import { commSkillsPastQuestions } from "./commSkills/pastQuestions";
 import { commSkillsConceptQuestions } from "./commSkills/conceptBank";
+import { electronicsPastPaper } from "./electronics/pastPaper";
 
 export const totalQuestionCount = [
   examBank,
@@ -39,4 +40,5 @@ export const totalQuestionCount = [
   statisticsMcqBank,
   commSkillsPastQuestions,
   commSkillsConceptQuestions,
+  electronicsPastPaper,
 ].reduce((sum, bank) => sum + bank.length, 0);

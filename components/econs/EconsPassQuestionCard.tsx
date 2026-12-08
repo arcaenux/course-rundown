@@ -17,7 +17,8 @@ export default function EconsPassQuestionCard({
   savedAnswer,
   onAnswered,
 }: {
-  question: EconsPassIndexedQuestion;
+  // Any past-question set with this shape works; the topic isn't used here.
+  question: Omit<EconsPassIndexedQuestion, "topic">;
   savedAnswer: EconsPassAnswerRecord | null;
   onAnswered: (record: EconsPassAnswerRecord) => void;
 }) {

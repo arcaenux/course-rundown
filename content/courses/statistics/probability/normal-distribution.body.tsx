@@ -4,6 +4,7 @@ import BasicsCheatsheet from "@/components/basics/BasicsCheatsheet";
 import WorkedProblemsList from "@/components/statistics/WorkedProblemsList";
 import NormalDistributionCalculator from "@/components/statistics/NormalDistributionCalculator";
 import NormalApproxBinomialCalculator from "@/components/statistics/NormalApproxBinomialCalculator";
+import SamplingSim from "@/components/statistics/SamplingSim";
 import { normalDistributionFundamentalsGroups } from "@/lib/statistics/normalDistributionFundamentals";
 import { part13WorkedProblems } from "@/lib/statistics/workedProblems";
 
@@ -12,6 +13,7 @@ export default function LessonBody() {
     <div className="space-y-6">
       <BasicsCheatsheet groups={normalDistributionFundamentalsGroups} />
       <NormalDistributionCalculator />
+      <SamplingSim />
       <NormalApproxBinomialCalculator />
       <WorkedProblemsList problems={part13WorkedProblems} />
     </div>
