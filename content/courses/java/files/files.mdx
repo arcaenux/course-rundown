@@ -1,0 +1,324 @@
+---
+title: "Files: storing and reading data"
+slug: files
+course: java
+module: files
+order: 1
+summary: "Variables disappear when a program ends; files keep data. Learn the data hierarchy (file, record, field, character), the File class, paths, streams and buffers, writing with PrintWriter and FileWriter, reading with Scanner, BufferedReader and read(), and why IOException must be handled."
+objectives:
+  - "Order the data hierarchy and define file, record, field and character"
+  - "Use the File class to inspect a file and explain what new File(…) does and doesn't do"
+  - "Explain streams and buffers, and why files must be opened and closed"
+  - "Write text to a file and append to one"
+  - "Read a file line by line or number by number, and detect the end of the file"
+  - "Handle the checked exceptions that file code throws"
+estimatedMinutes: 45
+prerequisites: ["java/exceptions/exceptions"]
+tags: ["files", "File", "java.io", "stream", "buffer", "PrintWriter", "FileWriter", "Scanner", "BufferedReader", "FileReader", "read", "end of file", "IOException", "FileNotFoundException", "data hierarchy", "record", "field"]
+---
+
+## Why files
+
+Everything in variables and arrays lives in **RAM**, which is **volatile**: it is wiped when the program ends. To keep
+data (marks, payroll, survey responses) you store it in a **file** on **permanent storage**: a hard disk, SSD or USB stick.
+A file always occupies a section of storage space, even when it is empty.
+
+## The data hierarchy
+
+Business data is organised from largest to smallest like this:
+
+| Level | What it is | Example |
+| --- | --- | --- |
+| **File** | a collection of related **records** | the student file |
+| **Record** | a collection of related **fields** about one thing | one student: `812, Ama Mensah, 3.45` |
+| **Field** | a group of characters that has **meaning** | the name `Ama Mensah` |
+| **Character** | one letter, digit or symbol | `A` |
+
+So: **file → record → field → character**. (Below characters are bytes and bits; above files, a collection of related
+files is a **database**.)
+
+## The File class
+
+All file classes live in the **`java.io`** package. The `File` class represents a **path**: the name and location of a
+file or folder. It lets you ask **about** a file (does it exist? how big is it?), but it does **not** read or write the
+file's contents, and it doesn't open or close anything.
+
+```java
+import java.io.File;
+
+public class FileInfo {
+    public static void main(String[] args) throws Exception {
+        File f = new File("notes.txt");      // only an object holding a name: nothing on disk yet
+        System.out.println("Exists before? " + f.exists());
+
+        f.createNewFile();                   // now actually create an empty file
+        System.out.println("Exists after? " + f.exists());
+        System.out.println("Name: " + f.getName());
+        System.out.println("Size: " + f.length() + " bytes");
+        System.out.println("Can write? " + f.canWrite());
+
+        f.delete();                          // remove it again
+        System.out.println("Exists at the end? " + f.exists());
+    }
+}
+```
+
+**Output:**
+
+```text
+Exists before? false
+Exists after? true
+Name: notes.txt
+Size: 0 bytes
+Can write? true
+Exists at the end? false
+```
+
+| Method | Returns |
+| --- | --- |
+| `exists()` | `true` if the file or folder is there |
+| `getName()` | the name, without the folder |
+| `getPath()` / `getAbsolutePath()` | the path as given / the full path from the drive |
+| `length()` | the size in bytes |
+| `canRead()`, `canWrite()` | whether you may read or write it |
+| `isFile()`, `isDirectory()` | which kind it is |
+| `createNewFile()` | creates an empty file (may throw `IOException`) |
+| `delete()` | deletes it |
+
+<Callout type="definition" title={'new File("myFile") and the default directory'}>
+A name with no folder, like `new File("myFile")`, refers to a file **in the default directory**: the folder the program
+was started from (the project folder in an IDE). Creating the `File` object doesn't put anything on the disk.
+</Callout>
+
+### Paths
+
+- A **relative path** (`"data/marks.txt"`) is looked up from the default directory.
+- An **absolute path** names the drive and every folder: `"C:\\CS\\java\\marks.txt"` on Windows.
+- In a Java string a backslash starts an escape sequence, so a Windows path needs **two**: `"I:\\output.txt"` means the file
+  `output.txt` on drive `I:`, for example a USB stick labelled I. Forward slashes also work on Windows: `"I:/output.txt"`.
+
+## Streams and buffers
+
+Java moves data in and out through **streams**. You perform **input** with an input stream (data flows **into** the
+program) and **output** with an output stream (data flows **out**). `System.in` and `System.out` are streams you already
+know; a file stream is the same idea pointed at a file.
+
+| Step | Why |
+| --- | --- |
+| **Open** the file (by creating a stream object for it) | Before a program can read or write any file, it must open it. |
+| Read or write | Data moves through the stream. |
+| **Close** the file | Releases it, and makes sure all data is actually written. |
+
+A **buffer** is a block of memory that **temporarily holds data** on its way to or from the file. Writing goes into the
+buffer first, and only when it is full (or you call `flush()` or `close()`) is it written to the disk in one go. That is
+much faster than going to the disk for every character, but it means: **if you forget to close a file you wrote, some or
+all of the data may never reach the disk.**
+
+## Writing a text file
+
+`PrintWriter` gives a file the same `print`, `println` and `printf` methods as `System.out`:
+
+```java
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+
+public class WriteMarks {
+    public static void main(String[] args) {
+        try {
+            PrintWriter out = new PrintWriter("marks.txt");   // opens (creates or empties) the file
+            out.println("812 Ama 72");
+            out.println("813 Kofi 64");
+            out.printf("%d %s %d%n", 814, "Esi", 88);
+            out.close();                                      // flushes the buffer to the disk
+            System.out.println("Saved marks.txt");
+        } catch (FileNotFoundException e) {                   // e.g. the folder doesn't exist
+            System.out.println("Could not open the file: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Saved marks.txt
+```
+
+and `marks.txt` now contains three records, one per line, each with three fields:
+
+```text
+812 Ama 72
+813 Kofi 64
+814 Esi 88
+```
+
+Opening with `new PrintWriter("marks.txt")` **replaces** whatever the file held. To **add to the end** instead, open it
+through a `FileWriter` in append mode:
+
+```java
+PrintWriter out = new PrintWriter(new FileWriter("marks.txt", true));   // true = append
+```
+
+`FileWriter` throws `IOException`, so the surrounding `try` would then catch `IOException`.
+
+## Reading a text file with Scanner
+
+A `Scanner` can read a file exactly as it reads the keyboard; give it a `File` instead of `System.in`. The `has…`
+methods tell you whether there is more to read, so the loop stops at the **end of the file**.
+
+```java
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+public class ReadMarks {
+    public static void main(String[] args) {
+        try {
+            Scanner in = new Scanner(new File("marks.txt"));   // throws FileNotFoundException if missing
+            int total = 0, count = 0;
+            while (in.hasNext()) {                // more data left?
+                int id = in.nextInt();            // field 1
+                String name = in.next();          // field 2
+                int mark = in.nextInt();          // field 3
+                System.out.println(name + " (" + id + "): " + mark);
+                total += mark;
+                count++;
+            }
+            in.close();
+            System.out.println("Average: " + (double) total / count);
+        } catch (FileNotFoundException e) {
+            System.out.println("marks.txt is missing");
+        }
+    }
+}
+```
+
+**Output** (after running WriteMarks):
+
+```text
+Ama (812): 72
+Kofi (813): 64
+Esi (814): 88
+Average: 74.66666666666667
+```
+
+## Reading line by line with BufferedReader
+
+`BufferedReader` wraps a `FileReader` with a buffer and adds `readLine()`, which returns the next line as a `String`, or
+**`null`** when there are no more lines:
+
+```java
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class ReadLines {
+    public static void main(String[] args) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("marks.txt"))) {
+            String line;
+            int lineNumber = 1;
+            while ((line = reader.readLine()) != null) {   // null means end of file
+                System.out.println(lineNumber + ": " + line);
+                lineNumber++;
+            }
+        } catch (IOException e) {
+            System.out.println("Problem reading the file: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+1: 812 Ama 72
+2: 813 Kofi 64
+3: 814 Esi 88
+```
+
+`try (…)` with brackets is **try-with-resources**: whatever is opened in the brackets is **closed automatically** when the
+block ends, even if an exception is thrown. It saves you writing a `finally` block just to close the file.
+
+## Reading one character at a time: read() and −1
+
+The lowest-level way to read is the `read()` method (on `FileReader`, `BufferedReader` and `InputStream`). Each call
+returns the **next character as an `int`**, and returns **−1** when it reaches the **end of the file**:
+
+```java
+import java.io.FileReader;
+import java.io.IOException;
+
+public class CountChars {
+    public static void main(String[] args) {
+        try (FileReader reader = new FileReader("marks.txt")) {
+            int ch;
+            int letters = 0;
+            while ((ch = reader.read()) != -1) {      // -1 means end-of-file
+                if (Character.isLetter((char) ch)) {
+                    letters++;
+                }
+            }
+            System.out.println("Letters in the file: " + letters);
+        } catch (IOException e) {                     // read() can throw IOException
+            System.out.println("Problem reading: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Letters in the file: 10
+```
+
+`read()` is declared `throws IOException`, a **checked** exception, so it must always be used with an exception handler
+(a `try/catch` for `IOException`) or inside a method that declares `throws IOException`.
+
+## Which exceptions file code throws
+
+| Code | May throw | Kind |
+| --- | --- | --- |
+| `new Scanner(new File(…))`, `new PrintWriter(…)`, `new FileReader(…)` | `FileNotFoundException` | checked |
+| `new FileWriter(…)`, `read()`, `readLine()`, `close()`, `createNewFile()` | `IOException` | checked |
+| `nextInt()` on text that isn't a number | `InputMismatchException` | unchecked |
+
+`FileNotFoundException` is a subclass of `IOException`, so `catch (IOException e)` handles both.
+
+<Callout type="mistake" title="Forgetting to close a file you wrote">
+Data sits in the buffer until it is flushed. If the program ends without `close()`, the file can come out **empty**.
+Always close, or use try-with-resources.
+</Callout>
+
+<Callout type="mistake" title="One backslash in a Windows path">
+`"I:\output.txt"` doesn't compile: `\o` isn't a valid escape sequence (*illegal escape character*). Write
+`"I:\\output.txt"` or `"I:/output.txt"`.
+</Callout>
+
+## Summary
+
+- Files keep data on permanent storage. Data hierarchy: **file → record → field → character**.
+- `File` (in `java.io`) describes a path and can check existence, size, etc.; it doesn't open, read, write or close.
+  `new File("myFile")` refers to the default directory.
+- Input and output use **streams**; a **buffer** temporarily holds data. Open before reading, close after writing.
+- Write with `PrintWriter` (replace) or `new PrintWriter(new FileWriter(name, true))` (append).
+- Read with `Scanner` (`hasNext…`), `BufferedReader.readLine()` (`null` at the end) or `read()` (`−1` at the end).
+- File operations throw checked `FileNotFoundException`/`IOException`: catch them or declare them.
+
+## Practice
+
+<Question n={1} prompt="Arrange from largest to smallest: field, character, file, record.">
+  <Answer>**file, record, field, character.**</Answer>
+</Question>
+
+<Question n={2} prompt={'Does new File("report.txt") create a file on the disk?'}>
+  <Answer>No. It only creates a `File` **object** that refers to `report.txt` in the default directory. A file appears only when you write to it (e.g. with `PrintWriter`) or call `createNewFile()`.</Answer>
+</Question>
+
+<Question n={3} prompt="What value does read() return at the end of a file, and what does readLine() return?">
+  <Answer>`read()` returns **−1**; `readLine()` returns **null**.</Answer>
+</Question>
+
+<Question n={4} prompt="A program writes 100 lines with a PrintWriter but the file is empty afterwards. What is the most likely cause?">
+  <Answer>The `PrintWriter` was never closed (or flushed), so the data stayed in the buffer and never reached the disk.</Answer>
+</Question>

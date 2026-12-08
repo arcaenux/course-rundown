@@ -1,0 +1,288 @@
+---
+title: "Arrays: one-dimensional and multidimensional"
+slug: arrays
+course: java
+module: arrays
+order: 1
+summary: "An array holds many values of one type under one name, numbered from 0. Learn to declare, create and initialise arrays, loop over them, use length, avoid ArrayIndexOutOfBoundsException, count frequencies (the survey exam question), and work with 2D arrays."
+objectives:
+  - "Declare, create and initialise a one-dimensional array"
+  - "Access elements by index and loop over an array with for and enhanced for"
+  - "Explain ArrayIndexOutOfBoundsException and avoid it with length"
+  - "Count frequencies with an array of counters"
+  - "Create, initialise and loop over a two-dimensional array"
+estimatedMinutes: 40
+prerequisites: ["java/control-structures/loops"]
+tags: ["array", "index", "length", "ArrayIndexOutOfBoundsException", "enhanced for", "frequency", "2D array", "multidimensional", "matrix"]
+---
+
+## Why arrays
+
+Suppose you need 20 survey responses. Twenty separate variables (`r1`, `r2`, … `r20`) would be painful, and you couldn't
+loop over them. An **array** stores many values of the **same type** under **one name**, in a row of numbered slots.
+
+```text
+index:      0    1    2    3    4
+         ┌────┬────┬────┬────┬────┐
+marks →  │ 72 │ 55 │ 90 │ 64 │ 81 │
+         └────┴────┴────┴────┴────┘
+```
+
+- Each slot is an **element**. Its position number is its **index** (or subscript).
+- Indexes start at **0**. An array of 5 elements has indexes 0 to 4.
+- The size is fixed when the array is created. `marks.length` gives it (no brackets: it's a field, not a method).
+
+## Declaring, creating and initialising
+
+```java
+int[] marks;              // 1. declare: marks can refer to an array of ints
+marks = new int[5];       // 2. create: room for 5 ints, all set to 0
+
+double[] prices = new double[3];               // declare and create together
+String[] names = {"Ama", "Kofi", "Esi"};       // declare, create and fill in one go
+int[] ratings = new int[] {4, 2, 3};           // the same, written out in full
+```
+
+A new array is filled with **default values**: `0` for numbers, `0.0` for `double`, `false` for `boolean`, `'\u0000'`
+for `char`, and `null` for objects such as `String`.
+
+An array is an **object**. The variable `marks` doesn't hold the five numbers; it holds a **reference** to the array
+object that does (more on references in the OOP module).
+
+## Reading and changing elements
+
+```java
+public class ArrayBasics {
+    public static void main(String[] args) {
+        int[] marks = {72, 55, 90, 64, 81};
+
+        System.out.println("First: " + marks[0]);
+        System.out.println("Last: " + marks[marks.length - 1]);
+
+        marks[1] = 58;                 // change the second element
+        marks[2] += 5;                 // 90 becomes 95
+
+        int total = 0;
+        for (int i = 0; i < marks.length; i++) {   // i goes 0, 1, 2, 3, 4
+            System.out.println("marks[" + i + "] = " + marks[i]);
+            total += marks[i];
+        }
+        System.out.println("Total: " + total);
+        System.out.printf("Average: %.1f%n", (double) total / marks.length);
+    }
+}
+```
+
+**Output:**
+
+```text
+First: 72
+Last: 81
+marks[0] = 72
+marks[1] = 58
+marks[2] = 95
+marks[3] = 64
+marks[4] = 81
+Total: 370
+Average: 74.0
+```
+
+The pattern `for (int i = 0; i < arr.length; i++)` visits every element exactly once. Use `<`, not `<=`.
+
+## Going past the end: ArrayIndexOutOfBoundsException
+
+Java checks every index while the program runs. Using an index below 0 or at least `length` stops the program with an
+**exception** (an error that happens at run time):
+
+```java
+public class OutOfBounds {
+    public static void main(String[] args) {
+        int[] a = new int[3];
+        a[3] = 10;              // valid indexes are 0, 1 and 2
+    }
+}
+```
+
+```text
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at OutOfBounds.main(OutOfBounds.java:4)
+```
+
+It compiles fine: the compiler doesn't check index values, the JVM does. The exceptions module shows how to **catch** this
+and carry on, which is exactly what the survey question below needs.
+
+## The enhanced for loop
+
+When you only need to **read** each element in order, the enhanced for (for-each) loop is shorter:
+
+```java
+String[] names = {"Ama", "Kofi", "Esi"};
+for (String name : names) {        // "for each name in names"
+    System.out.println("Hello " + name);
+}
+```
+
+It gives you each value but not its index, and assigning to `name` doesn't change the array. Use the ordinary `for` when
+you need the index or want to change elements.
+
+## Counting frequencies: the survey pattern
+
+A classic exam task: 20 students rated the cafeteria food from 1 to 5. How many gave each rating? Use a **second array as
+a row of counters**, where `frequency[r]` counts how many times rating `r` appeared.
+
+```java
+public class Survey {
+    public static void main(String[] args) {
+        int[] responses = {4, 2, 3, 4, 5, 1, 2, 2, 3, 4, 3, 4, 5, 2, 1, 5, 5, 4, 2, 3};
+        int[] frequency = new int[6];        // indexes 0..5; index 0 is unused
+
+        for (int i = 0; i < responses.length; i++) {
+            frequency[responses[i]]++;       // the response itself picks the counter
+        }
+
+        System.out.printf("%-8s%10s%n", "Rating", "Frequency");
+        for (int rating = 1; rating < frequency.length; rating++) {
+            System.out.printf("%-8d%10d%n", rating, frequency[rating]);
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Rating   Frequency
+1                2
+2                5
+3                4
+4                5
+5                4
+```
+
+The key line is `frequency[responses[i]]++`. When `responses[i]` is 4, it means `frequency[4]++`: add one to the
+"rating 4" counter. One line replaces a five-way `if` or `switch`.
+
+The real exam data includes a bad response, **17**. Then `frequency[17]++` uses an index past the end and throws
+`ArrayIndexOutOfBoundsException`. The past-questions page solves the full exam version, which catches that exception and
+reports the bad value instead of crashing.
+
+## Other common array tasks
+
+```java
+public class ArrayTasks {
+    public static void main(String[] args) {
+        int[] a = {7, 3, 9, 1, 6};
+
+        int max = a[0];                        // largest: start with the first element
+        for (int i = 1; i < a.length; i++) {
+            if (a[i] > max) max = a[i];
+        }
+        System.out.println("Max: " + max);
+
+        int target = 9, position = -1;         // linear search
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] == target) {
+                position = i;
+                break;
+            }
+        }
+        System.out.println(target + " found at index " + position);
+
+        int[] copy = new int[a.length];        // copying needs a new array
+        for (int i = 0; i < a.length; i++) copy[i] = a[i];
+        copy[0] = 100;
+        System.out.println(a[0] + " " + copy[0]);   // the original is unchanged
+    }
+}
+```
+
+**Output:**
+
+```text
+Max: 9
+9 found at index 2
+7 100
+```
+
+<Callout type="mistake" title="Copying an array with =">
+`int[] b = a;` doesn't copy the elements. It copies the **reference**, so `a` and `b` are two names for the **same**
+array: changing `b[0]` changes `a[0]`. Make a new array and copy element by element (or use `a.clone()`).
+</Callout>
+
+## Two-dimensional arrays
+
+A **2D array** is a table of rows and columns: an array whose elements are themselves arrays. You need two indexes:
+`grid[row][col]`.
+
+```java
+public class Grid {
+    public static void main(String[] args) {
+        int[][] scores = {
+            {70, 65, 80},     // row 0: student 0's three test scores
+            {55, 90, 75},     // row 1
+            {88, 72, 60},     // row 2
+            {40, 58, 66}      // row 3
+        };
+
+        System.out.println("Rows: " + scores.length);          // number of rows
+        System.out.println("Columns: " + scores[0].length);    // length of row 0
+        System.out.println("Student 1, test 2: " + scores[1][2]);
+
+        for (int row = 0; row < scores.length; row++) {
+            int total = 0;
+            for (int col = 0; col < scores[row].length; col++) {
+                total += scores[row][col];
+            }
+            System.out.println("Student " + row + " total: " + total);
+        }
+
+        double[][] table = new double[2][3];    // 2 rows, 3 columns, all 0.0
+        table[1][2] = 4.5;
+        System.out.println(table[1][2] + " " + table[0][0]);
+    }
+}
+```
+
+**Output:**
+
+```text
+Rows: 4
+Columns: 3
+Student 1, test 2: 75
+Student 0 total: 215
+Student 1 total: 220
+Student 2 total: 220
+Student 3 total: 164
+4.5 0.0
+```
+
+- `scores.length` is the number of **rows**; `scores[r].length` is the number of **columns** in row `r`.
+- The outer loop walks the rows; for each row, the inner loop walks across its columns: a nested loop.
+- Rows may even have different lengths (a **ragged** array), which is why the inner loop uses `scores[row].length`.
+
+## Summary
+
+- An array holds a fixed number of values of one type; indexes run from `0` to `length - 1`.
+- `int[] a = new int[n];` creates `n` default values; `{…}` creates and fills.
+- Loop with `for (int i = 0; i < a.length; i++)`, or `for (int v : a)` to just read.
+- A bad index throws `ArrayIndexOutOfBoundsException` at run time.
+- Frequency counting: `frequency[value]++`.
+- `int[][] t = new int[rows][cols];` → `t[r][c]`; `t.length` rows, `t[r].length` columns.
+
+## Practice
+
+<Question n={1} prompt="int[] a = new int[4]; a[1] = 5; a[3] = a[1] * 2; What are all four elements?">
+  <Answer>`{0, 5, 0, 10}`. Unset elements keep the default 0.</Answer>
+</Question>
+
+<Question n={2} prompt="What is wrong with for (int i = 0; i <= a.length; i++) total += a[i]; ?">
+  <Answer>On the last pass `i` equals `a.length`, one past the last valid index, so it throws `ArrayIndexOutOfBoundsException`. Use `i < a.length`.</Answer>
+</Question>
+
+<Question n={3} prompt="Responses are 2, 2, 5, 1, 2. After frequency[responses[i]]++ for each one (frequency has 6 elements), what is in frequency?">
+  <Answer>`{0, 1, 3, 0, 0, 1}`: one 1, three 2s, one 5.</Answer>
+</Question>
+
+<Question n={4} prompt="int[][] m = new int[3][5]; How many elements does m have, and what are m.length and m[0].length?">
+  <Answer>15 elements. `m.length` is **3** (rows) and `m[0].length` is **5** (columns).</Answer>
+</Question>

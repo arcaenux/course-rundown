@@ -1,0 +1,134 @@
+---
+title: "Exercise: standard deviation of a set of X values"
+slug: standard-deviation
+course: java
+module: assignments
+order: 6
+summary: "Read n values into an array, find the mean, then the standard deviation: how far, on average, the values lie from the mean. Two passes over an array, a worked example by hand, and the n versus n − 1 question."
+objectives:
+  - "Compute a standard deviation by hand in five steps"
+  - "Read values into an array and make two passes over it"
+  - "Use Math.sqrt and printf for the result"
+  - "Explain the difference between dividing by n and by n − 1"
+estimatedMinutes: 25
+prerequisites: ["java/arrays/arrays"]
+tags: ["exercise", "standard deviation", "variance", "mean", "statistics", "array", "Math.sqrt", "loop"]
+---
+
+## The question
+
+> **Question 24.** Write down a Java program for finding the standard deviation for a given set of X values.
+
+The **standard deviation** measures how spread out values are: roughly, the typical distance of a value from the mean.
+Marks of 49, 50, 51 have a small standard deviation; marks of 10, 50, 90 have the same mean but a large one.
+
+For values $x_1, x_2, \dots, x_n$ with mean $\bar{x}$:
+
+$$
+\bar{x} = \frac{\sum x_i}{n}
+\qquad
+\sigma = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n}}
+$$
+
+## Step 1: do it by hand
+
+Take the values **2, 4, 4, 4, 5, 5, 7, 9** (n = 8).
+
+1. **Mean:** (2 + 4 + 4 + 4 + 5 + 5 + 7 + 9) / 8 = 40 / 8 = **5**.
+2. **Deviation** of each value from the mean, $x - \bar{x}$: −3, −1, −1, −1, 0, 0, 2, 4.
+3. **Square** each deviation: 9, 1, 1, 1, 0, 0, 4, 16. (Squaring stops negatives and positives cancelling out.)
+4. **Variance** = the average of the squares = 32 / 8 = **4**.
+5. **Standard deviation** = √4 = **2**.
+
+## Step 2: the plan
+
+Step 1 needs the **mean** before step 2 can begin, so the program must look at the values **twice**. That's why they go
+into an **array**: the first loop reads them and adds them up; the second loop uses the mean to add up the squared
+deviations.
+
+## The program
+
+```java
+import java.util.Scanner;
+
+public class StandardDeviation {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print("How many X values? ");
+        int n = input.nextInt();
+        double[] x = new double[n];
+
+        double sum = 0;
+        for (int i = 0; i < n; i++) {
+            System.out.print("x" + (i + 1) + ": ");
+            x[i] = input.nextDouble();
+            sum += x[i];
+        }
+        double mean = sum / n;                       // step 1: the mean
+
+        double squares = 0;
+        for (int i = 0; i < n; i++) {
+            double deviation = x[i] - mean;          // step 2: how far from the mean
+            squares += deviation * deviation;        // step 3: square it and add up
+        }
+        double variance = squares / n;               // step 4: average squared deviation
+        double sd = Math.sqrt(variance);             // step 5: square root
+
+        System.out.printf("Mean = %.4f%n", mean);
+        System.out.printf("Variance = %.4f%n", variance);
+        System.out.printf("Standard deviation = %.4f%n", sd);
+    }
+}
+```
+
+**A sample run**, with the values from the hand calculation:
+
+```text
+How many X values? 8
+x1: 2
+x2: 4
+x3: 4
+x4: 4
+x5: 5
+x6: 5
+x7: 7
+x8: 9
+Mean = 5.0000
+Variance = 4.0000
+Standard deviation = 2.0000
+```
+
+It matches the hand calculation: mean 5, variance 4, standard deviation 2.
+
+## Dividing by n or by n − 1?
+
+The formula above divides by **n**: the **population** standard deviation, used when your values are the whole group.
+When the values are a **sample** from a bigger population, statistics courses divide by **n − 1** instead (the sample
+standard deviation, *s*), which gives a slightly larger answer. In the program that is one change:
+
+```java
+double variance = squares / (n - 1);   // sample variance
+```
+
+For the example, 32 / 7 = 4.5714, so s = 2.1381. If the question doesn't say, use n and state that you did. (The copy of
+Question 24 in the photo is cut off just before its formula; follow whichever formula it gives.)
+
+<Callout type="mistake" title="Forgetting to square, or squaring the sum">
+Adding the plain deviations always gives 0 (here −3 − 1 − 1 − 1 + 0 + 0 + 2 + 4 = 0), which is why we square **each**
+deviation first. Squaring the total instead, (Σ(x − x̄))², is also 0. Square inside the loop.
+</Callout>
+
+<Callout type="mistake" title="Dividing two ints">
+If `sum` and `n` were both `int`, `sum / n` would drop the fraction (7 / 2 = 3). Keeping the values and the sum as `double`
+avoids that.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Find the population standard deviation of 3, 5, 7 by hand.">
+  <Answer>Mean 5; deviations −2, 0, 2; squares 4, 0, 4; variance 8/3 ≈ 2.6667; SD ≈ **1.6330**.</Answer>
+</Question>
+
+<Question n={2} prompt="Why can't this program be written with a single loop and no array, using only the formula above?">
+  <Answer>Each deviation needs the mean, and the mean isn't known until every value has been read. So the values must be kept (in an array) for a second pass. (A rearranged formula, σ² = Σx²/n − x̄², does allow one pass, but it is less accurate with decimals.)</Answer>
+</Question>

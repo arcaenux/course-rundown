@@ -1,0 +1,171 @@
+---
+title: "Exercise: is a number prime?"
+slug: prime-numbers
+course: java
+module: assignments
+order: 4
+summary: "Decide whether a number is prime using only the definition (exactly two factors, 1 and itself) and no predefined functions: count the factors with % in a loop, then make it faster by stopping early."
+objectives:
+  - "Turn the definition of a prime into a test a program can run"
+  - "Use % to check whether one number divides another"
+  - "Count with a loop and decide with if…else"
+  - "Speed the test up without using any library function"
+estimatedMinutes: 20
+prerequisites: ["java/control-structures/loops"]
+tags: ["exercise", "prime", "factors", "modulus", "loop", "counting", "break", "no predefined function"]
+---
+
+## The question
+
+> A prime number may be defined as any number that has only two factors, the digit 1 and the number itself. Using this
+> definition, write down a Java program that can allow a number to be entered as input and output a message indicating
+> whether or not the given number is a prime. **Do not assume any pre-defined function.**
+
+"No pre-defined function" means: don't call a ready-made prime test or a library method such as `Math.sqrt` to do the
+thinking for you. Reading input with `Scanner` and printing are fine; the logic must be yours.
+
+## Step 1: turn the definition into a test
+
+A **factor** of `n` is a number that divides `n` exactly, with **no remainder**. In Java, "d divides n exactly" is
+`n % d == 0`.
+
+The definition says a prime has **exactly two** factors (1 and itself). So:
+
+1. Try every `d` from 1 to `n`.
+2. Count how many divide `n` exactly.
+3. If the count is **2**, `n` is prime; otherwise it isn't.
+
+| n | Factors | Count | Prime? |
+| --- | --- | --- | --- |
+| 7 | 1, 7 | 2 | yes |
+| 12 | 1, 2, 3, 4, 6, 12 | 6 | no |
+| 1 | 1 | 1 | no (only one factor) |
+| 2 | 1, 2 | 2 | yes (the only even prime) |
+
+The definition handles 1 correctly by itself: it has only one factor, so it isn't prime.
+
+## The program
+
+```java
+import java.util.Scanner;
+
+public class PrimeCheck {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print("Enter a whole number: ");
+        int n = input.nextInt();
+
+        int factors = 0;
+        for (int d = 1; d <= n; d++) {
+            if (n % d == 0) {          // d divides n exactly, so d is a factor
+                factors++;
+            }
+        }
+
+        if (factors == 2) {
+            System.out.println(n + " is a prime number");
+        } else {
+            System.out.println(n + " is not a prime number");
+        }
+    }
+}
+```
+
+**Sample runs:**
+
+```text
+Enter a whole number: 7
+7 is a prime number
+```
+
+```text
+Enter a whole number: 12
+12 is not a prime number
+```
+
+```text
+Enter a whole number: 97
+97 is a prime number
+```
+
+For 0 or a negative number the loop never runs, the count stays 0, and the program correctly says it isn't prime.
+
+## Making it faster (still with no predefined function)
+
+The first version always tries all `n` divisors. Two observations cut that down a lot:
+
+1. Every number above 1 has the factors 1 and itself, so it is prime exactly when **nothing between 2 and n − 1**
+   divides it. The moment one does, we can stop.
+2. Factors come in pairs: if `d × e = n` and `d` is the smaller, then `d × d ≤ n`. So we only need to try `d` while
+   `d * d <= n`. For 97 that's 2 to 9 instead of 1 to 97. Writing `d * d <= n` avoids calling `Math.sqrt`.
+
+```java
+public class PrimeFast {
+    // true when n is prime: no divisor from 2 up to the square root of n
+    public static boolean isPrime(int n) {
+        if (n < 2) {
+            return false;                 // 0, 1 and negatives aren't prime
+        }
+        for (int d = 2; d * d <= n; d++) {
+            if (n % d == 0) {
+                return false;             // found a factor other than 1 and n: stop early
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        int[] tests = {1, 2, 9, 17, 25, 97, 100};
+        for (int n : tests) {
+            if (isPrime(n)) {
+                System.out.println(n + " is a prime number");
+            } else {
+                System.out.println(n + " is not a prime number");
+            }
+        }
+
+        System.out.print("Primes below 50:");
+        for (int n = 2; n < 50; n++) {
+            if (isPrime(n)) {
+                System.out.print(" " + n);
+            }
+        }
+        System.out.println();
+    }
+}
+```
+
+**Output:**
+
+```text
+1 is not a prime number
+2 is a prime number
+9 is not a prime number
+17 is a prime number
+25 is not a prime number
+97 is a prime number
+100 is not a prime number
+Primes below 50: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+```
+
+Putting the test in a method, `isPrime`, means it can be reused, as the second loop does to list all primes below 50.
+
+<Callout type="mistake" title="Starting the loop at 0">
+`n % 0` divides by zero and throws `ArithmeticException`. Start at 1 (when counting all factors) or 2 (when looking for a
+factor other than 1).
+</Callout>
+
+<Callout type="mistake" title="Deciding inside the loop">
+Printing "is prime" inside the loop as soon as one `d` *doesn't* divide `n` is wrong: 9 isn't divisible by 2, but it is
+by 3. You can only say "prime" after checking **every** candidate, so decide after the loop.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="With the counting version, what is the factor count for 16, and is it prime?">
+  <Answer>Factors 1, 2, 4, 8, 16: count **5**, so not prime.</Answer>
+</Question>
+
+<Question n={2} prompt="With the fast version, which values of d are tried for n = 49, and when does it stop?">
+  <Answer>d = 2, 3, 4, 5, 6, 7 are allowed (7 × 7 = 49 ≤ 49). 49 % 7 == 0, so it returns false at d = 7.</Answer>
+</Question>

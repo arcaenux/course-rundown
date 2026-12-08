@@ -1,0 +1,180 @@
+---
+title: "Type conversion and casting"
+slug: type-conversion
+course: java
+module: basics
+order: 3
+summary: "When Java mixes types it converts them. Learn automatic widening, mixed arithmetic, explicit casts with (int) and (double), what a narrowing cast loses, char and int, and turning text into numbers with parseInt."
+objectives:
+  - "Explain widening (automatic) and narrowing (cast) conversion"
+  - "Predict the type and value of mixed int/double expressions"
+  - "Use a cast to get a decimal average or to truncate a decimal"
+  - "Convert between char and int, and between String and numbers"
+estimatedMinutes: 25
+prerequisites: ["java/basics/operators"]
+tags: ["type conversion", "casting", "cast operator", "widening", "narrowing", "promotion", "parseInt", "parseDouble"]
+---
+
+## Why conversion happens
+
+Every value in Java has a type. When you store a value of one type in a variable of another, or mix types in one
+calculation, Java has to convert. Some conversions are safe and happen **automatically**; others could lose information,
+so Java makes you ask for them with a **cast**.
+
+## Widening: automatic and safe
+
+Moving a value to a **bigger** type can never lose it, so Java does it for you. This is a **widening** (or
+**implicit**) conversion.
+
+```text
+byte → short → int → long → float → double
+              char ↗
+```
+
+```java
+int students = 120;
+double d = students;     // fine: 120 becomes 120.0
+long big = students;     // fine
+```
+
+### Mixed arithmetic: promotion
+
+When an operator has an `int` on one side and a `double` on the other, Java first **promotes** the `int` to `double`,
+then calculates. So the answer is a `double`.
+
+| Expression | Converted to | Result | Type |
+| --- | --- | --- | --- |
+| `7 / 2` | (no conversion) | `3` | `int` |
+| `7 / 2.0` | `7.0 / 2.0` | `3.5` | `double` |
+| `5 + 2.5` | `5.0 + 2.5` | `7.5` | `double` |
+| `'A' + 1` | `65 + 1` | `66` | `int` |
+
+## Narrowing: you must cast
+
+Moving a value to a **smaller** type might lose information, so Java won't do it silently:
+
+```java
+double price = 9.99;
+int whole = price;   // error: incompatible types: possible lossy conversion from double to int
+```
+
+To do it anyway, write the target type in brackets in front of the value. That is the **cast operator**:
+
+```java
+int whole = (int) price;   // 9: the decimal part is cut off, not rounded
+```
+
+```java
+public class Casting {
+    public static void main(String[] args) {
+        double price = 9.99;
+        System.out.println((int) price);           // cut off, not rounded
+        System.out.println((int) -9.99);
+        System.out.println(Math.round(price));     // use Math.round to round
+
+        int total = 7, count = 2;
+        System.out.println(total / count);           // int division
+        System.out.println((double) total / count);  // cast total first
+        System.out.println((double) (total / count)); // too late: 3 becomes 3.0
+
+        int big = 130;
+        byte small = (byte) big;                   // 130 doesn't fit in a byte
+        System.out.println(small);
+    }
+}
+```
+
+**Output:**
+
+```text
+9
+-9
+10
+3
+3.5
+3.0
+-126
+```
+
+Two lessons from this program:
+
+1. **Where you put the cast matters.** `(double) total / count` casts `total` first (a cast binds tighter than `/`), so the
+   division is between a `double` and an `int` and keeps the fraction. `(double) (total / count)` does the `int`
+   division first and only then converts `3` to `3.0`.
+2. **Narrowing can give nonsense.** A `byte` only holds −128 to 127. Casting 130 wraps around to −126. The cast tells
+   Java "I know what I'm doing", so make sure you do.
+
+## char and int
+
+A `char` is stored as a number: its Unicode code. `'A'` is 65, `'B'` is 66, `'a'` is 97, `'0'` is 48.
+
+```java
+char letter = 'A';
+int code = letter;            // 65 (widening, automatic)
+char next = (char) (code + 1); // 'B' (narrowing, needs a cast)
+char grade = 'C';
+grade++;                      // 'D': ++ works on char directly
+```
+
+## Text to numbers and back
+
+Keyboard input, file contents and command-line arguments arrive as text. A cast can't turn a `String` into a number;
+use the parse methods of the **wrapper classes** `Integer` and `Double`:
+
+```java
+public class Parsing {
+    public static void main(String[] args) {
+        String a = "45", b = "2.5";
+        int n = Integer.parseInt(a);        // "45" → 45
+        double d = Double.parseDouble(b);   // "2.5" → 2.5
+        System.out.println(n + d);          // now real addition
+        System.out.println(a + b);          // still text: joined
+
+        String back = String.valueOf(n);    // 45 → "45"
+        String easy = "" + d;               // joining with "" also works
+        System.out.println(back + easy);
+    }
+}
+```
+
+**Output:**
+
+```text
+47.5
+452.5
+452.5
+```
+
+If the text isn't a valid number, `Integer.parseInt("4five")` throws a `NumberFormatException` while the program runs.
+The exceptions module shows how to catch it.
+
+<Callout type="mistake" title="Expecting a cast to round">
+`(int) 2.99` is `2`. Casting to `int` always **truncates** (drops the fraction, toward zero). Use `Math.round(2.99)` (gives
+`3`) when you want rounding.
+</Callout>
+
+<Callout type="mistake" title="Casting a String">
+`(int) "45"` doesn't compile: casts only convert between compatible types. Use `Integer.parseInt("45")`.
+</Callout>
+
+## Summary
+
+- **Widening** (smaller → bigger type) is automatic and safe; **narrowing** needs a cast `(type) value`.
+- In a mixed `int`/`double` expression the `int` is **promoted**, so the result is a `double`.
+- `(int)` truncates. Cast **before** dividing to keep the fraction: `(double) total / count`.
+- `char` is a number underneath (`'A'` is 65).
+- `Integer.parseInt` and `Double.parseDouble` turn text into numbers; `String.valueOf` or `"" + x` go back.
+
+## Practice
+
+<Question n={1} prompt="Give the value and type of: 9 / 4, 9 / 4.0, (int) 9.75, (double) 9 / 4, (double) (9 / 4).">
+  <Answer>`2` (int), `2.25` (double), `9` (int), `2.25` (double), `2.0` (double).</Answer>
+</Question>
+
+<Question n={2} prompt="Why does int marks = 67.5; fail, and what are two ways to fix it?">
+  <Answer>`67.5` is a `double`, and storing it in an `int` would lose the `.5`, so Java demands a cast. Either write `int marks = (int) 67.5;` (gives 67) or make the variable a `double`.</Answer>
+</Question>
+
+<Question n={3} prompt="What does System.out.println((char) ('a' + 2)); print?">
+  <Answer>`c`. `'a'` is 97, plus 2 is 99, and 99 cast to `char` is `'c'`.</Answer>
+</Question>

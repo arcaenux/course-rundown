@@ -1,0 +1,357 @@
+---
+title: "Assignment: final marks and KNUST grades (Group 1, 2023)"
+slug: final-marks-and-grades
+course: java
+module: assignments
+order: 1
+summary: "A full solution to the CSM 281 Group 1 2023 assignment: scale mid-semester and exam scripts marked over 100 to 30 and 70, compute each student's final score, give the KNUST letter grade, and print a table, plus the grade counts, maximum, minimum and average the spreadsheet asks for."
+objectives:
+  - "Turn a word problem into inputs, processing and outputs"
+  - "Scale marks out of 100 to a weighting of 30 and 70"
+  - "Store a class's data in parallel arrays and process it with loops"
+  - "Write methods for the final score and the KNUST grade"
+  - "Print a neat table with printf, and count, find max, min and average"
+  - "Rewrite the solution with a Student class"
+estimatedMinutes: 40
+prerequisites: ["java/methods/methods", "java/arrays/arrays"]
+tags: ["assignment", "grading system", "KNUST", "final score", "grade", "arrays", "methods", "printf", "table", "maximum", "minimum", "average", "worked example"]
+---
+
+## The assignment
+
+> **CSM 281 Assignment, Group 1, 2023.** A Social Science lecturer marked her mid-semester and end-of-semester
+> examination scripts each over 100, instead of over 30 and 70 respectively. After marking, she consulted you, a
+> Computer Science student, to develop a program in Java to compute the final marks of the students, and also indicate
+> the letter grade each student obtained using the KNUST grading system.
+>
+> Your program should output: (i) the final score of each student, (ii) the grade obtained by each student, and
+> (iii) a table showing each candidate's index number, final score and grade.
+
+The marks come in a spreadsheet for *CSM 184 Introduction to Computer II*: 15 students, each with an index number, a
+mid-semester mark and an exam mark. Under the list, the sheet also has rows for the **number** of students with each grade
+(A to F) and the **maximum**, **minimum** and **average**, so the solution below prints those too.
+
+| S/N | Index No. | Mid-sem (/100) | Exam (/100) |
+| --- | --- | --- | --- |
+| 1 | 10021007 | 65 | 78 |
+| 2 | 10021107 | 48 | 54 |
+| 3 | 10021207 | 22 | 90 |
+| 4 | 10021307 | 32 | 32 |
+| 5 | 10021407 | 80 | 66 |
+| 6 | 10021507 | 12 | 60 |
+| 7 | 10021607 | 45 | 48 |
+| 8 | 10021707 | 25 | 65 |
+| 9 | 10021807 | 33 | 45 |
+| 10 | 10021907 | 67 | 56 |
+| 11 | 10022007 | 23 | 33 |
+| 12 | 10022107 | 45 | 45 |
+| 13 | 10022207 | 56 | 67 |
+| 14 | 10022307 | 34 | 90 |
+| 15 | 10022407 | 81 | 67 |
+
+## Step 1: understand the problem before coding
+
+Every program is **input → processing → output**. Write those down first.
+
+| | For this assignment |
+| --- | --- |
+| **Input** | for each student: index number, mid-semester mark (/100), exam mark (/100) |
+| **Processing** | scale the marks to 30 and 70 and add them; turn the final score into a letter grade |
+| **Output** | each student's final score and grade, in a table; grade counts, maximum, minimum, average |
+
+### Scaling the marks
+
+The mid-semester should count for **30** marks and the exam for **70**, but both were marked over 100. To rescale a mark,
+take its fraction of 100 and multiply by the new total:
+
+- mid-semester contribution = mid × 30 / 100 (that is, 30% of it)
+- exam contribution = exam × 70 / 100 (70% of it)
+- **final score = mid × 0.3 + exam × 0.7**, which is out of 100.
+
+Check with student 1: 65 × 0.3 + 78 × 0.7 = 19.5 + 54.6 = **74.1**.
+
+### The KNUST grading system
+
+| Final score | Grade | Meaning |
+| --- | --- | --- |
+| 70 – 100 | A | Excellent |
+| 60 – 69 | B | Very good |
+| 50 – 59 | C | Good |
+| 40 – 49 | D | Pass |
+| 0 – 39 | F | Fail |
+
+## Step 2: choose how to store the data
+
+There are 15 students, so we use **arrays** (one value per student). Three arrays line up by position: element `i` of
+each array belongs to the same student. These are called **parallel arrays**.
+
+```text
+index i:        0          1          2      ...     14
+indexNo   → 10021007   10021107   10021207   ...  10022407
+midSem    →       65         48         22   ...        81
+exam      →       78         54         90   ...        67
+```
+
+Two more arrays, filled in by the program, hold the results: `finalScore` (`double`, because scores like 74.1 have a
+decimal part) and `grade` (`char`).
+
+## Step 3: one method per job
+
+Each calculation gets its own method, so `main` stays short and each piece can be tested on its own:
+
+- `finalScore(int midSem, int exam)` returns the scaled total as a `double`.
+- `grade(double score)` returns the letter as a `char`, using an else-if ladder from the **highest** threshold down
+  (the decisions lesson explains why that order matters).
+
+Note `30.0 / 100` rather than `30 / 100`: with two `int`s, `30 / 100` is **0** (integer division), and every final score
+would come out as 0.
+
+## The complete program
+
+```java
+public class FinalMarks {
+
+    // Converts the two scripts (each marked over 100) to a final mark over 100:
+    // the mid-semester is worth 30 and the exam 70.
+    public static double finalScore(int midSem, int exam) {
+        return midSem * 30.0 / 100 + exam * 70.0 / 100;
+    }
+
+    // KNUST grading system.
+    public static char grade(double score) {
+        if (score >= 70) {
+            return 'A';
+        } else if (score >= 60) {
+            return 'B';
+        } else if (score >= 50) {
+            return 'C';
+        } else if (score >= 40) {
+            return 'D';
+        } else {
+            return 'F';
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] indexNo = {10021007, 10021107, 10021207, 10021307, 10021407,
+                         10021507, 10021607, 10021707, 10021807, 10021907,
+                         10022007, 10022107, 10022207, 10022307, 10022407};
+        int[] midSem  = {65, 48, 22, 32, 80, 12, 45, 25, 33, 67, 23, 45, 56, 34, 81};
+        int[] exam    = {78, 54, 90, 32, 66, 60, 48, 65, 45, 56, 33, 45, 67, 90, 67};
+
+        int n = indexNo.length;
+        double[] finalScore = new double[n];
+        char[] grade = new char[n];
+
+        // i. and ii.: work out every student's final score and grade
+        for (int i = 0; i < n; i++) {
+            finalScore[i] = finalScore(midSem[i], exam[i]);
+            grade[i] = grade(finalScore[i]);
+        }
+
+        // iii. the table
+        System.out.printf("%-10s %11s %6s%n", "Index No.", "Final Score", "Grade");
+        System.out.println("-----------------------------");
+        for (int i = 0; i < n; i++) {
+            System.out.printf("%-10d %11.1f %6c%n", indexNo[i], finalScore[i], grade[i]);
+        }
+
+        // the summary the spreadsheet asks for: how many of each grade, max, min, average
+        char[] letters = {'A', 'B', 'C', 'D', 'F'};
+        System.out.println();
+        System.out.printf("%-8s %6s%n", "Grade", "Number");
+        for (char letter : letters) {
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                if (grade[i] == letter) {
+                    count++;
+                }
+            }
+            System.out.printf("%-8c %6d%n", letter, count);
+        }
+
+        double max = finalScore[0], min = finalScore[0], total = 0;
+        for (int i = 0; i < n; i++) {
+            if (finalScore[i] > max) max = finalScore[i];
+            if (finalScore[i] < min) min = finalScore[i];
+            total += finalScore[i];
+        }
+        System.out.println();
+        System.out.printf("Maximum: %.1f%n", max);
+        System.out.printf("Minimum: %.1f%n", min);
+        System.out.printf("Average: %.2f%n", total / n);
+    }
+}
+```
+
+**Output:**
+
+```text
+Index No.  Final Score  Grade
+-----------------------------
+10021007          74.1      A
+10021107          52.2      C
+10021207          69.6      B
+10021307          32.0      F
+10021407          70.2      A
+10021507          45.6      D
+10021607          47.1      D
+10021707          53.0      C
+10021807          41.4      D
+10021907          59.3      C
+10022007          30.0      F
+10022107          45.0      D
+10022207          63.7      B
+10022307          73.2      A
+10022407          71.2      A
+
+Grade    Number
+A             4
+B             2
+C             3
+D             4
+F             2
+
+Maximum: 74.1
+Minimum: 30.0
+Average: 55.17
+```
+
+## How the program works, piece by piece
+
+**The arrays.** `{65, 48, …}` creates each array and fills it at once. `n = indexNo.length` (15) is used for every loop
+instead of typing 15, so adding a student only means adding one value to each array.
+
+**The first loop** visits students 0 to 14. For each one it calls `finalScore(midSem[i], exam[i])`: the two marks are
+copied into the method's parameters, and the returned `double` is stored in `finalScore[i]`. Then
+`grade(finalScore[i])` turns that score into a letter. For student 1 (index 0): `finalScore(65, 78)` returns 74.1, and
+`grade(74.1)` passes the first test, `74.1 >= 70`, so it returns `'A'`.
+
+**The table** uses `printf` so the columns line up:
+
+| Specifier | Means |
+| --- | --- |
+| `%-10d` | a whole number in 10 spaces, **left**-aligned (the `-`) |
+| `%11.1f` | a decimal in 11 spaces, right-aligned, **1** decimal place |
+| `%6c` | a character in 6 spaces |
+| `%n` | a new line |
+
+**Counting grades** uses a nested loop: for each of the 5 letters, the inner loop walks all 15 students and counts the
+matches. (The arrays lesson shows another way: an array of counters.)
+
+**Max, min and average.** Start `max` and `min` at the **first** score (not at 0: a minimum that starts at 0 would never
+change, since no score is below 0). Then one loop compares each score and adds it to `total`; the average is
+`total / n`.
+
+<Callout type="warning" title="Should 69.6 be an A?">
+Student 10021207 has 22 × 0.3 + 90 × 0.7 = **69.6**. Compared exactly, that is below 70, so the program gives a **B**. Many
+lecturers round final marks to whole numbers before grading, and then 69.6 becomes **70**, an **A**. If your lecturer
+rounds, change the first loop to:
+
+```java
+finalScore[i] = Math.round(finalScore(midSem[i], exam[i]));   // 69.6 → 70.0
+```
+
+State which rule you used in your submission. It's the only student this changes here.
+</Callout>
+
+<Callout type="mistake" title="Writing midSem * 30 / 100 with whole numbers">
+With `int`s, `22 * 30 / 100` is `660 / 100`, which is **6**, not 6.6: the fraction is thrown away. Making one value a
+`double` (`30.0`) keeps it.
+</Callout>
+
+## Going further: an object-oriented version
+
+The arrays version is what most groups submit. But this is an object-oriented course, and the data has an obvious
+object: a **student**, with an index number and two marks. Putting the data and the calculations together in a class is
+**encapsulation**, and it removes the risk of the parallel arrays getting out of step.
+
+```java
+class Student {
+    private int indexNo;
+    private int midSem;     // out of 100
+    private int exam;       // out of 100
+
+    public Student(int indexNo, int midSem, int exam) {
+        this.indexNo = indexNo;
+        this.midSem = midSem;
+        this.exam = exam;
+    }
+
+    public int getIndexNo() {
+        return indexNo;
+    }
+
+    public double getFinalScore() {
+        return midSem * 0.3 + exam * 0.7;
+    }
+
+    public char getGrade() {
+        double score = getFinalScore();
+        if (score >= 70) return 'A';
+        if (score >= 60) return 'B';
+        if (score >= 50) return 'C';
+        if (score >= 40) return 'D';
+        return 'F';
+    }
+}
+
+public class GradeReport {
+    public static void main(String[] args) {
+        Student[] students = {
+            new Student(10021007, 65, 78), new Student(10021107, 48, 54), new Student(10021207, 22, 90),
+            new Student(10021307, 32, 32), new Student(10021407, 80, 66), new Student(10021507, 12, 60),
+            new Student(10021607, 45, 48), new Student(10021707, 25, 65), new Student(10021807, 33, 45),
+            new Student(10021907, 67, 56), new Student(10022007, 23, 33), new Student(10022107, 45, 45),
+            new Student(10022207, 56, 67), new Student(10022307, 34, 90), new Student(10022407, 81, 67)
+        };
+
+        System.out.printf("%-10s %11s %6s%n", "Index No.", "Final Score", "Grade");
+        for (Student s : students) {
+            System.out.printf("%-10d %11.1f %6c%n", s.getIndexNo(), s.getFinalScore(), s.getGrade());
+        }
+    }
+}
+```
+
+**Output:**
+
+```text
+Index No.  Final Score  Grade
+10021007          74.1      A
+10021107          52.2      C
+10021207          69.6      B
+10021307          32.0      F
+10021407          70.2      A
+10021507          45.6      D
+10021607          47.1      D
+10021707          53.0      C
+10021807          41.4      D
+10021907          59.3      C
+10022007          30.0      F
+10022107          45.0      D
+10022207          63.7      B
+10022307          73.2      A
+10022407          71.2      A
+```
+
+Here an **array of objects** replaces the three parallel arrays, and each `Student` works out its own score and grade.
+`main` no longer needs to know the 30/70 rule at all: it just asks each object.
+
+## Practice
+
+<Question n={1} prompt="A student scored 50 in the mid-semester and 50 in the exam (both over 100). What is the final score and grade?">
+  <Answer>50 × 0.3 + 50 × 0.7 = 15 + 35 = **50.0**, grade **C**. (Equal marks always give that same mark as the final score.)</Answer>
+</Question>
+
+<Question n={2} prompt="Change the program so it also reads the marks from the keyboard instead of having them typed into the arrays.">
+  <Answer>Create `Scanner input = new Scanner(System.in);`, make the three arrays with `new int[n]`, and in a loop prompt for and read `indexNo[i] = input.nextInt();`, `midSem[i] = input.nextInt();` and `exam[i] = input.nextInt();`. The rest of the program stays the same.</Answer>
+</Question>
+
+<Question n={3} prompt="How would you save the table to a file called results.txt as well as printing it?">
+  <Answer>Open `PrintWriter out = new PrintWriter("results.txt");` inside a `try` that catches `FileNotFoundException`, call `out.printf(…)` with the same format next to each `System.out.printf(…)`, and `out.close()` at the end (see the files lesson).</Answer>
+</Question>
+
+<Question n={4} prompt="Why do max and min start at finalScore[0] instead of 0?">
+  <Answer>A minimum starting at 0 would never be replaced (no score is below 0), so it would wrongly report 0. Starting with a real score from the data is always safe, for both max and min.</Answer>
+</Question>

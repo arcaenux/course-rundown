@@ -1,0 +1,238 @@
+---
+title: "Classes and objects"
+slug: classes-and-objects
+course: java
+module: oop
+order: 1
+summary: "A class is a blueprint; an object is one thing built from it. Write a class with fields, methods and constructors, create objects with new, understand references and null, use this, and tell instance members from static ones."
+objectives:
+  - "Explain the difference between a class and an object"
+  - "Write a class with fields, methods and constructors"
+  - "Create objects with new and call their methods"
+  - "Explain what a reference variable holds and why Book b; isn't an object yet"
+  - "Use this, and tell instance members from static members"
+estimatedMinutes: 40
+prerequisites: ["java/methods/methods"]
+tags: ["class", "object", "instance", "field", "instance variable", "constructor", "default constructor", "new", "reference", "null", "this", "static", "oop"]
+---
+
+## Class versus object
+
+Until now every program had one class holding `main` and some `static` methods. Object-oriented programming builds
+programs from **objects** instead: things that hold their own data and know how to work on it.
+
+- A **class** is a **blueprint**. It describes what data every object of that kind has and what it can do. It holds no
+  actual data itself.
+- An **object** (an **instance**) is one real thing built from the blueprint, with its own values.
+
+One `Student` class; many student objects: Ama with ID 812, Kofi with ID 813. Changing Ama's GPA doesn't touch Kofi's.
+
+## Writing a class
+
+```java
+public class Student {
+    // fields (instance variables): the data each Student object holds
+    private int idNum;
+    private String name;
+    private double gpa;
+
+    // a constructor: runs when an object is created, and sets its starting values
+    public Student(int id, String studentName, double startingGpa) {
+        idNum = id;
+        name = studentName;
+        gpa = startingGpa;
+    }
+
+    // methods: what a Student can do
+    public void display() {
+        System.out.println(name + " (" + idNum + "), GPA " + gpa);
+    }
+
+    public boolean isOnDeansList() {
+        return gpa >= 3.6;
+    }
+}
+```
+
+A class has three kinds of members:
+
+| Member | Purpose | Here |
+| --- | --- | --- |
+| **Fields** (instance variables, attributes) | the object's data, its **state** | `idNum`, `name`, `gpa` |
+| **Constructors** | set up a new object | `Student(int, String, double)` |
+| **Methods** | the object's **behaviour** | `display()`, `isOnDeansList()` |
+
+The body of a class is always written between curly braces. The fields are `private`: only code **inside** `Student` can
+touch them. Why that matters is the next lesson (encapsulation).
+
+## Creating and using objects
+
+```java
+public class TestStudents {
+    public static void main(String[] args) {
+        Student ama = new Student(812, "Ama", 3.75);    // create an object
+        Student kofi = new Student(813, "Kofi", 3.1);   // another, independent object
+
+        ama.display();                                   // call a method with the dot operator
+        kofi.display();
+        System.out.println("Ama on the Dean's list? " + ama.isOnDeansList());
+        System.out.println("Kofi on the Dean's list? " + kofi.isOnDeansList());
+    }
+}
+```
+
+**Output** (with `Student.java` and `TestStudents.java` in the same folder):
+
+```text
+Ama (812), GPA 3.75
+Kofi (813), GPA 3.1
+Ama on the Dean's list? true
+Kofi on the Dean's list? false
+```
+
+`new Student(812, "Ama", 3.75)` does three things:
+
+1. **Allocates memory** for a new `Student` object, with room for its three fields.
+2. **Runs the constructor** with the arguments, which fills the fields.
+3. **Returns a reference** to the new object, which is stored in `ama`.
+
+## References: a variable is not the object
+
+For classes, the variable holds a **reference** (the object's address), not the object itself.
+
+```java
+Student s;                       // declares a reference variable: no object exists yet
+s = new Student(814, "Esi", 3.9); // now memory is allocated and s refers to the object
+```
+
+So after `Book thisBook;` you **must** still explicitly allocate memory with `new Book(…)` before you can store data in it.
+Until then the variable holds nothing usable; for a field it holds `null`, and calling a method on `null` throws a
+`NullPointerException`.
+
+```java
+Student a = new Student(812, "Ama", 3.75);
+Student b = a;        // copies the reference: a and b now name the SAME object
+```
+
+There is still only **one** object; it has two names. This is the same idea you met with arrays.
+
+## Constructors
+
+A constructor:
+
+- has **exactly the same name as the class**,
+- has **no return type**, not even `void`,
+- runs automatically, once, when `new` creates an object.
+
+```java
+public class Book {
+    private String title;
+    private int pages;
+
+    public Book() {                       // a no-argument constructor
+        title = "Untitled";
+        pages = 0;
+    }
+
+    public Book(String title, int pages) { // an overloaded constructor
+        this.title = title;               // this.title is the field; title is the parameter
+        this.pages = pages;
+    }
+
+    public String describe() {
+        return title + ", " + pages + " pages";
+    }
+
+    public static void main(String[] args) {
+        Book blank = new Book();
+        Book java = new Book("Java How To Program", 1500);
+        System.out.println(blank.describe());
+        System.out.println(java.describe());
+    }
+}
+```
+
+**Output:**
+
+```text
+Untitled, 0 pages
+Java How To Program, 1500 pages
+```
+
+- Constructors can be **overloaded** like methods; `new` picks the one whose parameters match.
+- **The default constructor.** If you write **no** constructor at all, Java supplies an invisible no-argument one that
+  sets fields to defaults (`0`, `0.0`, `false`, `null`). That's why `new Student()` works for a class with no
+  constructors. But as soon as you write **any** constructor, the free one disappears: with only
+  `Student(int, String, double)`, `new Student()` no longer compiles.
+
+## The this keyword
+
+Inside a method or constructor, `this` means "the object this code is running for". Its everyday use is to tell a field
+from a parameter with the same name: in `this.title = title;` the left side is the object's field, the right side is the
+parameter.
+
+## Instance members and static members
+
+| | Instance (no `static`) | Static |
+| --- | --- | --- |
+| Belongs to | each object | the class as a whole |
+| How many copies | one per object | one, shared |
+| Call it as | `ama.display()` | `ClassName.method()`, e.g. `Math.round(x)` |
+| Can use instance fields directly? | yes | no: it has no object, so no `this` |
+
+```java
+public class Counter {
+    private static int created = 0;   // one shared count for the class
+    private int id;                   // each object has its own id
+
+    public Counter() {
+        created++;
+        id = created;
+    }
+
+    public static void main(String[] args) {
+        Counter a = new Counter();
+        Counter b = new Counter();
+        Counter c = new Counter();
+        System.out.println("Objects created: " + Counter.created);
+        System.out.println("b's id: " + b.id);
+    }
+}
+```
+
+**Output:**
+
+```text
+Objects created: 3
+b's id: 2
+```
+
+`main` is `static` because the JVM must call it before any object exists.
+
+<Callout type="mistake" title="Giving a constructor a return type">
+`public void Book() { … }` is **not** a constructor: with `void` it's an ordinary method that happens to share the class
+name. `new Book()` won't call it.
+</Callout>
+
+## Summary
+
+- A **class** is a blueprint (fields + constructors + methods); an **object** is an instance with its own field values.
+- `new` allocates memory, runs a constructor and returns a reference. A declared reference (`Book b;`) is not an object
+  until you use `new`.
+- Constructors share the class's name, have no return type and can be overloaded. Java gives a default no-argument
+  constructor only if you write none.
+- `this` refers to the current object. `static` members belong to the class and are shared.
+
+## Practice
+
+<Question n={1} prompt={'What is the difference between Student s; and Student s = new Student(1, "Yaw", 3.0); ?'}>
+  <Answer>The first only declares a reference variable; no object exists and nothing can be stored yet. The second also allocates memory for a new object, runs the constructor, and stores the reference in `s`.</Answer>
+</Question>
+
+<Question n={2} prompt="A class's only constructor is public Car(String model). Does new Car() compile?">
+  <Answer>No. Writing any constructor removes Java's free default constructor, and no `Car()` exists. Add a no-argument constructor if you need one.</Answer>
+</Question>
+
+<Question n={3} prompt={'Student a = new Student(1, "A", 2.0); Student b = a; b now changes its GPA. Does a’s GPA change?'}>
+  <Answer>Yes. `b = a` copied the reference, so both variables refer to the same single object.</Answer>
+</Question>

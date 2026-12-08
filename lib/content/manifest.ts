@@ -33,7 +33,7 @@ export type Course = {
   tagline: string;
   description: string;
   order: number;
-  icon: "cpp" | "network" | "econs" | "graph" | "stats" | "comms" | "chip";
+  icon: "cpp" | "network" | "econs" | "graph" | "stats" | "comms" | "chip" | "java";
   modules: Module[];
   practice: PracticeTool[];
 };

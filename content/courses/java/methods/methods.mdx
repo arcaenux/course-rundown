@@ -1,0 +1,258 @@
+---
+title: "Methods: declaring, calling, parameters and scope"
+slug: methods
+course: java
+module: methods
+order: 1
+summary: "A method is a named block of code you can call whenever you need it. Learn the parts of a method header, parameters and arguments, return values, how Java passes arguments by value, overloading, and the scope rules that decide where a variable can be used."
+objectives:
+  - "Name the parts of a method header and write a method"
+  - "Call a method with arguments that match its parameters"
+  - "Use return to send back a value, and say which return statements are legal"
+  - "Explain pass-by-value for primitives and for arrays and objects"
+  - "Overload a method and apply scope rules to local variables"
+estimatedMinutes: 40
+prerequisites: ["java/arrays/arrays"]
+tags: ["methods", "functions", "parameters", "arguments", "return", "void", "static", "pass by value", "overloading", "scope", "local variable", "signature"]
+---
+
+## Why methods
+
+A **method** (called a function in C and C++) is a named block of statements that does one job. You write it once and
+**call** it whenever you need that job done. Methods let you:
+
+- avoid repeating the same code,
+- break a big problem into small, testable pieces,
+- give a piece of logic a name that explains it (`computeAverage` says more than ten lines of arithmetic).
+
+You have used methods all along: `System.out.println`, `input.nextInt`, `Math.round`. Now you write your own.
+
+## Anatomy of a method
+
+```java
+public static double average(int total, int count) {
+    return (double) total / count;
+}
+```
+
+| Part | Here | Meaning |
+| --- | --- | --- |
+| Access modifier | `public` | who may call it (`public`, `private`, `protected`, or none) |
+| `static` | `static` | belongs to the class, so `main` can call it directly without an object |
+| Return type | `double` | the type of value it sends back; `void` means nothing |
+| Name | `average` | camelCase, usually a verb |
+| Parameter list | `(int total, int count)` | the inputs, each with a type; `()` if none |
+| Body | `{ … }` | the statements |
+| `return` | `return …;` | ends the method and sends a value back |
+
+The **header** is the first line. The method's **signature** is its name plus its parameter types: `average(int, int)`.
+
+## Declaring and calling
+
+```java
+public class MethodDemo {
+    // a method that returns nothing
+    public static void printLine(int width) {
+        for (int i = 0; i < width; i++) {
+            System.out.print("-");
+        }
+        System.out.println();
+    }
+
+    // a method that returns a value
+    public static int square(int n) {
+        return n * n;
+    }
+
+    public static boolean isPass(double mark) {
+        return mark >= 50;        // a boolean expression is a fine return value
+    }
+
+    public static void main(String[] args) {
+        printLine(10);                        // a call as a statement
+        int s = square(7);                    // use the returned value
+        System.out.println("7 squared: " + s);
+        System.out.println(square(3) + square(4));   // calls inside an expression
+        System.out.println("Pass? " + isPass(49.5));
+        printLine(5);
+    }
+}
+```
+
+**Output:**
+
+```text
+----------
+7 squared: 49
+25
+Pass? false
+-----
+```
+
+When Java meets a call such as `square(7)`:
+
+1. It copies the **argument** `7` into the **parameter** `n`.
+2. It jumps into the method and runs the body.
+3. `return n * n;` ends the method; the call `square(7)` is replaced by the value `49`.
+4. Execution continues in `main` right after the call.
+
+**Parameters** are the variables in the method header (`int n`). **Arguments** are the actual values you pass in a call
+(`7`). They must match in **number**, **order** and **type** (an `int` argument may go to a `double` parameter, because
+that is widening, but not the other way round).
+
+<Callout type="example" title="Which call is correct? (CSM 281 past paper, Q48)">
+A method is declared `public static void showResults(double d, int i)`. Which call works?
+
+- `showResults(double d, int i);` ✗: that's the header copied; a call passes **values**, not declarations.
+- `showResults(12.2, 67);` ✓: a `double` then an `int`.
+- `showResults(4, 99.7);` ✗: `4` can widen to `double`, but `99.7` can't go into an `int` parameter.
+
+Only one is correct: **`showResults(12.2, 67);`**.
+</Callout>
+
+## return
+
+- A `void` method needs no `return`, or may use a bare `return;` to leave early.
+- A non-void method **must** return a value of its return type on every path.
+- The value is converted to the return type if that is a **widening** conversion. So for
+  `public static int getVal(double sum)`, `return 77;` is legal; `return 2.3;` is not (a `double` can't silently become an
+  `int`); `return;` is not (an `int` method must return a value).
+
+## Pass-by-value
+
+Java **always** passes a **copy** of the argument's value. For primitive types, the method gets its own copy, so changing
+the parameter can't change the caller's variable:
+
+```java
+public class PassByValue {
+    public static void tryToChange(int n) {
+        n = 99;                               // changes the copy only
+    }
+
+    public static void changeArray(int[] arr) {
+        arr[0] = 99;                          // follows the copied reference to the same array
+    }
+
+    public static void main(String[] args) {
+        int x = 5;
+        tryToChange(x);
+        System.out.println("x is still " + x);
+
+        int[] a = {1, 2, 3};
+        changeArray(a);
+        System.out.println("a[0] is now " + a[0]);
+    }
+}
+```
+
+**Output:**
+
+```text
+x is still 5
+a[0] is now 99
+```
+
+The array is changed because the value copied for `arr` is a **reference**: the address of the same array object. Both
+`a` and `arr` point at one array. The same is true when you pass any object.
+
+## Overloading
+
+Several methods in one class can share a **name** if their **parameter lists differ** (in number, types or order). This
+is **overloading**. Java picks the version whose parameters match the arguments.
+
+```java
+public class Overload {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static double add(double a, double b) {
+        return a + b;
+    }
+
+    public static int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(2, 3));        // add(int, int)
+        System.out.println(add(2.5, 3.1));    // add(double, double)
+        System.out.println(add(1, 2, 3));     // add(int, int, int)
+    }
+}
+```
+
+**Output:**
+
+```text
+5
+5.6
+6
+```
+
+The return type alone doesn't count: `int f(int x)` and `double f(int x)` can't both exist, because a call `f(5)` couldn't
+tell them apart.
+
+## Scope rules
+
+A variable's **scope** is the part of the program where you can use it. In Java the rule is simple: a variable exists
+from the line where it is **declared** to the closing `}` of the **block** it was declared in.
+
+```java
+public class Scope {
+    public static void main(String[] args) {
+        int total = 0;                     // scope: the rest of main
+        for (int i = 1; i <= 3; i++) {     // i: only inside this for
+            int doubled = i * 2;           // doubled: only inside this block
+            total += doubled;
+        }
+        // System.out.println(i);          // error: cannot find symbol (i is out of scope)
+
+        for (int i = 10; i <= 12; i++) {   // a new, different i: allowed
+            total += i;
+        }
+        System.out.println(total);
+    }
+}
+```
+
+**Output:**
+
+```text
+45
+```
+
+- A variable declared inside a method is a **local variable**. Parameters are local too.
+- You **can** declare variables with the same name several times **within a method**, as long as their blocks don't
+  overlap (two separate `for` loops can each have an `i`).
+- You **can't** declare the same name twice in the same block, or redeclare a local inside a block nested in its scope:
+  `int i = 0; for (int i = 0; …)` fails with *variable i is already defined*.
+- Two **different methods** can each have a local called `total`; they are unrelated variables.
+
+## Summary
+
+- A method has an access modifier, maybe `static`, a return type, a name, parameters and a body.
+- Arguments are copied into parameters; they must match in number, order and type.
+- `return value;` ends a method and sends the value back; `void` methods return nothing.
+- Java passes by value: primitives can't be changed by the method, but a copied reference still reaches the same array
+  or object.
+- Overloaded methods share a name but differ in parameter list; the return type alone isn't enough.
+- A variable's scope runs from its declaration to the end of its block.
+
+## Practice
+
+<Question n={1} prompt="Write a method isEven that takes an int and returns true if it is even.">
+  <Answer>`public static boolean isEven(int n) { return n % 2 == 0; }`</Answer>
+</Question>
+
+<Question n={2} prompt="For public static int getVal(double sum), which could be the last line: return; return 77; return 2.3;">
+  <Answer>Only `return 77;`. The method promises an `int`, so `return;` (no value) and `return 2.3;` (a `double`) don't compile.</Answer>
+</Question>
+
+<Question n={3} prompt="Are these legal overloads? void show(int a, double b) and void show(double a, int b)">
+  <Answer>Yes: the parameter types are in a different order, so the signatures differ. (A call like `show(1, 2)` would then be ambiguous, though, and that call wouldn't compile.)</Answer>
+</Question>
+
+<Question n={4} prompt="A method sets its int parameter to 0. The caller passed a variable holding 8. What does the caller's variable hold afterwards?">
+  <Answer>Still **8**. The method changed its own copy.</Answer>
+</Question>

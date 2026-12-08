@@ -1,0 +1,145 @@
+---
+title: "Exercise: roots of a quadratic equation"
+slug: quadratic-equation
+course: java
+module: assignments
+order: 5
+summary: "Read a, b and c, use the discriminant b² − 4ac to decide whether the roots of ax² + bx + c = 0 are complex, equal or distinct, and print them. Follows the course's 12-step algorithm (Example 7) line by line."
+objectives:
+  - "Use the discriminant to decide the nature of the roots"
+  - "Translate a step-by-step algorithm into Java"
+  - "Compute real roots with Math.sqrt and print a message for complex roots"
+  - "Guard against a = 0"
+estimatedMinutes: 25
+prerequisites: ["java/control-structures/decisions"]
+tags: ["exercise", "quadratic equation", "roots", "discriminant", "Math.sqrt", "if else", "algorithm", "complex roots"]
+---
+
+## The question
+
+> A quadratic equation is an algebraic equation of the form ax² + bx + c = 0. Devise a Java program that prompts the
+> user to enter the coefficients a, b and c of a quadratic equation and determines the nature of its roots. The program
+> should display the appropriate roots if they are real. However, if the equation has complex roots, it should display
+> the statement: **"The equation has two complex roots."**
+
+The course notes (Example 7) solve the same problem as an algorithm first. The Java program below follows it step by step.
+
+## The maths
+
+The roots are given by the quadratic formula:
+
+$$
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+$$
+
+The part under the square root, $b^2 - 4ac$, is the **discriminant**. Its sign tells you the nature of the roots before
+you find them:
+
+| Discriminant | Nature of the roots | Roots |
+| --- | --- | --- |
+| less than 0 | two **complex** (imaginary) roots | no real roots: you can't take the square root of a negative number |
+| equal to 0 | two **equal** real roots | $x = -b / 2a$ (both) |
+| greater than 0 | two **distinct** (unequal) real roots | $x_1 = (-b + \sqrt{D}) / 2a$, $x_2 = (-b - \sqrt{D}) / 2a$ |
+
+## From algorithm to Java
+
+| Step (Example 7) | Java |
+| --- | --- |
+| 1. Read A, B and C | three `input.nextDouble()` calls |
+| 2. Disc = B² − 4AC | `double disc = b * b - 4 * a * c;` |
+| 3. If Disc < 0, write "Roots are imaginary" and stop | `if (disc < 0) { … }` |
+| 4–6. If Disc = 0, ROOT1 = −B/(2A), ROOT2 = ROOT1 | `else if (disc == 0) { … }` |
+| 7–9. Else ROOT1, ROOT2 with ±√Disc | `else { … Math.sqrt(disc) … }` |
+| 10. End if | the closing `}` |
+| 11. Write the roots | `System.out.println(…)` in each branch |
+| 12. Stop | the end of `main` |
+
+## The program
+
+```java
+import java.util.Scanner;
+
+public class Quadratic {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print("Enter a: ");
+        double a = input.nextDouble();
+        System.out.print("Enter b: ");
+        double b = input.nextDouble();
+        System.out.print("Enter c: ");
+        double c = input.nextDouble();
+
+        if (a == 0) {
+            System.out.println("a must not be 0: that is not a quadratic equation.");
+            return;
+        }
+
+        double disc = b * b - 4 * a * c;           // the discriminant
+
+        if (disc < 0) {
+            System.out.println("The equation has two complex roots.");
+        } else if (disc == 0) {
+            double root = -b / (2 * a);
+            System.out.println("The equation has two equal real roots: x = " + root);
+        } else {
+            double root1 = (-b + Math.sqrt(disc)) / (2 * a);
+            double root2 = (-b - Math.sqrt(disc)) / (2 * a);
+            System.out.println("The equation has two distinct real roots: x = " + root1 + " and x = " + root2);
+        }
+    }
+}
+```
+
+**Sample runs**, one for each case:
+
+```text
+Enter a: 1
+Enter b: -3
+Enter c: 2
+The equation has two distinct real roots: x = 2.0 and x = 1.0
+```
+
+```text
+Enter a: 1
+Enter b: 2
+Enter c: 1
+The equation has two equal real roots: x = -1.0
+```
+
+```text
+Enter a: 1
+Enter b: 2
+Enter c: 5
+The equation has two complex roots.
+```
+
+Check the first run: x² − 3x + 2 = (x − 1)(x − 2), so the roots are 1 and 2. ✓
+
+## Points to notice
+
+- **Brackets around `2 * a`.** `-b / 2 * a` means `(-b / 2) * a`, because `/` and `*` go left to right. The formula
+  needs `-b / (2 * a)`.
+- **`b * b` instead of `b^2`.** In Java `^` is not "to the power of" (it is bitwise XOR), so `b^2` gives a wrong answer
+  (and doesn't even compile with `double`s). Write `b * b`, or `Math.pow(b, 2)`.
+- **Why check `a == 0`?** With a = 0 there is no x² term, and the formula would divide by zero. The `return;` leaves
+  `main` early.
+- **`Math.sqrt`** returns the square root as a `double`. It is only called when `disc` is not negative; `Math.sqrt` of a
+  negative number gives `NaN` ("not a number").
+- `double` and `disc == 0`: with decimal inputs, a discriminant that should be 0 can come out as something like 1e-16
+  because of rounding. For whole-number coefficients, as here, it is exact.
+
+<Callout type="tip" title="Showing the complex roots too">
+The question only wants the message, but if you'd like the roots: they are
+$-b/2a \pm i\,\sqrt{-D}/2a$. In Java, `double real = -b / (2 * a); double imag = Math.sqrt(-disc) / (2 * a);` and print
+`real + " + " + imag + "i"` and `real + " - " + imag + "i"`.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Without running it: what does the program print for a = 2, b = 4, c = -6?">
+  <Answer>disc = 16 + 48 = 64 > 0, √64 = 8. x₁ = (−4 + 8)/4 = **1.0**, x₂ = (−4 − 8)/4 = **−3.0**: two distinct real roots.</Answer>
+</Question>
+
+<Question n={2} prompt="And for a = 1, b = -4, c = 4?">
+  <Answer>disc = 16 − 16 = 0: two equal real roots, x = 4/2 = **2.0**.</Answer>
+</Question>

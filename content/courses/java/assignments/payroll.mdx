@@ -1,0 +1,299 @@
+---
+title: "Lab exercise: staff payroll with overtime and deductions (2023)"
+slug: payroll
+course: java
+module: assignments
+order: 2
+summary: "A full solution to the CSM 281 in-class lab exercise (2023): read each employee's hours and children from an input stream, work out gross pay with senior and junior rates and overtime, deduct income tax, NHIL, district tax and GetFund, and print each net pay, the total deductions, the total net pay and the average."
+objectives:
+  - "Turn a payroll word problem into constants, inputs and formulas"
+  - "Split hours into regular and overtime with Math.min and Math.max"
+  - "Read records from an input stream until the data runs out"
+  - "Keep running totals and compute an average"
+  - "Print a wide report with printf"
+estimatedMinutes: 45
+prerequisites: ["java/methods/methods", "java/control-structures/loops"]
+tags: ["assignment", "lab", "payroll", "gross pay", "net pay", "overtime", "income tax", "NHIL", "district tax", "GetFund", "Scanner", "input stream", "printf", "constants"]
+---
+
+## The exercise
+
+> **CSM 281 in-class lab exercise, 2023.** Employees are paid on an hourly basis monthly. Employees who work for hours not
+> exceeding 40 are considered to have worked **Regular** hours, while those who work in excess of 40 hours are considered
+> to have worked **Overtime**. Regular hours are paid at **50 GHC per hour for senior staff**, and junior staff's hourly
+> rate is **70% of the senior regular rate**. Overtime hours are paid to senior staff at **one and a half times** their
+> regular hourly rate, while junior staff receive **one and a quarter times** their regular hourly rate. Each employee
+> pays **15%, 1% and 3%** of their gross pay as Income Tax, National Health Insurance Levy (NHIL) and District Tax
+> respectively. Employees with **more than three children pay 1 GHC per child in excess of three** towards GetFund.
+>
+> a. Collect the data in the table from an **input stream object** and calculate: I. the gross pay for each employee;
+> II. the total deductions (taxes, etc.) paid by all employees; III. the net pay of each employee; IV. the total net pay
+> paid to employees; V. the average net pay.
+> b. Display the outputs to an **output stream object**.
+>
+> **Note:** John, Rose, Cynthia, George, Emmanuel, Stephen and Alfred are senior staff; the rest are junior staff.
+
+The data (JB Pabbi and Sons Consultants Limited, staff salaries for March 2008):
+
+| Staff | Hours worked | Children | Level |
+| --- | --- | --- | --- |
+| John | 65 | 3 | Senior |
+| Rose | 48 | 0 | Senior |
+| Ekua | 22 | 6 | Junior |
+| Peter | 32 | 5 | Junior |
+| Ibrahim | 80 | 10 | Junior |
+| Isaac | 12 | 1 | Junior |
+| Cynthia | 45 | 2 | Senior |
+| James | 25 | 2 | Junior |
+| Kwaku | 33 | 3 | Junior |
+| George | 67 | 2 | Senior |
+| Michael | 23 | 6 | Junior |
+| Emmanuel | 45 | 8 | Senior |
+| Stephen | 56 | 5 | Senior |
+| Alfred | 34 | 3 | Senior |
+| Charles | 81 | 6 | Junior |
+
+(The spreadsheet spells George as "Geroge"; the note spells it George, so the data here uses George.)
+
+## Step 1: pull every number out of the words
+
+Long questions hide a handful of rules. List them before writing any code:
+
+| Rule | Senior | Junior |
+| --- | --- | --- |
+| Regular rate (per hour, first 40 hours) | 50 GHC | 70% × 50 = **35 GHC** |
+| Overtime rate (per hour above 40) | 1.5 × 50 = **75 GHC** | 1.25 × 35 = **43.75 GHC** |
+
+| Deduction | Amount |
+| --- | --- |
+| Income tax | 15% of gross |
+| NHIL | 1% of gross |
+| District tax | 3% of gross |
+| GetFund | 1 GHC × (children − 3), only if children > 3 |
+
+Then the formulas:
+
+- regular hours = the smaller of (hours, 40); overtime hours = hours − 40, but never below 0
+- **gross pay** = regular hours × regular rate + overtime hours × overtime rate
+- **deductions** = income tax + NHIL + district tax + GetFund
+- **net pay** = gross pay − deductions
+
+### Check one by hand first
+
+John (senior, 65 hours, 3 children):
+
+1. Regular: 40 × 50 = 2000. Overtime: 25 × 75 = 1875. **Gross = 3875.00**
+2. Income tax 0.15 × 3875 = 581.25; NHIL 38.75; district tax 116.25; GetFund 0 (3 children isn't **more than** three).
+3. Deductions = 736.25. **Net = 3875 − 736.25 = 3138.75**
+
+Ibrahim (junior, 80 hours, 10 children): 40 × 35 + 40 × 43.75 = 1400 + 1750 = **3150.00** gross; GetFund = 10 − 3 = 7 GHC.
+
+Having these answers ready lets you check the program's output.
+
+## Step 2: design the program
+
+- **Constants** (`static final`) for every rate, so each rule is written once and has a name.
+- A method `isSenior(name)` that looks the name up in an array of the seven senior names.
+- A method `grossPay(hours, senior)` for rule I.
+- A method `getFund(children)` for the GetFund rule.
+- `main` reads one employee at a time from the input stream, computes and prints their figures, and keeps **running
+  totals** for II and IV. After the loop it prints the totals and the average (V).
+
+Two `Math` methods keep the hours split short:
+
+- `Math.min(hours, 40)`: the smaller of the two. 65 hours → 40 regular hours; 32 hours → 32.
+- `Math.max(hours - 40, 0)`: the larger of the two. 65 hours → 25 overtime hours; 32 hours → max(−8, 0) = 0.
+
+## The complete program
+
+```java
+import java.util.Scanner;
+
+public class Payroll {
+    // the rules from the question, as named constants
+    static final double SENIOR_RATE = 50.0;                    // GHC per regular hour
+    static final double JUNIOR_RATE = 0.70 * SENIOR_RATE;      // 70% of the senior rate = 35
+    static final double SENIOR_OVERTIME = 1.5 * SENIOR_RATE;   // one and a half times = 75
+    static final double JUNIOR_OVERTIME = 1.25 * JUNIOR_RATE;  // one and a quarter times = 43.75
+    static final int REGULAR_HOURS = 40;
+    static final double INCOME_TAX_RATE = 0.15;
+    static final double NHIL_RATE = 0.01;
+    static final double DISTRICT_TAX_RATE = 0.03;
+    static final String[] SENIOR_STAFF = {"John", "Rose", "Cynthia", "George", "Emmanuel", "Stephen", "Alfred"};
+
+    static boolean isSenior(String name) {
+        for (String senior : SENIOR_STAFF) {
+            if (senior.equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // I. gross pay: regular hours at the normal rate, hours above 40 at the overtime rate
+    static double grossPay(int hours, boolean senior) {
+        double rate, overtimeRate;
+        if (senior) {
+            rate = SENIOR_RATE;
+            overtimeRate = SENIOR_OVERTIME;
+        } else {
+            rate = JUNIOR_RATE;
+            overtimeRate = JUNIOR_OVERTIME;
+        }
+        int regular = Math.min(hours, REGULAR_HOURS);
+        int overtime = Math.max(hours - REGULAR_HOURS, 0);
+        return regular * rate + overtime * overtimeRate;
+    }
+
+    // 1 GHC for every child above three
+    static double getFund(int children) {
+        return Math.max(children - 3, 0) * 1.0;
+    }
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);     // a. the input stream object
+
+        double totalDeductions = 0, totalNetPay = 0;
+        int employees = 0;
+
+        System.out.printf("%-9s %-6s %5s %4s %9s %8s %6s %8s %7s %9s%n",
+                "Staff", "Level", "Hours", "Kids", "Gross", "IncTax", "NHIL", "District", "GetFund", "Net Pay");
+
+        while (input.hasNext()) {                    // read until the data runs out
+            String name = input.next();
+            int hours = input.nextInt();
+            int children = input.nextInt();
+            boolean senior = isSenior(name);
+
+            double gross = grossPay(hours, senior);
+            double incomeTax = gross * INCOME_TAX_RATE;
+            double nhil = gross * NHIL_RATE;
+            double districtTax = gross * DISTRICT_TAX_RATE;
+            double fund = getFund(children);
+            double deductions = incomeTax + nhil + districtTax + fund;
+            double net = gross - deductions;         // III. net pay
+
+            totalDeductions += deductions;           // II. running totals
+            totalNetPay += net;                      // IV.
+            employees++;
+
+            String level = "Junior";
+            if (senior) {
+                level = "Senior";
+            }
+            System.out.printf("%-9s %-6s %5d %4d %9.2f %8.2f %6.2f %8.2f %7.2f %9.2f%n",
+                    name, level, hours, children, gross, incomeTax, nhil, districtTax, fund, net);
+        }
+
+        System.out.println();                        // b. System.out is the output stream object
+        System.out.printf("Total deductions paid by all employees: GHC %.2f%n", totalDeductions);
+        System.out.printf("Total net pay paid to employees:        GHC %.2f%n", totalNetPay);
+        if (employees > 0) {
+            System.out.printf("Average net pay:                        GHC %.2f%n", totalNetPay / employees);   // V.
+        }
+    }
+}
+```
+
+### Feeding it the data
+
+`System.in` is the input stream. You can type the 15 lines (name, hours, children), but it's quicker to save them in a
+text file, `staff.txt`:
+
+```text
+John 65 3
+Rose 48 0
+Ekua 22 6
+Peter 32 5
+Ibrahim 80 10
+Isaac 12 1
+Cynthia 45 2
+James 25 2
+Kwaku 33 3
+George 67 2
+Michael 23 6
+Emmanuel 45 8
+Stephen 56 5
+Alfred 34 3
+Charles 81 6
+```
+
+and **redirect** it into the program, so the file plays the part of the keyboard:
+
+```bash
+javac Payroll.java
+java Payroll < staff.txt
+```
+
+`input.hasNext()` becomes false at the end of the file, which ends the loop. (Typing at the keyboard instead, end the
+input with Ctrl+Z then Enter on Windows, or Ctrl+D on macOS and Linux.)
+
+**Output:**
+
+```text
+Staff     Level  Hours Kids     Gross   IncTax   NHIL District GetFund   Net Pay
+John      Senior    65    3   3875.00   581.25  38.75   116.25    0.00   3138.75
+Rose      Senior    48    0   2600.00   390.00  26.00    78.00    0.00   2106.00
+Ekua      Junior    22    6    770.00   115.50   7.70    23.10    3.00    620.70
+Peter     Junior    32    5   1120.00   168.00  11.20    33.60    2.00    905.20
+Ibrahim   Junior    80   10   3150.00   472.50  31.50    94.50    7.00   2544.50
+Isaac     Junior    12    1    420.00    63.00   4.20    12.60    0.00    340.20
+Cynthia   Senior    45    2   2375.00   356.25  23.75    71.25    0.00   1923.75
+James     Junior    25    2    875.00   131.25   8.75    26.25    0.00    708.75
+Kwaku     Junior    33    3   1155.00   173.25  11.55    34.65    0.00    935.55
+George    Senior    67    2   4025.00   603.75  40.25   120.75    0.00   3260.25
+Michael   Junior    23    6    805.00   120.75   8.05    24.15    3.00    649.05
+Emmanuel  Senior    45    8   2375.00   356.25  23.75    71.25    5.00   1918.75
+Stephen   Senior    56    5   3200.00   480.00  32.00    96.00    2.00   2590.00
+Alfred    Senior    34    3   1700.00   255.00  17.00    51.00    0.00   1377.00
+Charles   Junior    81    6   3193.75   479.06  31.94    95.81    3.00   2583.94
+
+Total deductions paid by all employees: GHC 6036.36
+Total net pay paid to employees:        GHC 25602.39
+Average net pay:                        GHC 1706.83
+```
+
+John's line matches the hand calculation: gross 3875.00, net 3138.75.
+
+## How it works
+
+**Constants.** `JUNIOR_OVERTIME = 1.25 * JUNIOR_RATE` is worked out from the other constants, so if the senior rate ever
+changes, the junior and overtime rates follow automatically.
+
+**Looking up seniority.** The table has no senior/junior column, only the note listing names. `isSenior` walks the
+`SENIOR_STAFF` array and returns `true` as soon as a name matches; if the loop finishes without a match it returns
+`false`. `equalsIgnoreCase` compares text while ignoring capitals, so `john` would match too. (Remember: Strings are
+compared with `equals`, never `==`.)
+
+**The reading loop.** Each pass reads one record (three fields: `next()` for the name, `nextInt()` twice). Nothing is
+stored in arrays, because each employee's figures are printed straight away; only the totals have to survive the loop.
+
+**Running totals.** `totalDeductions` and `totalNetPay` start at 0 **before** the loop and grow by each employee's share
+**inside** it. `employees` counts the records, so the average is `totalNetPay / employees`, guarded by `if (employees > 0)`
+so an empty input can't divide by zero.
+
+**Money.** Amounts are `double` and printed with `%.2f` (two decimal places). Charles's income tax, 0.15 × 3193.75 =
+479.0625, prints as 479.06.
+
+<Callout type="mistake" title="Paying all hours at the overtime rate">
+Overtime applies only to the hours **above** 40. Ibrahim's 80 hours are 40 × 35 + 40 × 43.75 = 3150, not 80 × 43.75 = 3500.
+</Callout>
+
+<Callout type="mistake" title="Charging GetFund for exactly three children">
+The rule says **more than** three. John and Kwaku have exactly 3 children and pay nothing; Peter has 5 and pays 2 GHC.
+`Math.max(children - 3, 0)` gets every case right.
+</Callout>
+
+## Practice
+
+<Question n={1} prompt="Work out Rose's pay by hand: senior, 48 hours, no children.">
+  <Answer>Gross = 40 × 50 + 8 × 75 = 2000 + 600 = **2600**. Deductions = 390 + 26 + 78 + 0 = 494. Net = **2106.00**.</Answer>
+</Question>
+
+<Question n={2} prompt="How would you also print the total gross pay?">
+  <Answer>Add `double totalGross = 0;` before the loop, `totalGross += gross;` inside it, and print it after the loop like the other totals.</Answer>
+</Question>
+
+<Question n={3} prompt="The lab only says 'an input stream object'. How could the program read staff.txt directly, without redirection?">
+  <Answer>Use `new Scanner(new File("staff.txt"))` instead of `new Scanner(System.in)`, import `java.io.File`, and catch (or declare) `FileNotFoundException` (see the files lesson). The rest of the program is unchanged.</Answer>
+</Question>

@@ -1,0 +1,184 @@
+---
+title: "Encapsulation and information hiding"
+slug: encapsulation
+course: java
+module: oop
+order: 2
+summary: "Encapsulation bundles an object's data with the methods that use it, and hides the data behind private. Learn the four access levels, getters and setters, validation, and why someStudent.idNum = 812 doesn't compile."
+objectives:
+  - "Define encapsulation and information hiding"
+  - "Compare public, protected, default (package) and private access"
+  - "Write getters and setters, with validation in the setter"
+  - "Explain why fields are usually private and methods usually public"
+estimatedMinutes: 30
+prerequisites: ["java/oop/classes-and-objects"]
+tags: ["encapsulation", "information hiding", "private", "public", "protected", "access modifiers", "getter", "setter", "accessor", "mutator", "validation"]
+---
+
+## The idea
+
+**Encapsulation** means packaging an object's **data** and the **methods** that work on that data together in one class,
+and **hiding** the data from the outside world. Outside code can't reach into the object and change its fields directly;
+it has to go through the object's own methods.
+
+The hiding part has its own name: **information hiding**: a class's private data can be changed **only by the class's own
+methods**.
+
+Think of a bank account. You can't open the vault and change your balance; you go through the counter (deposit,
+withdraw), and the counter checks every request.
+
+## Access modifiers
+
+Java controls who can see each field, method and constructor with an **access modifier**:
+
+| Modifier | Same class | Same package | Subclass (other package) | Anywhere |
+| --- | --- | --- | --- | --- |
+| `public` | ✓ | ✓ | ✓ | ✓ |
+| `protected` | ✓ | ✓ | ✓ | ✗ |
+| (none: "default" or package access) | ✓ | ✓ | ✗ | ✗ |
+| `private` | ✓ | ✗ | ✗ | ✗ |
+
+The usual rule: **most class data fields are `private`; methods that other classes need are `public`**. A field or method
+that is `protected` can be used within its own class and in any class **extended from** that class (the inheritance
+lesson shows why that's useful).
+
+## The past-paper Student class
+
+This class is from the CSM 281 past paper (Q12):
+
+```java
+public class Student {
+    private int idNum;
+    private double gpa;
+
+    public int getIdNum() {
+        return idNum;
+    }
+
+    public double getGpa() {
+        return gpa;
+    }
+
+    public void setIdNum(int num) {
+        idNum = num;
+    }
+
+    public void setGpa(double gradePoint) {
+        gpa = gradePoint;
+    }
+}
+```
+
+The question asked whether this is a valid way to give `idNum` a value from another class:
+
+```java
+Student someStudent = new Student();
+someStudent.idNum = 812;
+```
+
+**No.** `new Student()` is fine (the class has no constructors, so Java supplies the default one), but `idNum` is
+`private`, so code outside `Student` can't name it:
+
+```text
+error: idNum has private access in Student
+        someStudent.idNum = 812;
+                   ^
+```
+
+The correct way is through the public method: `someStudent.setIdNum(812);`.
+
+## Getters and setters
+
+- A **getter** (accessor) returns a field's value: `getGpa()`. For a `boolean` field it is often named `isSomething()`.
+- A **setter** (mutator) changes a field: `setGpa(double)`.
+
+If setters just copy any value in, why not make the field public? Because a setter can **check** the value first. The
+object protects its own data:
+
+```java
+public class BankAccount {
+    private String owner;
+    private double balance;           // only BankAccount's methods can change this
+
+    public BankAccount(String owner) {
+        this.owner = owner;
+        balance = 0.0;
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Deposit must be positive");
+            return;
+        }
+        balance += amount;
+    }
+
+    public boolean withdraw(double amount) {
+        if (amount > balance) {
+            System.out.println("Insufficient funds");
+            return false;
+        }
+        balance -= amount;
+        return true;
+    }
+
+    public double getBalance() {      // read-only from outside: there is no setBalance
+        return balance;
+    }
+
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount("Ama");
+        acc.deposit(500);
+        acc.deposit(-50);
+        acc.withdraw(800);
+        acc.withdraw(120);
+        System.out.println(acc.owner + "'s balance: " + acc.getBalance());
+    }
+}
+```
+
+**Output:**
+
+```text
+Deposit must be positive
+Insufficient funds
+Ama's balance: 380.0
+```
+
+(`main` is inside `BankAccount` here, so it may use `acc.owner`. From a **different** class, `acc.owner` would be a
+compile error.)
+
+What encapsulation bought us:
+
+- The balance can never go negative or be set to nonsense, because every change passes through a method that checks it.
+- Leaving out `setBalance` makes the balance **read-only** from outside.
+- The class can change how it stores the balance later (say, in pesewas as a `long`) without breaking any code that uses
+  it, because that code only ever calls `deposit`, `withdraw` and `getBalance`.
+
+<Callout type="mistake" title="Making every field public">
+Public fields let any code set any value: a negative age, a GPA of 9. You lose control of your object's state, and
+examiners take marks off for it. Keep fields `private` and expose only the methods that are needed.
+</Callout>
+
+## Summary
+
+- **Encapsulation**: data and its methods in one class, with the data hidden. **Information hiding**: private data can be
+  changed only by the class's own methods.
+- Access: `public` everywhere; `protected` class, package and subclasses; default (none) the package; `private` only the
+  class.
+- Fields `private`, needed methods `public`. Getters read, setters change (and can validate).
+- `obj.privateField = …` from another class gives *has private access*.
+
+## Practice
+
+<Question n={1} prompt="What is the concept of allowing a class's private data to be changed only by the class's own methods called?">
+  <Answer>**Information hiding** (part of encapsulation).</Answer>
+</Question>
+
+<Question n={2} prompt="Write a setter for a private int age field that rejects values below 0 or above 120.">
+  <Answer>`public void setAge(int a) { if (a >= 0 && a <= 120) age = a; else System.out.println("Invalid age"); }`</Answer>
+</Question>
+
+<Question n={3} prompt="A field is declared protected in class Animal. Where can it be used?">
+  <Answer>Inside `Animal`, in any class in the same package, and in any subclass of `Animal` (even in another package).</Answer>
+</Question>

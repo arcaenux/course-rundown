@@ -60,6 +60,8 @@
   --tint-comms-bg: #f1e9fd;
   --tint-chip: #a16207;
   --tint-chip-bg: #fbefc4;
+  --tint-java: #b91c1c;
+  --tint-java-bg: #fde8e4;
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -128,6 +130,8 @@
   --tint-comms-bg: rgb(196 181 253 / 0.12);
   --tint-chip: #fcd34d;
   --tint-chip-bg: rgb(252 211 77 / 0.12);
+  --tint-java: #fca5a5;
+  --tint-java-bg: rgb(252 165 165 / 0.12);
 
   --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.02);
   --shadow-md: 0 12px 28px rgb(0 0 0 / 0.35);
@@ -346,4 +350,5 @@ textarea {
   [data-tint="stats"] { --tint: var(--tint-stats); --tint-bg: var(--tint-stats-bg); }
   [data-tint="comms"] { --tint: var(--tint-comms); --tint-bg: var(--tint-comms-bg); }
   [data-tint="chip"] { --tint: var(--tint-chip); --tint-bg: var(--tint-chip-bg); }
+  [data-tint="java"] { --tint: var(--tint-java); --tint-bg: var(--tint-java-bg); }
 }
