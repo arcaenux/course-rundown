@@ -28,6 +28,35 @@ export type FsNode = {
   children?: Record<string, FsNode>;
 };
 
+import {
+  CORES,
+  PACKAGES,
+  PREINSTALLED,
+  SHELL_PID,
+  cmdApt,
+  cmdBg,
+  cmdDf,
+  cmdFg,
+  cmdFree,
+  cmdJobs,
+  cmdKill,
+  cmdKillall,
+  cmdLsblk,
+  cmdPgrep,
+  cmdPs,
+  cmdPstree,
+  cmdRenice,
+  cmdTop,
+  cmdUptime,
+  cowsay,
+  foregroundSignal,
+  initialProcs,
+  packageFor,
+  parseNice,
+  startProcess,
+  type Proc,
+} from "./system";
+
 export type User = { name: string; uid: number; gid: number; comment: string; home: string; shell: string };
 export type Group = { name: string; gid: number; members: string[] };
 export type Session = { user: string; groups: number[]; cwd: string; prevCwd: string };
@@ -44,7 +73,24 @@ export type ShellState = {
   lastStatus: number;
   history: string[];
   hostname: string;
+  /** Running processes (see lib/linux/system.ts). */
+  procs: Proc[];
+  nextPid: number;
+  /** PID of the job holding the terminal (sleep in the foreground), if any. */
+  fg?: number;
+  /** Installed packages that add commands (apt install). */
+  packages: string[];
+  aptUpdated?: boolean;
+  /** Things lab checks look for that leave no other trace: "bang" (!! was used), "save:PATH" (nano saved a file). */
+  events?: string[];
+  /** Keyboard shortcuts used in the terminal (Tab, Up, Ctrl+R…), recorded by the terminal for lab checks. */
+  keys?: string[];
+  /** Set by nano for the terminal to open its editor; run() moves it into the result. */
+  editRequest?: EditRequest;
 };
+
+/** What the terminal needs to open nano on a file. */
+export type EditRequest = { path: string; display: string; content: string; asRoot: boolean; note?: string };
 
 export type Seg = { t: string; c?: "dir" | "exe" | "err" | "dim" | "ok" | "sticky" | "suid" };
 export type OutLine = Seg[];
@@ -55,10 +101,14 @@ export type RunResult = {
   /** The command reads from the keyboard (e.g. `cat > notes.txt`): ask for input, then run again with `stdin`. */
   needsInput?: boolean;
   clear?: boolean;
+  /** A job now holds the terminal (e.g. `sleep 60`): show it until Ctrl+C, Ctrl+Z or it finishes. */
+  foreground?: { pid: number; cmd: string; seconds: number };
+  /** nano was started: open the editor. */
+  edit?: EditRequest;
 };
 
 type CmdResult = { out: string; err: string; code: number; rich?: OutLine[] };
-type Ctx = { state: ShellState; stdin: string | null; asRoot?: boolean };
+type Ctx = { state: ShellState; stdin: string | null; asRoot?: boolean; bg?: boolean; nice?: number };
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -285,6 +335,8 @@ const BINARIES = [
   "wc", "less", "man", "info", "chmod", "chown", "chgrp", "id", "whoami", "groups", "getent", "sudo", "su", "useradd", "adduser",
   "usermod", "userdel", "deluser", "groupadd", "groupdel", "gpasswd", "passwd", "date", "uname", "hostname", "who", "users", "tree",
   "stat", "env", "printenv", "which", "umask", "lsb_release", "clear", "history", "sed", "cut", "tr",
+  "sleep", "ps", "pstree", "top", "kill", "killall", "pkill", "pgrep", "free", "uptime", "nproc", "nice", "renice",
+  "apt", "apt-get", "df", "du", "lsblk", "nano", "more", "rmdir",
 ];
 
 const OS_RELEASE = `PRETTY_NAME="Ubuntu 24.04.1 LTS"
@@ -482,6 +534,9 @@ export function createShell(opts: ShellOptions = {}): ShellState {
     lastStatus: 0,
     history: [],
     hostname: opts.hostname ?? "ubuntu-lab",
+    procs: initialProcs(),
+    nextPid: 1601,
+    packages: [...PREINSTALLED],
   };
   syncAccountFiles(s);
   s.sessions.push({ user: "root", groups: [0], cwd: "/root", prevCwd: "/root" });
@@ -642,8 +697,9 @@ function tokenize(line: string): Tok[] | string {
 
 function expandVars(ctx: Ctx, text: string): string {
   const s = ctx.state;
-  return text.replace(/\$(\?|\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)/g, (_, name: string) => {
+  return text.replace(/\$(\?|\$|\{[A-Za-z_][A-Za-z0-9_]*\}|[A-Za-z_][A-Za-z0-9_]*)/g, (_, name: string) => {
     if (name === "?") return String(s.lastStatus);
+    if (name === "$") return String(SHELL_PID);
     const n = name.startsWith("{") ? name.slice(1, -1) : name;
     return getVar(s, n);
   });
@@ -838,7 +894,7 @@ function expandWordParts(ctx: Ctx, w: Word): string[] {
 
 type Redir = { op: string; target: Word };
 type Simple = { words: Word[]; redirs: Redir[] };
-type Pipeline = { cmds: Simple[]; next?: "&&" | "||" | ";" };
+type Pipeline = { cmds: Simple[]; next?: "&&" | "||" | ";"; bg?: boolean };
 
 function parse(toks: Tok[]): Pipeline[] | string {
   const lines: Pipeline[] = [];
@@ -856,6 +912,7 @@ function parse(toks: Tok[]): Pipeline[] | string {
       cmd = { words: [], redirs: [] };
       if (t.op !== "|") {
         pipe.next = t.op === "&" ? ";" : (t.op as Pipeline["next"]);
+        if (t.op === "&") pipe.bg = true;
         lines.push(pipe);
         pipe = { cmds: [] };
       }
@@ -905,8 +962,17 @@ function wantsKeyboard(toks: Tok[]): boolean {
 
 export function run(state: ShellState, line: string, opts: { stdin?: string } = {}): RunResult {
   const s = clone(state);
-  const trimmed = line.trim();
+  let trimmed = line.trim();
   if (!trimmed) return { state: s, lines: [] };
+  // History expansion: !! is the previous command (bash prints the expanded line).
+  let echoed: OutLine | null = null;
+  if (trimmed.includes("!!") && opts.stdin === undefined) {
+    const prev = s.history[s.history.length - 1];
+    if (!prev) return { state: s, lines: [[{ t: "bash: !!: event not found", c: "err" }]] };
+    trimmed = trimmed.replace(/!!/g, prev);
+    echoed = [{ t: trimmed }];
+    s.events = [...(s.events ?? []), "bang"];
+  }
   s.history.push(trimmed);
   const toks = tokenize(trimmed);
   if (typeof toks === "string") {
@@ -919,10 +985,40 @@ export function run(state: ShellState, line: string, opts: { stdin?: string } = 
   }
   if (/^clear\s*$/.test(trimmed)) return { state: s, lines: [], clear: true };
   const ctx: Ctx = { state: s, stdin: opts.stdin ?? null };
-  const r = runLine(ctx, trimmed, false, toks);
+  const before = s.fg;
+  const r = runLine(ctx, trimmed, false, echoed ? undefined : toks);
   const lines: OutLine[] = [];
+  if (echoed) lines.push(echoed);
   if (r.rich) lines.push(...r.rich);
-  return { state: ctx.state, lines };
+  const res: RunResult = { state: ctx.state, lines };
+  if (ctx.state.editRequest) {
+    res.edit = ctx.state.editRequest;
+    delete ctx.state.editRequest;
+  }
+  const fg = ctx.state.fg;
+  if (fg && fg !== before) {
+    const p = ctx.state.procs.find((x) => x.pid === fg)!;
+    const m = /sleep\s+(\d+(?:\.\d+)?)([smhd]?)/.exec(p.cmd);
+    const secs = m ? Number(m[1]) * ({ s: 1, m: 60, h: 3600, d: 86400 } as Record<string, number>)[m[2] || "s"] : 0;
+    res.foreground = { pid: fg, cmd: p.line ?? p.cmd, seconds: secs };
+  }
+  return res;
+}
+
+/** Ctrl+C (INT) or Ctrl+Z (TSTP) for the job holding the terminal, or DONE when it finishes by itself. */
+export function signalForeground(state: ShellState, sig: "INT" | "TSTP" | "DONE"): RunResult {
+  const s = clone(state);
+  const lines = foregroundSignal(s, sig).map((t): OutLine => [{ t }]);
+  return { state: s, lines };
+}
+
+/** nano's Write Out: saves `content` to `path` with the editing user's permissions. */
+export function saveFile(state: ShellState, path: string, content: string, asRoot: boolean): { state: ShellState; error: string | null } {
+  const s = clone(state);
+  const e = writeFile({ state: s, stdin: null, asRoot }, path, content, false);
+  if (e) return { state, error: e };
+  s.events = [...(s.events ?? []), `save:${path}`];
+  return { state: s, error: null };
 }
 
 /** Runs a full command line. When `capture` is true (for $(...)), stdout is returned instead of printed. */
@@ -945,7 +1041,22 @@ function runLine(ctx: Ctx, line: string, capture: boolean, pre?: Tok[]): CmdResu
     else skip = false;
     prevNext = p.next;
     if (skip) continue;
+    const first = p.cmds[0]?.words[0]?.map((x) => ("text" in x ? x.text : "")).join("") ?? "";
+    const generic = !!p.bg && !["sleep", "nice", "sudo"].includes(first);
+    let jobNo = 0;
+    if (generic) {
+      const used = new Set(ctx.state.procs.filter((x) => x.job !== undefined).map((x) => x.job));
+      jobNo = 1;
+      while (used.has(jobNo)) jobNo++;
+      rich.push([{ t: `[${jobNo}] ${ctx.state.nextPid++}` }]);
+    }
+    ctx.bg = !!p.bg && !generic;
     const r = runPipeline(ctx, p, capture);
+    ctx.bg = false;
+    if (generic) {
+      const text = p.cmds.map((c) => c.words.map((w) => w.map((x) => ("text" in x ? x.text : `$(${x.subst})`)).join("")).join(" ")).join(" | ");
+      r.rich = [...(r.rich ?? []), [{ t: `[${jobNo}]+  ${(r.code === 0 ? "Done" : `Exit ${r.code}`).padEnd(22)}  ${text}` }]];
+    }
     status = r.code;
     ctx.state.lastStatus = status;
     out += r.out;
@@ -1128,8 +1239,10 @@ function colour(node: FsNode): Seg["c"] {
   return undefined;
 }
 
+const LS_LONG: Record<string, string> = { "--all": "-a", "--almost-all": "-A", "--human-readable": "-h", "--directory": "-d", "--reverse": "-r" };
+
 function cmdLs(ctx: Ctx, argv: string[], tty: boolean): CmdResult {
-  const { flags: f, args } = flags(argv);
+  const { flags: f, args } = flags(argv.map((a) => LS_LONG[a] ?? a));
   const long = f.has("l");
   const all = f.has("a") || f.has("A");
   const dirOnly = f.has("d");
@@ -1290,6 +1403,7 @@ function cmdRm(ctx: Ctx, argv: string[], rmdir = false): CmdResult {
   if (!args.length) return fail(`${name}: missing operand`);
   const recursive = f.has("r") || f.has("R");
   const errs: string[] = [];
+  const asked: string[] = [];
   for (const a of args) {
     const r = resolve(ctx, a);
     if (!r.node) {
@@ -1315,6 +1429,10 @@ function cmdRm(ctx: Ctx, argv: string[], rmdir = false): CmdResult {
       errs.push(`rm: cannot remove '${a}': ${r.parent.mode & S_ISVTX ? "Operation not permitted" : "Permission denied"}`);
       continue;
     }
+    if (f.has("i") && !f.has("f")) {
+      const kind = r.node.type === "dir" ? "directory" : r.node.content ? "regular file" : "regular empty file";
+      asked.push(`rm: remove ${kind} '${a}'? y   (the practice shell answers y for you)`);
+    }
     if (r.node.type === "dir") {
       // Contents must be removable too.
       const blocked = (d: FsNode): boolean =>
@@ -1327,7 +1445,7 @@ function cmdRm(ctx: Ctx, argv: string[], rmdir = false): CmdResult {
     }
     delete r.parent.children![r.name];
   }
-  return { out: "", err: errs.join("\n"), code: errs.length ? 1 : 0 };
+  return { out: fromLines(asked), err: errs.join("\n"), code: errs.length ? 1 : 0 };
 }
 
 function copyTree(ctx: Ctx, node: FsNode, parent: FsNode): FsNode {
@@ -1348,6 +1466,7 @@ function cmdCpMv(ctx: Ctx, argv: string[], move: boolean): CmdResult {
   const destIsDir = d.node?.type === "dir";
   if (sources.length > 1 && !destIsDir) return fail(`${name}: target '${dest}' is not a directory`);
   const errs: string[] = [];
+  const asked: string[] = [];
   for (const src of sources) {
     const r = resolve(ctx, src);
     if (!r.node) {
@@ -1394,12 +1513,13 @@ function cmdCpMv(ctx: Ctx, argv: string[], move: boolean): CmdResult {
           errs.push(`cp: cannot create regular file '${dest}': Permission denied`);
           continue;
         }
+        if (f.has("i")) asked.push(`cp: overwrite '${dest}'? y   (the practice shell answers y for you)`);
         existing.content = r.node.content;
         existing.mtime = ++ctx.state.clock;
       } else parent.children![base] = copyTree(ctx, r.node, parent);
     }
   }
-  return { out: "", err: errs.join("\n"), code: errs.length ? 1 : 0 };
+  return { out: fromLines(asked), err: errs.join("\n"), code: errs.length ? 1 : 0 };
 }
 
 function cmdCat(ctx: Ctx, argv: string[], stdin: string | null, name = "cat"): CmdResult {
@@ -1823,6 +1943,7 @@ function cmdUseradd(ctx: Ctx, argv: string[]): CmdResult {
   const { flags: f, args, values } = flags(argv, ["s", "g", "G", "c", "d"]);
   if (!args[0]) return fail("Usage: useradd [options] LOGIN", 2);
   const e = addUser(ctx, args[0], { home: f.has("m"), shell: values.s, group: values.g, extra: values.G?.split(",").filter(Boolean), comment: values.c });
+  if (e && e.startsWith("invalid user name")) return fail(`useradd: ${e}: use --badname to ignore`, 3);
   return e ? fail(`useradd: ${e}`, 9) : ok();
 }
 
@@ -1843,6 +1964,10 @@ function cmdAdduser(ctx: Ctx, argv: string[]): CmdResult {
   const name = args[0];
   if (!name) return fail("fatal: Only one or two names allowed.");
   const e = addUser(ctx, name, { home: true, shell: "/bin/bash", extra: ["users"] });
+  if (e && e.startsWith("invalid user name"))
+    return fail(
+      "fatal: Please enter a username matching the regular expression\nconfigured via the NAME_REGEX configuration variable.  Use the `--allow-bad-names' option to\nrelax this check or reconfigure NAME_REGEX in configuration.\n(Linux user names are lower case: try sudo adduser " + name.toLowerCase() + ")"
+    );
   if (e) return fail(`fatal: ${e.replace(/^user '(.*)' already exists$/, "The user `$1' already exists.")}`);
   const u = userByName(ctx.state, name)!;
   return ok(
@@ -2023,7 +2148,7 @@ function cmdSudo(ctx: Ctx, argv: string[], stdin: string | null, tty: boolean): 
     return ok();
   }
   if (!argv.length) return fail("usage: sudo -h | -K | -k | -V\nusage: sudo [-u user] command", 1);
-  const inner: Ctx = { state: s, stdin, asRoot: true };
+  const inner: Ctx = { state: s, stdin, asRoot: true, bg: ctx.bg, nice: ctx.nice };
   return exec(inner, argv, stdin, tty);
 }
 
@@ -2081,7 +2206,6 @@ const MAN: Record<string, string> = {
   wc: "wc - print newline, word, and byte counts\n  -l lines  -w words  -c bytes",
   chmod: "chmod - change file mode bits\n  chmod 754 file   chmod u+x,g-w file   chmod -R 750 dir   chmod 2770 dir (SGID)",
   chown: "chown - change file owner and group\n  chown user file   chown user:group file   chown -R user:group dir",
-  chgrp: "chgrp - change group ownership",
   id: "id - print real and effective user and group IDs",
   sudo: "sudo - execute a command as another user (normally root)\n  -l  list your privileges   -i  start a root login shell",
   useradd: "useradd - create a new user (low level)\n  -m create home   -s SHELL   -g GROUP   -G GROUP1,GROUP2",
@@ -2090,11 +2214,67 @@ const MAN: Record<string, string> = {
   groupadd: "groupadd - create a new group",
   umask: "umask - set the file mode creation mask (e.g. 0022 removes group and others write)",
   man: "man - an interface to the system reference manuals\n  Sections: 1 user commands, 5 file formats, 8 system administration",
+  info: "info - read Info documents (longer, linked documentation; try info coreutils)",
+  coreutils: "coreutils - the GNU core utilities: ls, cp, mv, rm, mkdir, cat, head, tail, sort, uniq, wc, cut, tr, chmod, chown and more",
+  touch: "touch - change file timestamps; creates the file if it does not exist",
+  rmdir: "rmdir - remove empty directories",
+  echo: "echo - display a line of text",
+  uniq: "uniq - report or omit repeated lines (only adjacent ones; sort first)\n  -c  prefix lines by the number of occurrences",
+  cut: "cut - remove sections from each line of files\n  -d DELIM  field delimiter   -f LIST  select fields   -c LIST  select characters",
+  tr: "tr - translate or delete characters\n  tr a-z A-Z   tr -d CHARS",
+  groups: "groups - print the groups a user is in",
+  getent: "getent - get entries from administrative databases\n  getent passwd USER   getent group GROUP",
+  userdel: "userdel - delete a user account\n  -r  remove the home directory and mail spool",
+  deluser: "deluser - remove a user (friendly front end)\n  --remove-home  also delete the home directory",
+  groupdel: "groupdel - delete a group",
+  gpasswd: "gpasswd - administer /etc/group\n  -a USER  add a member   -d USER  remove a member",
+  passwd: "passwd - change user password",
+  su: "su - run a command with a substitute user and group ID\n  su - USER  start a login shell as USER",
+  tree: "tree - list contents of directories in a tree-like format\n  -a  include hidden files   -d  directories only   -L N  max depth",
+  whoami: "whoami - print effective user name",
+  who: "who - show who is logged on",
+  history: "history - display the command history (!! repeats the last command)",
+  ps: "ps - report a snapshot of the current processes\n  ps aux (BSD: all processes, with %CPU %MEM STAT)   ps -ef (all, with PPID)\n  ps -eo pid,ppid,user,stat,%cpu,%mem,comm   ps -p PID   ps -ef --forest   --sort=-%cpu",
+  pstree: "pstree - display a tree of processes\n  -p  show PIDs",
+  pgrep: "pgrep - look up processes by name\n  -l  show names   -a  show full command lines   -u USER",
+  top: "top - display Linux processes, refreshed live\n  Keys: q quit   P sort by CPU   M sort by memory   k kill   r renice",
+  htop: "htop - interactive process viewer (install with sudo apt install htop)",
+  kill: "kill - send a signal to a process\n  kill PID (SIGTERM, 15)   kill -9 PID / kill -KILL PID (SIGKILL)   kill -STOP PID   kill -CONT PID   kill %1   kill -l",
+  killall: "killall - kill processes by name",
+  jobs: "jobs - list this shell's jobs (a shell builtin; see also fg, bg)",
+  sleep: "sleep - delay for a specified amount of time\n  sleep 30   sleep 2m",
+  free: "free - display amount of free and used memory\n  -h  human-readable   -m  mebibytes",
+  uptime: "uptime - tell how long the system has been running, with the 1, 5 and 15 minute load averages\n  -p  pretty format",
+  nice: "nice - run a program with modified scheduling priority\n  nice -n 10 COMMAND (niceness -20 highest to 19 lowest; only root may go below 0)",
+  renice: "renice - alter priority of running processes\n  renice -n 5 -p PID",
+  apt: "apt - command-line interface for the package manager\n  update  refresh package lists   upgrade   install PKG   remove PKG   purge PKG   search WORD   show PKG   list --installed",
+  nano: "nano - Nano's ANOther text editor\n  ^O write out (save)   ^X exit   ^K cut line   ^U paste   ^G help",
+  df: "df - report file system space usage\n  -h  human-readable",
+  du: "du - estimate file space usage\n  -s  summary only   -h  human-readable   -a  all files",
+  lsblk: "lsblk - list block devices",
+  uname: "uname - print system information\n  -a  all   -r  kernel release   -m  machine",
+  lsb_release: "lsb_release - print distribution information\n  -a  all",
+  date: "date - print or set the system date and time",
+  chgrp: "chgrp - change group ownership\n  chgrp GROUP FILE   chgrp -R GROUP DIR",
+};
+
+/** Section 5 pages: file formats. */
+const MAN5: Record<string, string> = {
+  passwd: "passwd - the password file /etc/passwd\n  name:password:UID:GID:comment:home:shell (password is x: the hash is in /etc/shadow)",
+  group: "group - the group file /etc/group\n  group_name:password:GID:user_list",
+  shadow: "shadow - shadowed password file /etc/shadow\n  name:hash:last change:min:max:warn:inactive:expire:reserved",
+  fstab: "fstab - static information about the filesystems\n  device  mount point  type  options  dump  pass",
 };
 
 function cmdMan(argv: string[]): CmdResult {
   const page = argv.filter((a) => !/^\d$/.test(a))[0];
   if (!page) return fail("What manual page do you want?\nFor example, try 'man man'.");
+  const section = argv.find((a) => /^\d$/.test(a));
+  if (section === "5") {
+    const t5 = MAN5[page];
+    if (!t5) return fail(`No manual entry for ${page} in section 5`, 16);
+    return ok(`${page.toUpperCase()}(5)                 File Formats Manual                 ${page.toUpperCase()}(5)\n\nNAME\n  ${t5}\n`);
+  }
   const text = MAN[page];
   if (!text) return fail(`No manual entry for ${page}`, 16);
   return ok(`${page.toUpperCase()}(1)                 User Commands                 ${page.toUpperCase()}(1)\n\nNAME\n  ${text}\n\n(This lab shows a short summary; the real page is longer. Press q to quit in a real terminal.)\n`);
@@ -2194,6 +2374,73 @@ function cmdTr(argv: string[], stdin: string | null): CmdResult {
   const a = expand(argv[0] ?? ""),
     b = expand(argv[1] ?? "");
   return ok([...text].map((c) => (a.includes(c) ? b[Math.min(a.indexOf(c), b.length - 1)] ?? c : c)).join(""));
+}
+
+function notInstalled(cmd: string): CmdResult {
+  const pkg = packageFor(cmd) ?? cmd;
+  return fail(`Command '${cmd}' not found, but can be installed with:\n\nsudo apt install ${pkg}`, 127);
+}
+
+function cmdNano(ctx: Ctx, argv: string[]): CmdResult {
+  const s = ctx.state;
+  const file = argv.find((a) => !a.startsWith("-") && !a.startsWith("+"));
+  if (!file) return fail("nano: give a file name to edit, for example: nano notes.txt");
+  const target = file.startsWith("~") ? currentUser(s).home + file.slice(1) : file;
+  const abs = joinPath(splitPath(session(s).cwd, target));
+  const r = resolve(ctx, target);
+  const asRoot = !!ctx.asRoot || currentUser(s).uid === 0;
+  if (r.node?.type === "dir") return fail(`nano: ${file}: Is a directory`);
+  let content = "";
+  let note = "[ New File ]";
+  if (r.error === "EACCES") note = `[ Error reading ${file}: Permission denied ]`;
+  else if (r.node) {
+    if (!can(s, r.node, R, ctx.asRoot)) note = `[ Error reading ${file}: Permission denied ]`;
+    else {
+      content = r.node.content ?? "";
+      const n = toLines(content).length;
+      note = `[ Read ${n} line${n === 1 ? "" : "s"} ]`;
+    }
+  } else if (!r.parent) note = `[ Directory '${target.split("/").slice(0, -1).join("/")}' does not exist ]`;
+  s.editRequest = { path: abs, display: file, content, asRoot, note };
+  return ok();
+}
+
+function cmdDu(ctx: Ctx, argv: string[]): CmdResult {
+  const { flags: f, args } = flags(argv, ["d"]);
+  const human = f.has("h");
+  const summary = f.has("s");
+  const all = f.has("a");
+  const out: string[] = [];
+  const errs: string[] = [];
+  const fmt = (kb: number) => {
+    if (!human) return String(kb);
+    if (kb === 0) return "0";
+    if (kb < 10) return kb.toFixed(1) + "K";
+    if (kb < 1024) return kb + "K";
+    return (kb / 1024).toFixed(1) + "M";
+  };
+  const walk = (node: FsNode, path: string, top: boolean): number => {
+    if (node.type === "file") {
+      const kb = Math.ceil(size(node) / 4096) * 4;
+      if (all && !summary && !top) out.push(`${fmt(kb)}\t${path}`);
+      return kb;
+    }
+    let kb = 4;
+    if (!can(ctx.state, node, R, ctx.asRoot) || !can(ctx.state, node, X, ctx.asRoot)) errs.push(`du: cannot read directory '${path}': Permission denied`);
+    else for (const k of Object.keys(node.children!).sort()) kb += walk(node.children![k], path === "/" ? `/${k}` : `${path}/${k}`, false);
+    if (!summary || top) out.push(`${fmt(kb)}\t${path}`);
+    return kb;
+  };
+  for (const t of args.length ? args : ["."]) {
+    const r = resolve(ctx, t);
+    if (!r.node) {
+      errs.push(`du: cannot access '${t}': ${ERR_TEXT[r.error ?? "ENOENT"]}`);
+      continue;
+    }
+    const kb = walk(r.node, t, true);
+    if (r.node.type === "file" && !out.some((l) => l.endsWith(`\t${t}`))) out.push(`${fmt(kb)}\t${t}`);
+  }
+  return { out: fromLines(out), err: errs.join("\n"), code: errs.length ? 1 : 0 };
 }
 
 const SIMPLE: Record<string, (ctx: Ctx) => string> = {
@@ -2324,11 +2571,77 @@ function exec(ctx: Ctx, argv: string[], stdin: string | null, tty: boolean): Cmd
     case "info":
       return cmdMan(args);
     case "tree":
+      if (!s.packages.includes("tree")) return notInstalled(cmd);
       return cmdTree(ctx, args);
     case "stat":
       return cmdStat(ctx, args);
     case "uname":
       return cmdUname(args);
+    case "sleep": {
+      const n = args[0];
+      if (!n) return fail("sleep: missing operand\nTry 'sleep --help' for more information.");
+      if (!/^\d+(\.\d+)?[smhd]?$/.test(n)) return fail(`sleep: invalid time interval '${n}'\nTry 'sleep --help' for more information.`);
+      return startProcess(s, argv.join(" "), !!ctx.bg, ctx.nice ?? 0, !!ctx.asRoot);
+    }
+    case "jobs":
+      return cmdJobs(s, args);
+    case "fg":
+      return cmdFg(s, args);
+    case "bg":
+      return cmdBg(s, args);
+    case "kill":
+      return cmdKill(s, args, !!ctx.asRoot);
+    case "killall":
+    case "pkill":
+      return cmdKillall(s, args, !!ctx.asRoot, cmd);
+    case "pgrep":
+      return cmdPgrep(s, args);
+    case "ps":
+      return cmdPs(s, args);
+    case "pstree":
+      return cmdPstree(s, args);
+    case "top":
+      return cmdTop(s, false);
+    case "htop":
+      if (!s.packages.includes("htop")) return notInstalled(cmd);
+      return cmdTop(s, true);
+    case "free":
+      return cmdFree(args);
+    case "uptime":
+      return cmdUptime(s, args);
+    case "nproc":
+      return ok(`${CORES}\n`);
+    case "nice": {
+      if (!args.length) return ok(`${ctx.nice ?? 0}\n`);
+      const r = parseNice(args);
+      if ("error" in r) return fail(r.error, 125);
+      let n = r.nice;
+      let warn = "";
+      if (n < 0 && effUid(ctx) !== 0) {
+        warn = "nice: cannot set niceness: Permission denied";
+        n = 0;
+      }
+      if (!r.rest.length) return ok(`${n}\n`);
+      const res = exec({ ...ctx, nice: n }, r.rest, stdin, tty);
+      return { ...res, err: [warn, res.err].filter(Boolean).join("\n") };
+    }
+    case "renice":
+      return cmdRenice(s, args, !!ctx.asRoot);
+    case "apt":
+    case "apt-get":
+      return cmdApt(s, args, !!ctx.asRoot, cmd);
+    case "df":
+      return cmdDf(args);
+    case "du":
+      return cmdDu(ctx, args);
+    case "lsblk":
+      return cmdLsblk();
+    case "nano":
+      if (!s.packages.includes("nano")) return notInstalled(cmd);
+      return cmdNano(ctx, args);
+    case "cowsay":
+      if (!s.packages.includes("cowsay")) return notInstalled(cmd);
+      return ok(cowsay(args.join(" ")));
     case "export":
       for (const a of args) {
         const k = a.indexOf("=");
@@ -2344,9 +2657,12 @@ function exec(ctx: Ctx, argv: string[], stdin: string | null, tty: boolean): Cmd
       if (args[0]) return ok(getVar(s, args[0]) ? getVar(s, args[0]) + "\n" : "");
       return ok(fromLines([...names.map((n) => `${n}=${getVar(s, n)}`), ...Object.entries(s.vars).map(([k, v]) => `${k}=${v}`)]));
     }
-    case "which":
-    case "type": {
-      const found = args.filter((a) => BINARIES.includes(a) || a === "passwd");
+    case "type":
+      if (args[0] && ["cd", "export", "exit", "jobs", "fg", "bg", "kill", "history", "umask", "echo", "pwd", "unset", "type"].includes(args[0])) return ok(`${args[0]} is a shell builtin\n`);
+    // falls through
+    case "which": {
+      const installedBins = s.packages.flatMap((p) => PACKAGES[p]?.bins ?? []);
+      const found = args.filter((a) => (BINARIES.includes(a) && (!packageFor(a) || installedBins.includes(a))) || installedBins.includes(a) || a === "passwd");
       const lines = found.map((a) => (cmd === "type" ? `${a} is /usr/bin/${a}` : `/usr/bin/${a}`));
       return { out: fromLines(lines), err: "", code: found.length === args.length ? 0 : 1 };
     }
@@ -2372,6 +2688,7 @@ function exec(ctx: Ctx, argv: string[], stdin: string | null, tty: boolean): Cmd
         }
         return ok(out);
       }
+      if (packageFor(cmd)) return notInstalled(cmd);
       if (BINARIES.includes(cmd)) return fail(`${cmd}: not available in this practice shell (it works on a real Ubuntu machine)`, 127);
       return fail(`${cmd}: command not found`, 127);
   }

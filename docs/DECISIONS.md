@@ -135,3 +135,16 @@ FHS tree, a glob tester, a pipeline visualiser, field decoders (passwd, shadow, 
 calculator, a process and signal simulator, and an Open Source Definition checker. The past questions are the 27
 readable ones from four photos of older Linux papers that were mixed into the electronics PDF. The questions that were
 unreadable are listed on the page.
+
+### D26. CSM 255 practice room
+
+`/courses/open-source-os/practice/practice-room` puts the exam syllabus in one place, in four parts. **Terminal
+missions** (`lib/linux/practiceRoom.ts`) are 15 task lists for the practice terminal that use every command in the
+slides with its options, checked from the shell's history and state. The shell gained a process table, job control,
+signals, `nice`, `apt`, `df`/`du`, `!!`, a small nano editor, and keyboard-shortcut tracking (`lib/linux/system.ts`,
+`components/linux/NanoEditor.tsx`). **Exam drills** (`lib/linux/drills.ts`) are 165 multiple-choice and
+fill-in-the-blank questions in the lecturer's style, including the adduser-vs-useradd example from the exam guide. A
+**shortcut trainer** (`lib/linux/shortcuts.ts`) covers standard Ubuntu 24.04 shortcuts only: the lecturer's own Keyboard
+Shortcuts deck was not provided, and the page says so. A **coverage map** (`lib/linux/roomCoverage.ts`) links 240
+concepts to where each is practised. Progress is kept in localStorage. Unit tests play a worked solution through every
+mission, and check that no task ticks before anything is typed and that every concept has a source.
