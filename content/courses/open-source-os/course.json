@@ -18,6 +18,7 @@
     { "slug": "scripting", "title": "Bash scripting, virtualization and containers", "summary": "Week 10: variables, conditions, loops, functions and parameters; automation and script safety; virtual machines, containers and the cloud." }
   ],
   "practice": [
+    { "slug": "practice-room", "title": "Practice room", "description": "Terminal missions covering every command and option, exam drills (multiple choice and fill in the blank), a keyboard-shortcut trainer and a coverage map of every concept." },
     { "slug": "past-questions", "title": "Past questions", "description": "27 multiple-choice questions from older Linux papers, with every answer explained." },
     { "slug": "lab-challenges", "title": "Lab challenges", "description": "Seven practicals in the practice terminal, checked automatically: system information, navigation, files, text processing, permissions, the Lesson 4 challenge and a first script." }
   ]

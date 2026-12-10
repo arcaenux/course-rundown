@@ -9,6 +9,8 @@ export type LabTask = {
   text: string;
   hint: string;
   check: (s: ShellState) => boolean;
+  /** Concepts this task practises (ids from lib/linux/practiceRoom.ts), for the practice room's coverage map. */
+  concepts?: string[];
 };
 
 export type Lab = {

@@ -188,3 +188,23 @@ test("the Linux past questions can be answered", async ({ page }) => {
   await page.getByRole("button", { name: /GNU's Not Unix/ }).click();
   await expect(page.getByText("Correct!")).toBeVisible();
 });
+
+test("the Linux practice room ticks missions, marks drills and remembers progress", async ({ page }) => {
+  await page.goto("/courses/open-source-os/practice/practice-room");
+  const term = page.getByRole("figure", { name: /practice Ubuntu terminal/ });
+  const input = term.getByRole("textbox", { name: "Command" });
+  await input.fill("uname -r");
+  await input.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Missions" })).toContainText("1/9");
+
+  await page.getByRole("tab", { name: "Exam drills" }).click();
+  await page.getByRole("button", { name: "Fill in the blank" }).click();
+  await page.getByRole("textbox", { name: "Your answer" }).fill("Instructions.");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status")).toContainText("Correct.");
+
+  await page.reload();
+  await expect(page.getByText("Concepts covered").locator("..")).toContainText(/[1-9]\d* \/ \d+/);
+  await page.getByRole("tab", { name: "Coverage map" }).click();
+  await expect(page.getByRole("heading", { name: "Users & groups" })).toBeVisible();
+});
