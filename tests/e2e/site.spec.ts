@@ -147,17 +147,17 @@ test("the SQL playground runs a query", async ({ page }) => {
   await expect(page.locator(".sp-error")).toHaveCount(0);
 });
 
-test("database diagrams draw: Mermaid and the ER explorer", async ({ page }) => {
-  await page.goto("/courses/database/relational-model/relational-constraints");
-  const mermaid = page.locator("figure", { hasText: "COMPANY relational schema" });
-  await mermaid.scrollIntoViewIfNeeded();
-  await expect(mermaid.locator("svg").first()).toBeVisible({ timeout: 15_000 });
-  await expect(mermaid.getByRole("button", { name: /Replay/ })).toBeVisible();
-
+test("the ER explorer builds, explains its legend and opens full screen", async ({ page }) => {
   await page.goto("/courses/database/er-model/weak-entities-and-company");
   const er = page.locator("figure", { hasText: "SUPERVISION" }).first();
   await er.getByRole("button", { name: "Show all" }).click();
   await expect(er.getByText("supervisee", { exact: true })).toBeVisible();
+  await er.getByRole("button", { name: /Multivalued attribute/ }).click();
+  await expect(er).toContainText("A double oval is a multivalued attribute");
+  await er.getByRole("button", { name: /Full screen/ }).click();
+  await expect(page.getByRole("dialog", { name: /full screen/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /full screen/ })).toHaveCount(0);
 });
 
 test("the practice Ubuntu terminal runs commands and ticks lab tasks", async ({ page }) => {
@@ -207,4 +207,26 @@ test("the Linux practice room ticks missions, marks drills and remembers progres
   await expect(page.getByText("Concepts covered").locator("..")).toContainText(/[1-9]\d* \/ \d+/);
   await page.getByRole("tab", { name: "Coverage map" }).click();
   await expect(page.getByRole("heading", { name: "Users & groups" })).toBeVisible();
+});
+
+test("the database diagrams respond to their controls", async ({ page }) => {
+  await page.goto("/courses/database/introduction/what-is-a-database");
+  const jobs = page.getByRole("group", { name: /The four jobs of a DBMS/ });
+  await jobs.getByRole("button", { name: "3. Manipulating" }).click();
+  await expect(jobs).toContainText("SELECT Name");
+
+  await page.goto("/courses/database/concepts-architecture/data-models-schemas-states");
+  const states = page.getByRole("group", { name: /From empty to current/ });
+  await states.getByRole("button", { name: "1. Define the schema" }).click();
+  await expect(states).toContainText("Empty state");
+  await states.getByRole("button", { name: "2. Load the first data" }).click();
+  await expect(states).toContainText("Initial state");
+  await states.getByRole("button", { name: /invalid row/ }).click();
+  await expect(states).toContainText("Refused");
+
+  await page.goto("/courses/database/relational-model/relational-constraints");
+  const schema = page.getByRole("group", { name: /The COMPANY relational schema/ });
+  await schema.getByRole("button", { name: "PROJECT", exact: true }).click();
+  await expect(schema).toContainText("PROJECT references DEPARTMENT (via Dnum)");
+  await expect(schema.locator("path.cs-arrow")).toHaveCount(2);
 });

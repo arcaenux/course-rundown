@@ -18,6 +18,9 @@ sourceSlides:
   - "DB_Lecture_Notes 2_2026-27.pdf"
 ---
 
+import DatabaseStates from "@/components/database/DatabaseStates";
+import DataModelLevels from "@/components/database/DataModelLevels";
+
 ## Data abstraction and data models
 
 **Data abstraction** suppresses the details of how data is organised and stored, and highlights the essential
@@ -27,21 +30,7 @@ basic **operations** for retrievals and updates.
 
 ## Three categories of data model
 
-<Graph
-  title="Data models, from the user's view down to the disk"
-  description="High-level or conceptual models (such as the ER model) use entities, attributes and relationships, close to how users think. Representational or implementation models (such as the relational model) are understandable by users but can be implemented directly. Low-level or physical models describe record formats, orderings and access paths on disk."
-  direction="vertical"
-  height={360}
-  nodes={[
-    { id: "c", label: "Conceptual (high-level)", detail: "entities, attributes, relationships · e.g. ER model" },
-    { id: "r", label: "Representational", detail: "implementation models · e.g. relational model" },
-    { id: "p", label: "Physical (low-level)", detail: "record formats, orderings, access paths" },
-  ]}
-  edges={[
-    { from: "c", to: "r", label: "closer to the computer" },
-    { from: "r", to: "p", label: "closer to the disk" },
-  ]}
-/>
+<DataModelLevels />
 
 - **Conceptual (high-level)** models use concepts close to how users see data: **entities** (a real-world object or
   concept, such as an employee or a project), **attributes** (a property such as the employee's name or salary) and
@@ -65,22 +54,7 @@ constraints can't be drawn at all, such as "CS majors must take CSM 388 before t
 
 ### The states a database goes through
 
-<Graph
-  title="From empty to current"
-  description="When a new database is defined only the schema exists: the empty state. Loading data for the first time gives the initial state. Every insert, delete or update after that produces a new current state. The DBMS checks that every state is valid, satisfying the schema's structure and constraints."
-  height={240}
-  nodes={[
-    { id: "s", label: "Schema defined", detail: "stored in the catalog" },
-    { id: "e", label: "Empty state", detail: "no data yet" },
-    { id: "i", label: "Initial state", detail: "first loaded" },
-    { id: "c", label: "Current state", detail: "after each update" },
-  ]}
-  edges={[
-    { from: "s", to: "e" },
-    { from: "e", to: "i", label: "populate" },
-    { from: "i", to: "c", label: "updates" },
-  ]}
-/>
+<DatabaseStates />
 
 The DBMS is partly responsible for making every state a **valid state**, one that satisfies the structure and
 constraints in the schema. To check this it reads the schema's description (the meta-data) from the **catalog**.

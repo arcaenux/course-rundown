@@ -148,3 +148,14 @@ fill-in-the-blank questions in the lecturer's style, including the adduser-vs-us
 Shortcuts deck was not provided, and the page says so. A **coverage map** (`lib/linux/roomCoverage.ts`) links 240
 concepts to where each is practised. Progress is kept in localStorage. Unit tests play a worked solution through every
 mission, and check that no task ticks before anything is typed and that every concept has a source.
+
+### D27. Database diagrams built for their lesson
+
+The database lessons used the generic `<Graph>` flow diagram five times and Mermaid twice. The flow layout implied a
+sequence where there was none (the four jobs of a DBMS), its per-node buttons only moved a highlight, and the boxes were
+too small to read. Each is now a component made for its point, using the course's own UNIVERSITY and COMPANY examples:
+`DbmsJobsDiagram` (who does what, with the SQL), `DataModelLevels` (one student as ER, table and stored bytes),
+`DatabaseStates` (empty → initial → current, with a refused invalid change), `DesignPhases` (one requirement followed
+through four phases), `ManagesRelationship` (Chen notation and the relationship set), `TierLayers` (layers vs tiers) and
+`CompanySchema` (the relational schema with foreign-key arrows). The ER explorer gained a full-screen view, scrolls to each
+build step, and its legend now reveals shapes that are not built yet. `<Graph>` stays for the other courses.

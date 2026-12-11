@@ -18,6 +18,8 @@ sourceSlides:
   - "year2_firstsemester_Database_Course.pdf"
 ---
 
+import DesignPhases from "@/components/database/DesignPhases";
+
 ## Database design vs application design
 
 Building a database application involves two activities: **database design** (the structure of the database: its
@@ -27,23 +29,7 @@ the **conceptual schema**.
 
 ## The four phases
 
-<Graph
-  title="The phases of database design"
-  description="Requirements collection and analysis produces a written set of data and functional requirements. Conceptual design produces the conceptual schema as an ER diagram. Logical design, also called data model mapping, turns it into relational tables with keys. Physical design chooses indexes, file organisation and storage."
-  direction="vertical"
-  height={460}
-  nodes={[
-    { id: "r", label: "1 · Requirements collection & analysis", detail: "interview prospective users" },
-    { id: "c", label: "2 · Conceptual design", detail: "ER diagram (high-level model)" },
-    { id: "l", label: "3 · Logical design", detail: "relational tables, PKs, FKs" },
-    { id: "p", label: "4 · Physical design", detail: "indexes, files, tuning" },
-  ]}
-  edges={[
-    { from: "r", to: "c", label: "data requirements" },
-    { from: "c", to: "l", label: "data model mapping" },
-    { from: "l", to: "p", label: "target DBMS" },
-  ]}
-/>
+<DesignPhases />
 
 1. **Requirements collection and analysis.** The database designers **interview prospective database users** to
    understand and document their data requirements. The result is a concise written set of users' requirements, as
