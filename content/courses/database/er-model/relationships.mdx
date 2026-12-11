@@ -18,6 +18,8 @@ sourceSlides:
   - "year2_firstsemester_Database_Course.pdf"
 ---
 
+import ManagesRelationship from "@/components/database/ManagesRelationship";
+
 ## Relationships
 
 A **relationship** associates entities and means something in the application: John Smith *works on* ProductX;
@@ -75,20 +77,7 @@ dependency**.
 
 Cardinality ratio plus participation together are the **structural constraints** of a relationship.
 
-<Graph
-  title="Reading one relationship: MANAGES"
-  description="EMPLOYEE takes part in MANAGES with cardinality 1 and partial participation, because not every employee manages. DEPARTMENT takes part with cardinality 1 and total participation, because every department must have a manager. MANAGES has the attribute Start_date."
-  height={250}
-  nodes={[
-    { id: "e", label: "EMPLOYEE", detail: "partial: not every employee manages" },
-    { id: "m", label: "MANAGES", detail: "1 : 1 · attribute Start_date" },
-    { id: "d", label: "DEPARTMENT", detail: "total: every department is managed" },
-  ]}
-  edges={[
-    { from: "e", to: "m", label: "1 · single line", animated: true },
-    { from: "m", to: "d", label: "1 · double line", animated: true },
-  ]}
-/>
+<ManagesRelationship />
 
 <Callout type="tip" title="How to find the ratio">
 Ask two questions, one from each side. "How many departments can **one employee** work for?" One. "How many employees

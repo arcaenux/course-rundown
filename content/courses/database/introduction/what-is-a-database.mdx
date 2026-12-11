@@ -17,6 +17,8 @@ sourceSlides:
   - "DB_Lecture_Notes 2_2026-27.pdf"
 ---
 
+import DbmsJobsDiagram from "@/components/database/DbmsJobsDiagram";
+
 ## Data and databases
 
 **Data** are known facts that can be recorded and that have **implicit meaning**: names, phone numbers and addresses
@@ -38,22 +40,7 @@ maintain** a database. The **database + the DBMS software** together are called 
 
 ## What a DBMS lets you do
 
-<Graph
-  title="The four jobs of a DBMS"
-  description="Defining specifies data types, structures and constraints, stored in the catalog as meta-data. Constructing stores the data on storage the DBMS controls. Manipulating means querying, updating and reporting. Sharing lets many users and programs use the database at the same time."
-  height={300}
-  nodes={[
-    { id: "def", label: "Defining", detail: "types, structures, constraints → catalog" },
-    { id: "con", label: "Constructing", detail: "store the data on disk" },
-    { id: "man", label: "Manipulating", detail: "query, update, report" },
-    { id: "sha", label: "Sharing", detail: "many users at once" },
-  ]}
-  edges={[
-    { from: "def", to: "con" },
-    { from: "con", to: "man" },
-    { from: "man", to: "sha" },
-  ]}
-/>
+<DbmsJobsDiagram />
 
 - **Defining** a database means specifying the **data types, structures and constraints** for the data. The DBMS stores
   this definition in the **catalog** (or **dictionary**). Data that describes data is called **meta-data**.

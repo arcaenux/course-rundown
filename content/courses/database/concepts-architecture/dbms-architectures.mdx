@@ -18,6 +18,7 @@ sourceSlides:
   - "DB_Lecture_Notes 2_2026-27.pdf"
 ---
 
+import TierLayers from "@/components/database/TierLayers";
 import TierArchitectureSim from "@/components/database/TierArchitectureSim";
 
 ## Centralised architecture
@@ -72,15 +73,7 @@ server and a database server and you have **four tiers**. In general, an **n-tie
 further (n may be four or five). The benefit: each tier can run on the processor and operating system that suits it,
 and can be managed independently.
 
-<Mermaid
-  caption="Three-tier architecture: who talks to whom."
-  description="The client tier with the GUI sends HTTP requests to the application server tier, which holds the business rules. The application server sends SQL to the database server tier, which runs the DBMS on the stored data. Results come back the same way."
-  chart={`flowchart LR
-  C["Client tier<br/>GUI · browser"] -- "HTTP request" --> A["Application / web server<br/>business rules · credentials"]
-  A -- "SQL" --> D[("Database server<br/>DBMS + data")]
-  D -- "result rows" --> A
-  A -- "web page" --> C`}
-/>
+<TierLayers />
 
 ## Practice
 

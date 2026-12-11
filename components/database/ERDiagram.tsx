@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/components/anim/gsap";
 import { useInView } from "@/components/anim/useInView";
 import StepControls from "@/components/anim/StepControls";
@@ -78,6 +78,8 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
   const [kindFocus, setKindFocus] = useState<ERKind | null>(null);
   const [moved, setMoved] = useState<Record<string, Pt>>({});
   const drag = useRef<{ ids: string[]; start: Pt; origin: Record<string, Pt>; moved: boolean } | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const byId = useMemo(() => new Map(data.nodes.map((n) => [n.id, n])), [data]);
   const stepOf = useMemo(() => new Map(data.nodes.map((n) => [n.id, resolveStep(n, byId)])), [data, byId]);
@@ -87,6 +89,31 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
     setStep(s);
     setAnimKey((k) => k + 1);
   };
+
+  // A wide diagram scrolls sideways: bring the shapes this step reveals into view.
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!sc || sc.scrollWidth <= sc.clientWidth || animKey === 0) return;
+    const shapes = [...sc.querySelectorAll<SVGGElement>(`.er-shape[data-step="${step}"]`)];
+    if (!shapes.length) return;
+    const base = sc.getBoundingClientRect();
+    const xs = shapes.map((g) => g.getBoundingClientRect()).flatMap((r) => [r.left, r.right]);
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2 - base.left + sc.scrollLeft;
+    sc.scrollTo({ left: Math.max(0, mid - sc.clientWidth / 2), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [step, animKey]);
+
+  // Full-screen view: Escape closes it, and the page behind does not scroll.
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
 
   // Animate whatever the current step just revealed.
   useGSAP(
@@ -177,7 +204,17 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
 
   return (
     <figure className="not-prose my-6 space-y-2" role="group" aria-label={`${data.title}. ${data.description}`}>
-      <div ref={root} className="overflow-hidden rounded-[var(--radius-md)] border border-card-border bg-card">
+      <div
+        ref={root}
+        className={
+          expanded
+            ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-card"
+            : "overflow-hidden rounded-[var(--radius-md)] border border-card-border bg-card"
+        }
+        role={expanded ? "dialog" : undefined}
+        aria-modal={expanded || undefined}
+        aria-label={expanded ? `${data.title}, full screen` : undefined}
+      >
         <div className="flex flex-wrap gap-1.5 border-b border-card-border bg-muted/60 px-3 py-2" role="group" aria-label="Chen notation legend">
           {LEGEND.filter((k) => data.nodes.some((n) => n.kind === k)).map((k) => (
             <button
@@ -186,7 +223,10 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
               aria-pressed={kindFocus === k}
               onClick={() => {
                 setSelected(null);
-                setKindFocus((f) => (f === k ? null : k));
+                const turningOn = kindFocus !== k;
+                setKindFocus(turningOn ? k : null);
+                // Shapes of this kind may not be built yet: show the whole diagram so the highlight is visible.
+                if (turningOn && !data.nodes.some((n) => n.kind === k && (stepOf.get(n.id) ?? 0) <= step)) goTo(last);
               }}
               className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2 text-xs font-medium transition-colors ${
                 kindFocus === k ? "border-accent bg-accent-bg text-accent" : "border-card-border bg-card text-body hover:border-accent"
@@ -200,12 +240,12 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
           ))}
         </div>
 
-        <div className="overflow-x-auto">
+        <div ref={scroller} className={expanded ? "min-h-0 flex-1 overflow-auto" : "overflow-x-auto"}>
           <svg
             ref={svgRef}
             viewBox={`0 0 ${data.width} ${data.height}`}
             className="block h-auto w-full touch-none select-none"
-            style={{ minWidth: Math.min(data.width, 760) }}
+            style={expanded ? { minWidth: Math.min(data.width, 1100), maxHeight: "100%" } : { minWidth: Math.min(data.width, 760) }}
             aria-hidden="true"
             focusable="false"
             onPointerMove={onMove}
@@ -279,11 +319,14 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
                   className="er-shape"
                   data-step={s}
                   data-kind={n.kind}
-                  style={{ display: visible(s) ? undefined : "none", opacity: dimmed(n.id) ? 0.25 : 1, cursor: "grab", transition: "opacity 200ms" }}
+                  style={{ display: visible(s) ? undefined : "none", cursor: "grab" }}
                   onPointerDown={(e) => onDown(e, n.id)}
                   onPointerUp={() => onUp(n.id)}
                 >
-                  <ERShape node={n} at={p} stroke={stroke} strokeWidth={sw} />
+                  {/* Dimming sits on an inner group: GSAP animates the outer one's opacity when it is built. */}
+                  <g style={{ opacity: dimmed(n.id) ? 0.25 : 1, transition: "opacity 200ms" }}>
+                    <ERShape node={n} at={p} stroke={stroke} strokeWidth={sw} />
+                  </g>
                 </g>
               );
             })}
@@ -316,6 +359,14 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
             </div>
             <button
               type="button"
+              onClick={() => setExpanded(!expanded)}
+              aria-pressed={expanded}
+              className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-accent bg-card px-3 text-sm font-medium text-accent transition-colors hover:bg-accent-bg"
+            >
+              {expanded ? "✕ Close full screen" : "⤢ Full screen"}
+            </button>
+            <button
+              type="button"
               onClick={() => goTo(last)}
               disabled={step === last}
               className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-card-border bg-card px-3 text-sm font-medium text-heading transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
@@ -332,7 +383,10 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
               </button>
             )}
           </div>
-          <p className="text-xs text-secondary">Click a shape to see what it means. Drag shapes to rearrange the diagram.</p>
+          <p className="text-xs text-secondary">
+            Click a shape to see what it means, or a legend entry to find every shape of that kind. Drag shapes to rearrange the diagram.
+            {!expanded && " Open full screen to read a large diagram at full size."}
+          </p>
         </div>
       </div>
       <figcaption className="text-sm text-secondary">

@@ -17,6 +17,7 @@ sourceSlides:
   - "year2_firstsemester_Database_Course.pdf"
 ---
 
+import CompanySchema from "@/components/database/CompanySchema";
 import ConstraintLab from "@/components/database/ConstraintLab";
 
 ## Kinds of constraint
@@ -71,25 +72,7 @@ even reference its **own** relation: Super_ssn in EMPLOYEE references EMPLOYEE.S
 
 The COMPANY schema contains **six relation schemas**:
 
-<Mermaid
-  caption="The COMPANY relational schema: primary keys first in each box; arrows are foreign keys."
-  description="EMPLOYEE(Ssn primary key, Fname, Minit, Lname, Bdate, Address, Sex, Salary, Super_ssn, Dno). DEPARTMENT(Dnumber primary key, Dname, Mgr_ssn, Mgr_start_date). DEPT_LOCATIONS(Dnumber, Dlocation). PROJECT(Pnumber primary key, Pname, Plocation, Dnum). WORKS_ON(Essn, Pno, Hours). DEPENDENT(Essn, Dependent_name, Sex, Bdate, Relationship). Foreign keys: EMPLOYEE.Super_ssn and EMPLOYEE.Dno, DEPARTMENT.Mgr_ssn, DEPT_LOCATIONS.Dnumber, PROJECT.Dnum, WORKS_ON.Essn and Pno, DEPENDENT.Essn."
-  chart={`flowchart LR
-  EMP["EMPLOYEE<br/>Ssn · Fname · Minit · Lname · Bdate<br/>Address · Sex · Salary · Super_ssn · Dno"]
-  DEP["DEPARTMENT<br/>Dnumber · Dname · Mgr_ssn · Mgr_start_date"]
-  LOC["DEPT_LOCATIONS<br/>Dnumber · Dlocation"]
-  PRJ["PROJECT<br/>Pnumber · Pname · Plocation · Dnum"]
-  WON["WORKS_ON<br/>Essn · Pno · Hours"]
-  DPD["DEPENDENT<br/>Essn · Dependent_name · Sex · Bdate · Relationship"]
-  EMP -- "Dno" --> DEP
-  EMP -- "Super_ssn" --> EMP
-  DEP -- "Mgr_ssn" --> EMP
-  LOC -- "Dnumber" --> DEP
-  PRJ -- "Dnum" --> DEP
-  WON -- "Essn" --> EMP
-  WON -- "Pno" --> PRJ
-  DPD -- "Essn" --> EMP`}
-/>
+<CompanySchema />
 
 ## Try it: the constraint lab
 
