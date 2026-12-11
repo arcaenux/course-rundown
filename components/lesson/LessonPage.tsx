@@ -1,4 +1,5 @@
 import "katex/dist/katex.min.css";
+import { shareMetadata } from "@/lib/share";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ComponentType } from "react";
@@ -27,7 +28,13 @@ export function lessonMetadata(id: string): Metadata {
   return {
     title: `${found.lesson.title} — ${found.course.title}`,
     description: found.lesson.summary,
-    openGraph: { title: found.lesson.title, description: found.lesson.summary, type: "article" },
+    ...shareMetadata({
+      title: found.lesson.title,
+      description: found.lesson.summary,
+      image: `/og/${found.lesson.id}`,
+      alt: `${found.lesson.title}: a lesson in ${found.course.title}`,
+      type: "article",
+    }),
   };
 }
 

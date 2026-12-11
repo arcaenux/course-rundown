@@ -183,3 +183,13 @@ difference from the model answer, accepting either participation where the requi
 explained, and the decisions quiz; Manufacturing gained its own model diagram. The old ER assignments URL redirects into
 the room. Unit tests solve every model diagram and every SQL mission, and check that each of the 72 concepts can be
 practised somewhere.
+
+### D29. Share images on every page
+
+Lesson pages had no `og:image`. `lessonMetadata` set its own `openGraph`, and in Next.js that replaces the parent's
+whole `openGraph` (image, site name and locale included). Lessons also sit outside the folder of the course's
+`opengraph-image`. Practice pages inherited the site card and the site title. Now `app/og/[course]/[...rest]/route.tsx`
+renders a static 1200×630 card for every lesson and one "Practice" card per course. `lib/share.ts` builds complete
+`openGraph` and `twitter` metadata, used by `lessonMetadata` and by a small `layout.tsx` in each course's `practice`
+folder. Maths symbols the card font lacks are spelled out. An e2e test checks that lesson and practice pages have an image
+that loads.

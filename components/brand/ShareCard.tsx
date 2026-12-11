@@ -196,6 +196,68 @@ export function CourseShareCard({
   );
 }
 
+/** A lesson or practice page's card: what it is, its title, and the course it belongs to, in the course's colour. */
+export function PageShareCard({
+  kicker,
+  title,
+  summary,
+  courseCode,
+  courseTitle,
+  tint,
+  icon,
+}: {
+  kicker: string;
+  title: string;
+  summary?: string;
+  courseCode?: string;
+  courseTitle: string;
+  tint: string;
+  icon: ReactNode;
+}) {
+  const size = title.length > 60 ? 52 : title.length > 36 ? 62 : 72;
+  const short = summary && summary.length > 150 ? summary.slice(0, summary.lastIndexOf(" ", 147)) + "…" : summary;
+  return (
+    <Frame tint={tint}>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", padding: "60px 80px 64px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <ShareMark size={54} />
+            <div style={{ display: "flex", fontSize: 30, letterSpacing: "-0.02em" }}>
+              <span style={{ fontWeight: 700 }}>Course</span>
+              <span style={{ fontWeight: 400, color: MUTED, marginLeft: 9 }}>Rundown</span>
+            </div>
+          </div>
+          <div style={{ ...chip(tint, INK), fontSize: 24 }}>{kicker}</div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: size, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.06, maxWidth: 1040 }}>{title}</div>
+          {short && <div style={{ display: "flex", marginTop: 20, fontSize: 28, lineHeight: 1.35, color: "#d6d1c6", maxWidth: 1000 }}>{short}</div>}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 60,
+              height: 60,
+              borderRadius: 18,
+              backgroundColor: "rgba(253,251,246,0.08)",
+              color: tint,
+            }}
+          >
+            {icon}
+          </div>
+          {courseCode && <div style={{ ...chip("rgba(253,251,246,0.08)", PAPER), fontSize: 24 }}>{courseCode}</div>}
+          <div style={{ display: "flex", fontSize: 28, color: "#d6d1c6" }}>{courseTitle}</div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
 /** Course tints as used on dark backgrounds (the dark-theme values in globals.css). */
 export const SHARE_TINTS: Record<string, string> = {
   cpp: "#a5b4fc",

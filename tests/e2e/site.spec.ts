@@ -254,3 +254,15 @@ test("the old ER assignments link opens the practice room", async ({ page }) => 
   await expect(page).toHaveURL(/practice-room#hospital/);
   await expect(page.getByRole("tab", { name: /Hospital assignment/ })).toHaveAttribute("aria-selected", "true");
 });
+
+test("lesson and practice links have share images", async ({ page }) => {
+  for (const path of ["/courses/database/introduction/what-is-a-database", "/courses/database/practice/practice-room", "/courses/econs/practice/lab/growth"]) {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image, path).toBeTruthy();
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Course Rundown");
+    const res = await page.request.get(new URL(image!).pathname);
+    expect(res.status(), image!).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+  }
+});
