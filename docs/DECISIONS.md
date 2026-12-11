@@ -169,3 +169,17 @@ when the Zener drops below 5 mA. `PowerSupplyStages` shows the waveform after ea
 class tree; picking a class lists every `catch` that catches it. `CompileRunDiagram` follows `javac` then `java`; a
 missing semicolon means no `Hello.class`, and one `.class` runs on three JVMs. The doping diagram is now an n-type vs
 p-type table. `Graph` and `FlowDiagram` are deleted; Mermaid and `StepControls` stay.
+
+### D28. CSM 297 practice room
+
+`/courses/database/practice/practice-room` gathers every kind of practice the course needs. **Exam drills**
+(`lib/database/practiceRoom.ts`) are 77 new multiple-choice and fill-in-the-blank questions plus the 38 questions of the
+2026 midsem. **SQL missions** (DDL, ALTER/DROP, DML, breaking constraints, DCL) run against the in-browser engine
+(`lib/database/miniSql.ts`) and tick their tasks from the resulting database and error messages. **ER modelling** is a
+guided builder (`components/database/ERBuilder.tsx`, logic in `lib/database/erBuilder.ts`): learners drag parts onto a
+canvas, choose each Chen shape, connect them and set cardinality and participation, and "Check" explains every
+difference from the model answer, accepting either participation where the requirements allow both. The **Hospital** and
+**Manufacturing** assignments are extra modules with the build-it-yourself mode, the finished diagram with every decision
+explained, and the decisions quiz; Manufacturing gained its own model diagram. The old ER assignments URL redirects into
+the room. Unit tests solve every model diagram and every SQL mission, and check that each of the 72 concepts can be
+practised somewhere.

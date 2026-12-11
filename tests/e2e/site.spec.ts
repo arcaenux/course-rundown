@@ -230,3 +230,27 @@ test("the database diagrams respond to their controls", async ({ page }) => {
   await expect(schema).toContainText("PROJECT references DEPARTMENT (via Dnum)");
   await expect(schema.locator("path.cs-arrow")).toHaveCount(2);
 });
+
+test("the database practice room runs SQL missions and builds ER diagrams", async ({ page }) => {
+  await page.goto("/courses/database/practice/practice-room");
+  await page.getByRole("tab", { name: "SQL missions" }).click();
+  const editor = page.getByLabel("SQL to run");
+  await editor.fill("CREATE TABLE DEPARTMENT (Dnumber INT NOT NULL, Dname VARCHAR(15) NOT NULL UNIQUE, PRIMARY KEY (Dnumber));");
+  await page.getByRole("button", { name: /Run \(Ctrl\+Enter\)/ }).click();
+  await expect(page.getByRole("navigation", { name: "SQL missions" })).toContainText("2/7");
+
+  await page.getByRole("tab", { name: /Hospital assignment/ }).click();
+  await page.getByRole("button", { name: "WARD", exact: true }).click();
+  await page.getByRole("complementary", { name: "Selected part" }).getByRole("button", { name: "Weak entity type" }).click();
+  await page.getByRole("button", { name: /Check my diagram/ }).click();
+  await expect(page.getByRole("list", { name: "Build phases" })).toContainText("1/8 correct");
+
+  await page.getByRole("button", { name: /Finished diagram/ }).click();
+  await expect(page.getByText("The decisions, explained")).toBeVisible();
+});
+
+test("the old ER assignments link opens the practice room", async ({ page }) => {
+  await page.goto("/courses/database/practice/er-assignments");
+  await expect(page).toHaveURL(/practice-room#hospital/);
+  await expect(page.getByRole("tab", { name: /Hospital assignment/ })).toHaveAttribute("aria-selected", "true");
+});

@@ -20,7 +20,7 @@ type Pt = { x: number; y: number };
 
 const LEGEND: ERKind[] = ["entity", "weak", "rel", "idrel", "attr", "key", "partial", "multi", "derived"];
 
-function LegendIcon({ kind }: { kind: ERKind }) {
+export function LegendIcon({ kind }: { kind: ERKind }) {
   const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.4 };
   switch (kind) {
     case "entity":
@@ -397,7 +397,7 @@ export default function ERDiagram({ name, data: given, startComplete = false }: 
   );
 }
 
-function ERShape({ node, at, stroke, strokeWidth }: { node: ERNode; at: Pt; stroke: string; strokeWidth: number }) {
+export function ERShape({ node, at, stroke, strokeWidth }: { node: ERNode; at: Pt; stroke: string; strokeWidth: number }) {
   const { x, y } = at;
   const fill = "var(--card)";
   if (node.kind === "entity" || node.kind === "weak") {

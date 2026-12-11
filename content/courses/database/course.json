@@ -35,14 +35,14 @@
   ],
   "practice": [
     {
+      "slug": "practice-room",
+      "title": "Practice room",
+      "description": "Exam drills (with the 2026 midsem), SQL missions checked as you go, guided ER builds, the constraint lab, and the Hospital and Manufacturing assignments as extra modules."
+    },
+    {
       "slug": "midsem",
       "title": "Midsem questions (2026)",
       "description": "The 2026 CSM 297 mid-semester fill-in-the-blank paper as an interactive quiz, with every answer explained."
-    },
-    {
-      "slug": "er-assignments",
-      "title": "ER modelling assignments",
-      "description": "The Hospital and Adansi Manufacturing assignments: classify each relationship and attribute, then compare with a model ER diagram."
     }
   ]
 }

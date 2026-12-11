@@ -35,6 +35,8 @@ export type ERLink = {
   card?: string;
   /** Total participation: drawn as a double line. */
   total?: boolean;
+  /** The requirements allow either participation here (an assumption decides it); the builder accepts both. */
+  either?: boolean;
   /** Role name, used on recursive relationships. */
   role?: string;
   /** Which side of the line the role label sits on: 1 (default) or -1 for the other side. */
