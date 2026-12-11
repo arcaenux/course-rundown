@@ -25,6 +25,7 @@ import { javaPastPaper } from "./java/pastPaper";
 import { databaseMidsemQuestions } from "./database/midsemQuestions";
 import { linuxPastPaper } from "./linux/pastPaper";
 import { DRILLS as linuxDrills } from "./linux/drills";
+import { DB_DRILLS } from "./database/practiceRoom";
 
 export const totalQuestionCount = [
   examBank,
@@ -51,4 +52,6 @@ export const totalQuestionCount = [
   databaseMidsemQuestions,
   linuxPastPaper,
   linuxDrills,
+  // The midsem questions are already counted above.
+  DB_DRILLS.filter((d) => d.topic !== "midsem"),
 ].reduce((sum, bank) => sum + bank.length, 0);
