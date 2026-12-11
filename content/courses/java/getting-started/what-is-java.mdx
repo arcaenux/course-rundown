@@ -15,6 +15,8 @@ estimatedMinutes: 20
 tags: ["java", "jvm", "jdk", "jre", "bytecode", "javac", "platform independent", "keywords", "oop"]
 ---
 
+import CompileRunDiagram from "@/components/java/CompileRunDiagram";
+
 ## A program is a set of instructions
 
 A **program** is a list of instructions for the computer. The computer itself only understands **machine code**: long
@@ -28,23 +30,7 @@ Android apps, banking and business systems, web servers, and a lot of university
 
 Running a Java program takes **two steps**:
 
-<Graph
-  title="How a Java program runs"
-  description="You write Hello.java. The compiler javac turns it into Hello.class, which holds bytecode. The java command starts the Java Virtual Machine, which loads the bytecode and runs it on your computer."
-  direction="horizontal"
-  height={200}
-  nodes={[
-    { id: "src", label: "Hello.java", detail: "source code you write", row: 0, col: 0 },
-    { id: "class", label: "Hello.class", detail: "bytecode", row: 0, col: 1 },
-    { id: "jvm", label: "JVM", detail: "runs the bytecode", row: 0, col: 2 },
-    { id: "out", label: "Output", detail: "on your screen", row: 0, col: 3 },
-  ]}
-  edges={[
-    { from: "src", to: "class", label: "javac" },
-    { from: "class", to: "jvm", label: "java" },
-    { from: "jvm", to: "out" },
-  ]}
-/>
+<CompileRunDiagram />
 
 1. **Compile.** `javac Hello.java` checks your code for mistakes and translates it into **bytecode**, saved in
    `Hello.class`. If there is a mistake (a **compile error**), no `.class` file is made.

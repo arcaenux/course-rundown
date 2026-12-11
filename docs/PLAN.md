@@ -44,7 +44,7 @@ components/
              ReadingProgress, MarkComplete, LegacyHashRedirect, Activity
   course/    CourseCard, ModuleList, PracticeToolCard, CourseProgress
   search/    SearchDialog, SearchResults
-  mdx/       Mermaid, Chart, Graph, Math, Figure, Quiz/Answer, CodeBlock
+  mdx/       Mermaid, Chart, Math, Figure, Quiz/Answer, CodeBlock
   electronics/  DiodeIVExplorer, RectifierExplorer, … (lesson-specific interactives)
   cpp/ networking/ econs/ discreteMaths/ statistics/ … (existing simulators, unchanged)
 lib/
@@ -138,7 +138,7 @@ Tokens are CSS variables in `app/globals.css` and exposed to Tailwind through `@
 * **Radius:** `--radius-sm` 8px, `--radius-md` 12px, `--radius-lg` 16px, `--radius-full`.
 * **Shadows:** `--shadow-sm` (cards), `--shadow-md` (hover, popovers), `--shadow-lg` (dialogs). Dark mode uses border emphasis instead of shadow.
 * **Motion:** 150–200 ms transitions. Everything is disabled under `prefers-reduced-motion`.
-* **Shared components:** Button (primary/secondary/ghost, sizes, renders `Link` when given `href`), Card, Badge, Callout (note/tip/warning/mistake/example), Details (expandable answer), ProgressBar, EmptyState, PageHeader, Breadcrumbs, CourseSidebar, TableOfContents, PrevNext, ReadingProgress, MarkComplete, Activity (the titled frame that wraps every simulator), CodeBlock, Mermaid, Chart, Graph, Math, Figure, SearchDialog.
+* **Shared components:** Button (primary/secondary/ghost, sizes, renders `Link` when given `href`), Card, Badge, Callout (note/tip/warning/mistake/example), Details (expandable answer), ProgressBar, EmptyState, PageHeader, Breadcrumbs, CourseSidebar, TableOfContents, PrevNext, ReadingProgress, MarkComplete, Activity (the titled frame that wraps every simulator), CodeBlock, Mermaid, Chart, Math, Figure, SearchDialog.
 
 ## 5. Lesson content schema (frontmatter, validated by Zod)
 

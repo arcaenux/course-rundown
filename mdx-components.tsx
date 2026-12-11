@@ -8,12 +8,11 @@ import Figure from "@/components/mdx/Figure";
 import Math from "@/components/mdx/Math";
 import Mermaid from "@/components/mdx/Mermaid";
 import Chart from "@/components/mdx/Chart";
-import Graph from "@/components/mdx/Graph";
 import Timeline from "@/components/anim/Timeline";
 import { Question, Answer } from "@/components/mdx/Practice";
 
 // Components every lesson can use without importing them.
-// Heavy ones (Mermaid, Chart, Graph) load their libraries lazily, so listing
+// Heavy ones (Mermaid, Chart) load their libraries lazily, so listing
 // them here does not slow down lessons that don't use them.
 const components: MDXComponents = {
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
@@ -30,7 +29,6 @@ const components: MDXComponents = {
   Math,
   Mermaid,
   Chart,
-  Graph,
   Timeline,
   Question,
   Answer,
