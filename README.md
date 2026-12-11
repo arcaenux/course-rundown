@@ -33,11 +33,12 @@ Playwright uses its own Chromium (`npx playwright install chromium`). To use an 
 
 ## Commit rules
 
-Only **arcaenux <arcaenux@gmail.com>** is credited in this repository. `npm install` points git at `.githooks/`
+Every commit is authored and committed by **arcaenux <arcaenux@gmail.com>**. The only co-author line allowed is
+Claude's (`Co-Authored-By: Claude … <noreply@anthropic.com>`). `npm install` points git at `.githooks/`
 (`git config core.hooksPath .githooks`), where:
 
-- `commit-msg` refuses a commit whose message has `Co-Authored-By:` or "Generated with" lines, or whose author
-  isn't arcaenux;
+- `commit-msg` refuses a commit whose author isn't arcaenux, or whose message has any other `Co-Authored-By:` line
+  or a "Generated with" line;
 - `pre-push` refuses to push any commit whose author, committer or message breaks the same rules.
 
 ## Folder structure
