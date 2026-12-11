@@ -17,6 +17,7 @@ sourceSlides:
   - "ELECTRO3-Rectifier_circuits.pdf"
 ---
 
+import ZenerRegulator from "@/components/electronics/ZenerRegulator";
 import RectifierExplorer from "@/components/electronics/RectifierExplorer";
 
 ## Smoothing out the bumps: the capacitor-input filter
@@ -58,25 +59,7 @@ in non-critical applications.
 **Circuit:** $V_{\text{in}}$ → series resistor $R_1$ → output node. The Zener (reverse biased) and the load $R_{\text{load}}$ are
 both connected from the output node to ground, so $V_{\text{out}} = V_Z$.
 
-<Graph
-  title="Zener regulator: where the current goes"
-  description="The input voltage drives current through the series resistor R1 to the output node. At the output node the current splits: some goes through the Zener diode to ground, and the rest goes through the load resistor to ground. The output voltage equals the Zener voltage."
-  direction="vertical"
-  height={330}
-  nodes={[
-    { id: "vin", label: "V_in", detail: "unregulated", row: 0, col: 1 },
-    { id: "r1", label: "R₁", detail: "series resistor", row: 1, col: 1 },
-    { id: "out", label: "Output node", detail: "V_out = V_Z", row: 2, col: 1 },
-    { id: "z", label: "Zener", detail: "carries I_Z", row: 3, col: 0 },
-    { id: "rl", label: "R_load", detail: "carries V_out / R_load", row: 3, col: 2 },
-  ]}
-  edges={[
-    { from: "vin", to: "r1" },
-    { from: "r1", to: "out", label: "(V_in − V_out)/R₁" },
-    { from: "out", to: "z" },
-    { from: "out", to: "rl" },
-  ]}
-/>
+<ZenerRegulator />
 
 **Condition for it to work:** keep some minimum current $I_Z$ (say a few mA) flowing through the Zener. The current
 through $R_1$ must supply both the Zener and the load:

@@ -51,25 +51,13 @@ The result is **n-type** silicon: *n* for the negative charge of the extra elect
 
 The result is **p-type** silicon, where holes (positive carriers) dominate.
 
-<Graph
-  title="Which impurity makes which type"
-  description="Group V donors (phosphorus, arsenic, antimony) added to silicon make n-type material, where electrons are the majority carriers. Group III acceptors (boron, aluminium, gallium, indium) make p-type material, where holes are the majority carriers."
-  direction="vertical"
-  height={320}
-  nodes={[
-    { id: "si", label: "Pure silicon", detail: "group IV, 4 valence e⁻", row: 0, col: 1 },
-    { id: "v", label: "Add group V", detail: "P, As, Sb (donors)", row: 1, col: 0 },
-    { id: "iii", label: "Add group III", detail: "B, Al, Ga, In (acceptors)", row: 1, col: 2 },
-    { id: "n", label: "n-type", detail: "majority: electrons", row: 2, col: 0 },
-    { id: "p", label: "p-type", detail: "majority: holes", row: 2, col: 2 },
-  ]}
-  edges={[
-    { from: "si", to: "v" },
-    { from: "si", to: "iii" },
-    { from: "v", to: "n", label: "extra electron" },
-    { from: "iii", to: "p", label: "missing electron" },
-  ]}
-/>
+| | n-type | p-type |
+| --- | --- | --- |
+| Impurity added | group V (pentavalent) | group III (trivalent) |
+| Examples | P, As, Sb | B, Al, Ga, In |
+| The impurity is a | donor: gives an extra electron | acceptor: takes an electron, leaving a hole |
+| The impurity atom becomes | a fixed positive ion | a fixed negative ion |
+| Majority carriers | electrons | holes |
 
 ## Donor and acceptor levels on the band diagram
 

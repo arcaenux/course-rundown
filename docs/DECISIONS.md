@@ -159,3 +159,13 @@ too small to read. Each is now a component made for its point, using the course'
 through four phases), `ManagesRelationship` (Chen notation and the relationship set), `TierLayers` (layers vs tiers) and
 `CompanySchema` (the relational schema with foreign-key arrows). The ER explorer gained a full-screen view, scrolls to each
 build step, and its legend now reveals shapes that are not built yet. `<Graph>` stays for the other courses.
+
+### D28. `<Graph>` removed
+The last five `<Graph>` diagrams had the same problems as the database ones (D27). Five boxes in a row shrank to about
+6px text in the lesson column and less on mobile. The Zener regulator was a circuit drawn as a flowchart with no ground.
+Two lines in the Throwable tree ran through another box. The per-node buttons only moved a highlight. Each is now made for
+its lesson. `ZenerRegulator` draws the circuit, with sliders for V_in, R₁ and the load; it shows I = I_Z + I_L and warns
+when the Zener drops below 5 mA. `PowerSupplyStages` shows the waveform after each stage. `ThrowableTree` is an indented
+class tree; picking a class lists every `catch` that catches it. `CompileRunDiagram` follows `javac` then `java`; a
+missing semicolon means no `Hello.class`, and one `.class` runs on three JVMs. The doping diagram is now an n-type vs
+p-type table. `Graph` and `FlowDiagram` are deleted; Mermaid and `StepControls` stay.

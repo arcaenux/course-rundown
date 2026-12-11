@@ -16,6 +16,8 @@ prerequisites: ["java/methods/methods"]
 tags: ["exceptions", "try", "catch", "finally", "throw", "throws", "checked", "unchecked", "Throwable", "Error", "RuntimeException", "IOException", "ArithmeticException", "stack trace"]
 ---
 
+import ThrowableTree from "@/components/java/ThrowableTree";
+
 ## What an exception is
 
 Some mistakes are caught by the compiler (a missing `;`). Others only show up **while the program runs**: dividing by
@@ -97,35 +99,7 @@ contain the keyword `catch`: the catch block comes **after** it.
 Every exception is an object of a class, and those classes form a family tree. At the top is **`Throwable`**: everything
 that can be thrown is a `Throwable`.
 
-<Graph
-  title="The Throwable family tree"
-  description="Throwable is the top class. Its two subclasses are Error and Exception. Exception has subclasses IOException (with FileNotFoundException under it) and RuntimeException (with ArithmeticException, ArrayIndexOutOfBoundsException, NullPointerException and InputMismatchException under it)."
-  direction="vertical"
-  height={380}
-  nodes={[
-    { id: "t", label: "Throwable", row: 0, col: 1 },
-    { id: "err", label: "Error", detail: "serious: don't catch", row: 1, col: 0 },
-    { id: "ex", label: "Exception", detail: "recoverable", row: 1, col: 2 },
-    { id: "io", label: "IOException", detail: "checked", row: 2, col: 1 },
-    { id: "rt", label: "RuntimeException", detail: "unchecked", row: 2, col: 3 },
-    { id: "fnf", label: "FileNotFoundException", row: 3, col: 1 },
-    { id: "ar", label: "ArithmeticException", row: 3, col: 2 },
-    { id: "aio", label: "ArrayIndexOutOfBounds…", row: 3, col: 3 },
-    { id: "np", label: "NullPointerException", row: 4, col: 2 },
-    { id: "ime", label: "InputMismatchException", row: 4, col: 3 },
-  ]}
-  edges={[
-    { from: "t", to: "err" },
-    { from: "t", to: "ex" },
-    { from: "ex", to: "io" },
-    { from: "ex", to: "rt" },
-    { from: "io", to: "fnf" },
-    { from: "rt", to: "ar" },
-    { from: "rt", to: "aio" },
-    { from: "rt", to: "np" },
-    { from: "rt", to: "ime" },
-  ]}
-/>
+<ThrowableTree />
 
 - **`Error`**: serious problems in the JVM itself, such as `OutOfMemoryError` or `StackOverflowError`. A program usually
   can't recover, so you don't catch them. **Errors are more serious than Exceptions.**

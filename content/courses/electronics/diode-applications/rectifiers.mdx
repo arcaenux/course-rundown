@@ -18,6 +18,7 @@ sourceSlides:
   - "INTRODUCTORY ELECTRONICS (ML360).pdf"
 ---
 
+import PowerSupplyStages from "@/components/electronics/PowerSupplyStages";
 import RectifierExplorer from "@/components/electronics/RectifierExplorer";
 
 ## AC and DC
@@ -39,24 +40,7 @@ orientation matters. Diodes **rectify** the AC: they let it through in one direc
 
 Every system that runs from the mains has an internal DC power supply:
 
-<Graph
-  title="The stages of a DC power supply"
-  description="AC mains feeds a transformer, which changes the voltage. The rectifier turns AC into pulsating DC. The filter smooths the pulses into DC with ripple. The regulator removes the remaining ripple and holds the output steady for the load."
-  height={220}
-  nodes={[
-    { id: "ac", label: "AC mains", detail: "sine wave" },
-    { id: "tx", label: "Transformer", detail: "steps voltage down" },
-    { id: "rect", label: "Rectifier", detail: "pulsating DC" },
-    { id: "filt", label: "Filter", detail: "DC with ripple" },
-    { id: "reg", label: "Regulator", detail: "steady DC" },
-  ]}
-  edges={[
-    { from: "ac", to: "tx" },
-    { from: "tx", to: "rect" },
-    { from: "rect", to: "filt" },
-    { from: "filt", to: "reg" },
-  ]}
-/>
+<PowerSupplyStages />
 
 This lesson covers the **rectifier**. The next lesson covers the **filter** and **regulator**.
 
