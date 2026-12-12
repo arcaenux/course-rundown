@@ -1,0 +1,299 @@
+---
+title: "The dot product, angles and projections"
+slug: dot-product-and-projection
+course: linear-algebra
+module: vectors
+order: 2
+summary: "The dot product as a similarity score, the angle formula, orthogonality tests, the Pythagorean and distance formulas, and scalar and vector projections in 3D and 4D."
+objectives:
+  - "Compute dot products in Rⁿ and use them to test orthogonality"
+  - "Find the angle between two vectors with the cosine formula"
+  - "Use the distance formula and the vector Pythagorean theorem"
+  - "Compute scalar and vector projections and explain what they mean geometrically"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/vectors/vector-arithmetic"]
+tags: ["dot product", "inner product", "angle", "cosine", "orthogonal", "perpendicular", "Pythagoras", "distance", "projection", "scalar projection", "vector projection", "Cauchy-Schwarz"]
+sourceSlides:
+  - "1. Vectors.pdf"
+---
+
+import VectorLab from "@/components/linearAlgebra/VectorLab";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## One operation, many uses
+
+The **dot product** takes two vectors and returns a single number. That number tells you how much the
+two vectors point in the same direction. It is the engine behind:
+
+- **cosine similarity** in recommendation systems and search;
+- **work** in physics, $W=\vec F\cdot\vec d$;
+- **lighting** in computer graphics, where brightness depends on the angle between a surface normal
+  and the light direction;
+- **least squares**, where orthogonality produces the normal equations.
+
+## Definition and properties
+
+For $\vec u=[u_1,\dots,u_n]$ and $\vec v=[v_1,\dots,v_n]$,
+
+$$
+\vec u\cdot\vec v=u_1v_1+u_2v_2+\cdots+u_nv_n.
+$$
+
+The result is a **scalar**. For example,
+
+$$
+[1,2,3]\cdot[-1,0,1]=1(-1)+2(0)+3(1)=2.
+$$
+
+Useful rules, for any vectors of the same size and any scalar $k$:
+
+| Property | Statement |
+| --- | --- |
+| Symmetry | $\vec u\cdot\vec v=\vec v\cdot\vec u$ |
+| Linearity | $\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w$ |
+| Scaling | $(k\vec u)\cdot\vec v=k(\vec u\cdot\vec v)$ |
+| Self dot product | $\vec u\cdot\vec u=\lVert \vec u\rVert^2\ge0$ |
+| Zero test | $\vec u\cdot\vec u=0$ only when $\vec u=\vec 0$ |
+
+<Callout type="warning" title="Dot product versus scalar multiple">
+$\vec u\cdot\vec v$ is a number; $k\vec u$ is a vector. Do not mix them up in a calculation.
+</Callout>
+
+## Angles and orthogonality
+
+For nonzero vectors, the angle $\theta$ between them satisfies
+
+$$
+\cos\theta=\frac{\vec u\cdot\vec v}{\lVert \vec u\rVert\,\lVert \vec v\rVert},
+\qquad 0\le\theta\le\pi.
+$$
+
+Equivalently, $\vec u\cdot\vec v=\lVert \vec u\rVert\lVert \vec v\rVert\cos\theta$. Two nonzero vectors
+are **orthogonal** (perpendicular) exactly when
+
+$$
+\vec u\cdot\vec v=0.
+$$
+
+### Worked example: orthogonal or not?
+
+Take
+
+$$
+\vec u=[1,-2,3],\qquad \vec v=[1,0,-1],\qquad \vec w=[2,7,4].
+$$
+
+Then
+
+$$
+\vec u\cdot\vec v=1+0-3=-2\ne0,
+$$
+
+so $\vec u$ and $\vec v$ are **not** orthogonal. But
+
+$$
+\vec u\cdot\vec w=2-14+12=0,
+$$
+
+so $\vec u$ and $\vec w$ **are** orthogonal.
+
+The angle between $\vec u$ and $\vec v$ is found from
+
+$$
+\cos\theta=\frac{-2}{\sqrt{14}\sqrt{2}}=\frac{-1}{\sqrt7},
+$$
+
+so
+
+$$
+\theta=\cos^{-1}\!\left(\frac{-1}{\sqrt7}\right)\approx112.2^\circ.
+$$
+
+The negative cosine means the angle is obtuse.
+
+### Worked example: finding an unknown in 4D
+
+Find $k$ so that
+
+$$
+\vec u=[1,k,-3,1],\qquad \vec v=[1,k,k,1]
+$$
+
+are orthogonal. Set the dot product to zero:
+
+$$
+1+k^2-3k+1=0
+\quad\Longrightarrow\quad
+k^2-3k+2=0
+\quad\Longrightarrow\quad
+(k-1)(k-2)=0.
+$$
+
+Both $k=1$ and $k=2$ work. The larger value is $k=2$. Notice that orthogonality is a **scalar
+equation**, even though the vectors live in four dimensions.
+
+## Length, distance and Pythagoras
+
+The dot product reproduces the norm:
+
+$$
+\lVert \vec u\rVert^2=\vec u\cdot\vec u.
+$$
+
+It also gives the **distance** between two points:
+
+$$
+d(\vec a,\vec b)=\lVert \vec a-\vec b\rVert.
+$$
+
+For $\vec a=[2,1]$ and $\vec b=[1,-1]$,
+
+$$
+\vec a-\vec b=[1,2],
+\qquad
+d(\vec a,\vec b)=\sqrt{1^2+2^2}=\sqrt5.
+$$
+
+The vector version of Pythagoras is
+
+$$
+\lVert \vec u+\vec v\rVert^2=\lVert \vec u\rVert^2+\lVert \vec v\rVert^2
+\quad\Longleftrightarrow\quad
+\vec u\cdot\vec v=0.
+$$
+
+The cross term $2\vec u\cdot\vec v$ vanishes precisely when the vectors are orthogonal.
+
+<Callout type="definition" title="Cauchy–Schwarz and triangle inequalities">
+For all vectors,
+
+$$
+|\vec u\cdot\vec v|\le\lVert \vec u\rVert\,\lVert \vec v\rVert,
+\qquad
+\lVert \vec u+\vec v\rVert\le\lVert \vec u\rVert+\lVert \vec v\rVert.
+$$
+
+The first says a dot product cannot exceed the product of the lengths; the second is the geometric
+fact that a straight line is the shortest path.
+</Callout>
+
+## Scalar and vector projections
+
+Drop a perpendicular from the tip of $\vec v$ onto the line through $\vec u$. The **scalar
+projection** is the signed length of that shadow:
+
+$$
+\operatorname{comp}_{\vec u}\vec v=\frac{\vec u\cdot\vec v}{\lVert \vec u\rVert}.
+$$
+
+The **vector projection** is the shadow itself, a vector pointing along $\vec u$:
+
+$$
+\operatorname{proj}_{\vec u}\vec v
+=\left(\frac{\vec u\cdot\vec v}{\lVert \vec u\rVert^2}\right)\vec u.
+$$
+
+The scalar projection can be negative: that means the shadow points opposite to $\vec u$.
+
+### Worked example in 3D
+
+Project $\vec v=[3,4,1]$ onto $\vec u=[1,0,2]$.
+
+$$
+\vec v\cdot\vec u=3(1)+4(0)+1(2)=5,
+\qquad
+\lVert \vec u\rVert=\sqrt{1+0+4}=\sqrt5.
+$$
+
+So the scalar projection is
+
+$$
+\operatorname{comp}_{\vec u}\vec v=\frac{5}{\sqrt5}=\sqrt5.
+$$
+
+Since $\lVert \vec u\rVert^2=5$,
+
+$$
+\operatorname{proj}_{\vec u}\vec v=\frac{5}{5}[1,0,2]=[1,0,2]=\vec u.
+$$
+
+Here $\vec v$ points exactly along $\vec u$ plus an orthogonal remainder, and the shadow is the whole
+of $\vec u$.
+
+### Worked example in 4D
+
+Project $\vec v=[2,1,0,3]$ onto $\vec u=[1,1,1,1]$. Then
+
+$$
+\vec v\cdot\vec u=2+1+0+3=6,
+\qquad
+\lVert \vec u\rVert^2=4,
+$$
+
+so
+
+$$
+\operatorname{proj}_{\vec u}\vec v=\frac{6}{4}[1,1,1,1]
+=\left[\frac32,\frac32,\frac32,\frac32\right].
+$$
+
+The remainder
+
+$$
+\vec v-\operatorname{proj}_{\vec u}\vec v
+=\left[\frac12,-\frac12,-\frac32,\frac32\right]
+$$
+
+is orthogonal to $\vec u$: its components sum to zero. This "project, then subtract" step is exactly
+Gram–Schmidt, which returns in the QR lesson.
+
+## Try it: drag the vectors
+
+Set $\vec u=[2,3]$ and $\vec v=[4,-1]$ in the lab. Read off the dot product and angle, then move
+$\vec v$ until the dot product is zero: the arrows become perpendicular.
+
+<VectorLab />
+
+## Practice
+
+<Question n={1} prompt="Are $[3,-1,2]$ and $[2,4,1]$ orthogonal?">
+<Answer>
+$3(2)+(-1)(4)+2(1)=6-4+2=4\ne0$, so no. They are not perpendicular.
+</Answer>
+</Question>
+
+<Question n={2} prompt="What is the scalar projection of $\vec v=[1,2]$ onto $\vec u=[3,4]$?">
+<Answer>
+$\vec v\cdot\vec u=3+8=11$ and $\lVert \vec u\rVert=5$, so the scalar projection is $11/5$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="If $\vec u\cdot\vec v=0$, what does that say about $\lVert \vec u+\vec v\rVert$?">
+<Answer>
+It equals $\sqrt{\lVert \vec u\rVert^2+\lVert \vec v\rVert^2}$ by the vector Pythagorean theorem. The
+cross term in $\lVert \vec u+\vec v\rVert^2$ is $2\vec u\cdot\vec v=0$.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["vec-orthogonal", "vec-k-orthogonal", "vec-projection", "vec-3d-projection", "vec-distance"]}
+  heading="Dot products and projections"
+  intro="Work each one by hand first; the animated solution then shows the same steps in order."
+/>
+
+## What to remember
+
+| Idea | Formula |
+| --- | --- |
+| Dot product | $\vec u\cdot\vec v=\sum u_iv_i$ |
+| Angle | $\cos\theta=(\vec u\cdot\vec v)/(\lVert \vec u\rVert\lVert \vec v\rVert)$ |
+| Orthogonal | $\vec u\cdot\vec v=0$ |
+| Norm | $\lVert \vec u\rVert^2=\vec u\cdot\vec u$ |
+| Distance | $d(\vec a,\vec b)=\lVert \vec a-\vec b\rVert$ |
+| Scalar projection | $(\vec u\cdot\vec v)/\lVert \vec u\rVert$ |
+| Vector projection | $\big((\vec u\cdot\vec v)/\lVert \vec u\rVert^2\big)\vec u$ |
+| Pythagoras | $\lVert \vec u+\vec v\rVert^2=\lVert \vec u\rVert^2+\lVert \vec v\rVert^2$ iff $\vec u\perp\vec v$ |
+
+Next module: **matrices** — arrays that act on vectors and encode systems of equations.

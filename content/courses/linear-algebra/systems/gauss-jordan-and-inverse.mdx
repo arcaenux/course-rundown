@@ -1,0 +1,336 @@
+---
+title: "Gauss–Jordan elimination and the matrix inverse"
+slug: gauss-jordan-and-inverse
+course: linear-algebra
+module: systems
+order: 1
+summary: "Reduce all the way to diagonal form, read solutions without back substitution, compute A⁻¹ from [A|I], and solve systems with the inverse. Includes a 3×3 inverse walkthrough, a clean 4×4 inverse, and Kirchhoff's circuit law."
+objectives:
+  - "Carry Gaussian elimination past upper-triangular form to reduced row-echelon/diagonal form"
+  - "Compute a matrix inverse using [A|I] → [I|A⁻¹]"
+  - "Solve Ax=b with x=A⁻¹b and recognise when the inverse does not exist"
+  - "Compare Gaussian elimination, Gauss–Jordan and the inverse approach"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/systems/gaussian-elimination"]
+tags: ["Gauss-Jordan", "reduced row echelon form", "diagonal form", "matrix inverse", "inverse approach", "Kirchhoff", "circuit", "elementary row operations"]
+sourceSlides:
+  - "3. System of Equations.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import MatrixView from "@/components/linearAlgebra/MatrixView";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Beyond upper triangular
+
+Gaussian elimination stops at an upper-triangular system and finishes with back substitution.
+**Gauss–Jordan elimination** keeps going: it eliminates the entries **above** the pivots too, and
+scales each pivot to 1. The result is a diagonal coefficient block (or reduced row-echelon form), so
+the solution can be read directly.
+
+The cost is more row operations. The benefit is a clean, unique reduced form, which is exactly what
+we need to compute an inverse or to analyse all solutions at once.
+
+## Worked example: finishing the lecture's 3×3 system
+
+After Gaussian elimination the augmented matrix was
+
+$$
+\left[\begin{array}{ccc|c}
+1&1&1&1\\
+0&-1&-5&2\\
+0&0&-10&5
+\end{array}\right].
+$$
+
+The lecture's Gauss–Jordan route clears the entries above the last pivot. First use the bottom row to
+clear column 3:
+
+$$
+R_2\leftarrow2R_2-R_3,\qquad
+R_1\leftarrow10R_1+R_3.
+$$
+
+$$
+\left[\begin{array}{ccc|c}
+10&10&0&15\\
+0&-2&0&-1\\
+0&0&-10&5
+\end{array}\right].
+$$
+
+Then clear the entry above the second pivot:
+
+$$
+R_1\leftarrow R_1-5R_2.
+$$
+
+$$
+\left[\begin{array}{ccc|c}
+10&0&0&10\\
+0&-2&0&-1\\
+0&0&-10&5
+\end{array}\right].
+$$
+
+The coefficient block is diagonal. Divide each row by its diagonal entry:
+
+$$
+x_1=\frac{10}{10}=1,\qquad
+x_2=\frac{-1}{-2}=\frac12,\qquad
+x_3=\frac{5}{-10}=-\frac12.
+$$
+
+No back substitution is needed. This is the same solution as before, reached by a different route.
+
+<Callout type="tip" title="RREF versus diagonal form">
+A full **reduced row-echelon form** also makes every pivot equal to 1 and ensures each pivot is the
+only nonzero entry in its column. For a nonsingular square system, that is the identity matrix on
+the left, so the right-hand column is the solution.
+</Callout>
+
+## Computing an inverse
+
+To invert an $n\times n$ matrix $A$, augment it with the identity and row-reduce:
+
+$$
+[A\mid I]\longrightarrow[I\mid A^{-1}].
+$$
+
+If the left side cannot reach $I$ (a pivot is missing), then $A$ is singular and has no inverse.
+
+### Worked example: the lecture's 3×3 inverse
+
+For
+
+$$
+A=\begin{bmatrix}1&1&1\\4&3&-1\\3&5&3\end{bmatrix},
+$$
+
+start with
+
+$$
+\left[\begin{array}{ccc|ccc}
+1&1&1&1&0&0\\
+4&3&-1&0&1&0\\
+3&5&3&0&0&1
+\end{array}\right].
+$$
+
+After the same elimination as before, and then clearing above the pivots, the lecture obtains
+
+$$
+\left[\begin{array}{ccc|ccc}
+1&0&0&14/10&2/10&-4/10\\
+0&1&0&-15/10&0&5/10\\
+0&0&1&11/10&-2/10&-1/10
+\end{array}\right].
+$$
+
+Therefore
+
+$$
+A^{-1}=
+\begin{bmatrix}
+7/5&1/5&-2/5\\
+-3/2&0&1/2\\
+11/10&-1/5&-1/10
+\end{bmatrix}.
+$$
+
+You can verify one entry by multiplying row 1 of $A$ with column 1 of $A^{-1}$:
+
+$$
+1\left(\frac75\right)+1\left(-\frac32\right)+1\left(\frac{11}{10}\right)
+=\frac{14-15+11}{10}=1.
+$$
+
+The other entries follow the same pattern.
+
+### A clean 4×4 inverse
+
+Triangular matrices make good inverse examples because the arithmetic stays controlled. Take
+
+$$
+L=\begin{bmatrix}
+1&0&0&0\\
+2&1&0&0\\
+1&3&1&0\\
+4&1&2&1
+\end{bmatrix}.
+$$
+
+Row-reducing $[L\mid I]$ gives
+
+$$
+L^{-1}=
+\begin{bmatrix}
+1&0&0&0\\
+-2&1&0&0\\
+5&-3&1&0\\
+-12&5&-2&1
+\end{bmatrix}.
+$$
+
+Check the bottom row times the last column of $L$:
+
+$$
+(-12)(0)+5(0)+(-2)(0)+1(1)=1.
+$$
+
+Check the bottom row times the first column:
+
+$$
+(-12)(1)+5(2)+(-2)(1)+1(4)=-12+10-2+4=0.
+$$
+
+So the product is the identity. Because $L$ is unit lower triangular, its inverse is also unit lower
+triangular: no entry above the diagonal appears.
+
+## Solving with the inverse
+
+If $A$ is nonsingular, multiply $A\vec x=\vec b$ on the left by $A^{-1}$:
+
+$$
+\vec x=A^{-1}\vec b.
+$$
+
+For the lecture system $A\vec x=(1,6,4)^T$,
+
+$$
+\vec x=
+\begin{bmatrix}
+7/5&1/5&-2/5\\
+-3/2&0&1/2\\
+11/10&-1/5&-1/10
+\end{bmatrix}
+\begin{bmatrix}1\\6\\4\end{bmatrix}
+=
+\begin{bmatrix}7/5+6/5-8/5\\-3/2+0+2\\11/10-6/5-4/10\end{bmatrix}
+=
+\begin{bmatrix}1\\1/2\\-1/2\end{bmatrix}.
+$$
+
+This is the same solution again.
+
+<Callout type="warning" title="The inverse is not always the best tool">
+Computing $A^{-1}$ costs more than solving one system by elimination, and it can amplify rounding
+errors. Use the inverse when you genuinely need the matrix (for theory, or when solving many systems
+with the same $A$). Otherwise factorise and substitute.
+</Callout>
+
+## When does the inverse exist?
+
+For a square matrix $A$, the following are equivalent:
+
+- $A$ is nonsingular and $A^{-1}$ exists;
+- the columns of $A$ are linearly independent;
+- $\det A\ne0$;
+- $A\vec x=\vec 0$ has only the trivial solution;
+- $A\vec x=\vec b$ has a unique solution for every $\vec b$;
+- the row reduction $[A\mid I]\to[I\mid A^{-1}]$ succeeds.
+
+If any one fails, they all fail.
+
+## A real-world scenario: loop currents
+
+Kirchhoff's voltage law for three loops gives
+
+$$
+I_1+I_2+I_3=5,
+\qquad
+4I_1-2I_2=6,
+\qquad
+-2I_1+4I_2+3I_3=8.
+$$
+
+In matrix form,
+
+$$
+\begin{bmatrix}1&1&1\\4&-2&0\\-2&4&3\end{bmatrix}
+\begin{bmatrix}I_1\\I_2\\I_3\end{bmatrix}
+=\begin{bmatrix}5\\6\\8\end{bmatrix}.
+$$
+
+The determinant is $-6\ne0$, so the inverse exists and the currents are unique:
+
+$$
+(I_1,I_2,I_3)=\left(\frac43,-\frac13,4\right).
+$$
+
+The negative current simply means that loop 2 flows in the direction opposite to the arrow you chose.
+The mathematics does not care about the arrow convention; the physical direction is read from the
+sign.
+
+## Try it: reduce and invert
+
+The first lab solves the 4×4 system by Gauss–Jordan, showing every elimination above and below the
+pivots. The second computes the 4×4 triangular inverse. Edit any entry to test your own matrix.
+
+<Workbench
+  method="rref"
+  initial={[
+    ["2", "1", "0", "1"],
+    ["4", "5", "1", "1"],
+    ["2", "10", "7", "0"],
+    ["8", "7", "9", "12"],
+  ]}
+  vector={["8", "21", "43", "97"]}
+  title="Gauss–Jordan: reduce all the way"
+  note="Watch the coefficient block become diagonal; the right-hand side becomes the solution."
+/>
+
+<Workbench
+  method="inverse"
+  initial={[
+    ["1", "0", "0", "0"],
+    ["2", "1", "0", "0"],
+    ["1", "3", "1", "0"],
+    ["4", "1", "2", "1"],
+  ]}
+  title="Inverse of a 4×4 triangular matrix"
+  note="The inverse of a unit lower-triangular matrix is unit lower triangular. Change an entry and check the product."
+/>
+
+## Practice
+
+<Question n={1} prompt="If row reduction of $[A\mid I]$ produces a zero row on the left, what does that mean?">
+<Answer>
+$A$ is singular and has no inverse. A zero row means a missing pivot, so the columns of $A$ are
+linearly dependent.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why does Gauss–Jordan need more operations than Gaussian elimination?">
+<Answer>
+It eliminates above the pivots as well as below, and scales each pivot to 1. That extra work produces
+the reduced form directly, but it is not necessary if back substitution is acceptable.
+</Answer>
+</Question>
+
+<Question n={3} prompt="For the 4×4 triangular $L$ above, why is $L^{-1}$ also lower triangular?">
+<Answer>
+The inverse of a nonsingular lower-triangular matrix is lower triangular. Intuitively, forward
+substitution expresses each variable using only earlier variables, so the inverse map has the same
+causal structure.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["sys-inverse-2x2", "sys-4x4-homogeneous"]}
+  heading="Gauss–Jordan and inverses"
+  intro="The 4×4 homogeneous question is a rank test in disguise: find a nonzero vector in the null space."
+/>
+
+## What to remember
+
+| Method | Stops at | Finishing move |
+| --- | --- | --- |
+| Gaussian | upper triangular | back substitution |
+| Gauss–Jordan | diagonal / RREF | read the solution |
+| Inverse | $[I\mid A^{-1}]$ | multiply $\vec x=A^{-1}\vec b$ |
+| Singular test | missing pivot | no inverse; dependent columns |
+
+Next: **determinants and 4×4 systems** — a single number that tells you whether the inverse exists.

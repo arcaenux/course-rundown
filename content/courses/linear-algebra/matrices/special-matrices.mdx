@@ -1,0 +1,263 @@
+---
+title: "Special matrices: sparse, triangular, symmetric and orthogonal"
+slug: special-matrices
+course: linear-algebra
+module: matrices
+order: 1
+summary: "Diagonal, banded, triangular, symmetric, skew-symmetric, idempotent, permutation and orthogonal matrices, plus inverses and why structure saves computation. Includes 4×4 and 5×5 examples."
+objectives:
+  - "Recognise diagonal, bidiagonal, tridiagonal, triangular and sparse matrices"
+  - "Test symmetry, skew-symmetry, idempotence and orthogonality"
+  - "Explain what an inverse is and why nonsingularity matters"
+  - "Use structure to simplify powers, determinants and matrix–vector products"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/matrices/matrix-algebra"]
+tags: ["sparse matrix", "diagonal", "bidiagonal", "tridiagonal", "triangular", "nonsingular", "inverse", "symmetric", "skew-symmetric", "idempotent", "orthogonal", "permutation matrix", "isometry"]
+sourceSlides:
+  - "2. Matrices.pdf"
+---
+
+import MatrixView from "@/components/linearAlgebra/MatrixView";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Structure is information
+
+A **dense** matrix stores mostly nonzero entries. A **sparse** matrix stores mostly zeros. The
+difference is not cosmetic: a $10^6\times10^6$ sparse matrix may have only a few million nonzeros,
+and algorithms that exploit the zeros can solve problems that would be impossible with dense storage.
+
+The common structures below appear throughout numerical linear algebra, and each one makes some
+operation cheaper or more stable.
+
+## Diagonal and banded matrices
+
+A **diagonal** matrix has nonzeros only on the main diagonal:
+
+$$
+D=\operatorname{diag}(d_1,\dots,d_n)
+=\begin{bmatrix}
+d_1&0&\cdots&0\\
+0&d_2&\cdots&0\\
+\vdots&&\ddots&\vdots\\
+0&0&\cdots&d_n
+\end{bmatrix}.
+$$
+
+For example,
+
+$$
+D=\begin{bmatrix}4&0&0&0\\0&7&0&0\\0&0&2&0\\0&0&0&9\end{bmatrix}.
+$$
+
+Multiplying by a diagonal matrix scales rows or columns:
+$DA$ scales row $i$ of $A$ by $d_i$, while $AD$ scales column $j$ by $d_j$. Powers are also easy:
+$D^k=\operatorname{diag}(d_1^k,\dots,d_n^k)$.
+
+A **bidiagonal** matrix has nonzeros on the main diagonal and on one adjacent diagonal. A
+**tridiagonal** matrix has nonzeros on the main diagonal and the two neighbouring diagonals:
+
+$$
+T=\begin{bmatrix}
+1&4&0&0\\
+-1&5&1&0\\
+0&2&-1&-9\\
+0&0&3&7
+\end{bmatrix}.
+$$
+
+Tridiagonal systems come from finite-difference approximations of differential equations, from
+spline interpolation, and from time-series models. They can be solved in $O(n)$ operations rather
+than the $O(n^3)$ needed for a general dense matrix.
+
+## Triangular matrices
+
+An **upper triangular** matrix has zeros below the diagonal ($u_{ij}=0$ for $i>j$). A **lower
+triangular** matrix has zeros above it ($l_{ij}=0$ for $i<j$).
+
+<MatrixView
+  label="Upper triangular U"
+  rows={[[2, 34, 54, -8], [0, 12, -3, 4], [0, 0, 9, 9], [0, 0, 0, 12]]}
+/>
+<MatrixView
+  label="Lower triangular L"
+  rows={[[12, 0, 0, 0], [-9, 9, 0, 0], [5, 6, 9, 0], [1, 2, 34, -1]]}
+/>
+
+Triangular systems are solved by **substitution**, not by full elimination:
+
+- $U\vec x=\vec b$ is solved from the bottom up (back substitution);
+- $L\vec y=\vec b$ is solved from the top down (forward substitution).
+
+The determinant of a triangular matrix is the product of its diagonal entries. This is why LU and
+Cholesky factorisations are so useful: they turn a hard determinant into a product.
+
+## Symmetric and skew-symmetric matrices
+
+A matrix is **symmetric** if $A^T=A$, and **skew-symmetric** if $A^T=-A$. Symmetry means $a_{ij}=a_{ji}$:
+the entries mirror across the main diagonal.
+
+<MatrixView
+  label="Symmetric A"
+  rows={[[4, 2, 0, 2], [2, 10, 3, -2], [0, 3, 5, 1], [2, -2, 1, 4]]}
+/>
+
+For a skew-symmetric matrix, every diagonal entry must be zero, because $a_{ii}=-a_{ii}$ forces
+$a_{ii}=0$. Here is a 4×4 example:
+
+<MatrixView
+  label="Skew-symmetric S"
+  rows={[[0, 2, -1, 3], [-2, 0, 4, -5], [1, -4, 0, 6], [-3, 5, -6, 0]]}
+/>
+
+Symmetric matrices have real eigenvalues and orthogonal eigenvectors; they are the natural home of
+covariance matrices, quadratic forms and Cholesky decomposition.
+
+## Idempotent and permutation matrices
+
+A square matrix is **idempotent** if $A^2=A$. Projection matrices are idempotent: applying a
+projection twice changes nothing. For example,
+
+$$
+P=\begin{bmatrix}
+1&0&0&0\\
+0&1&0&0\\
+0&0&0&0\\
+0&0&0&0
+\end{bmatrix},
+\qquad
+P^2=P.
+$$
+
+A **permutation matrix** is an identity matrix with its rows rearranged. Multiplying by it permutes
+the rows of another matrix. For example,
+
+$$
+P=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}
+$$
+
+moves row 1 to row 3, row 2 to row 1 and row 3 to row 2. Permutation matrices are orthogonal, and
+$P^{-1}=P^T$.
+
+## Orthogonal matrices
+
+A square matrix $Q$ is **orthogonal** if
+
+$$
+Q^TQ=I.
+$$
+
+Because $Q^TQ=I$, the inverse is free: $Q^{-1}=Q^T$. The columns of $Q$ are **orthonormal**: each has
+length 1, and different columns are orthogonal. Orthogonal matrices preserve lengths and angles:
+
+$$
+\lVert Q\vec x\rVert=\lVert \vec x\rVert,
+\qquad
+(Q\vec x)\cdot(Q\vec y)=\vec x\cdot\vec y.
+$$
+
+They are the matrices of rotations and reflections. A 4×4 example is the normalised Hadamard matrix
+
+$$
+Q=\frac12
+\begin{bmatrix}
+1&1&1&1\\
+1&-1&1&-1\\
+1&1&-1&-1\\
+1&-1&-1&1
+\end{bmatrix}.
+$$
+
+Each column has length $\sqrt{1^2+1^2+1^2+1^2}/2=1$, and the dot product of any two different
+columns is $0$. Also $|\det Q|=1$.
+
+<Callout type="warning" title="Orthogonal is not the same as symmetric">
+A symmetric matrix satisfies $A^T=A$. An orthogonal matrix satisfies $Q^TQ=I$, so $Q^T=Q^{-1}$.
+The identity matrix is both, but most matrices are neither.
+</Callout>
+
+## Inverses and nonsingularity
+
+An $n\times n$ matrix $A$ is **nonsingular** (invertible) if there is an $n\times n$ matrix $B$ with
+
+$$
+AB=BA=I.
+$$
+
+Then $B=A^{-1}$. If no such matrix exists, $A$ is **singular**. For square matrices, a left inverse
+implies a right inverse, so it is enough to check one side.
+
+Inverse rules:
+
+$$
+(A^{-1})^{-1}=A,\qquad
+(AB)^{-1}=B^{-1}A^{-1},\qquad
+(A^T)^{-1}=(A^{-1})^T.
+$$
+
+The inverse matters for systems: if $A$ is nonsingular, then $A\vec x=\vec b$ has the unique solution
+$\vec x=A^{-1}\vec b$. If $A$ is singular, the homogeneous system $A\vec x=\vec 0$ has a nonzero
+solution, so the columns of $A$ are linearly dependent.
+
+<Callout type="tip" title="Do not compute the inverse just to solve a system">
+In practice we factorise $A$ and substitute. Forming $A^{-1}$ explicitly is more work and can lose
+accuracy. The inverse is a concept and a theoretical tool; LU, Cholesky and QR are the computational
+tools.
+</Callout>
+
+## Real-world uses
+
+- **Networks:** adjacency and Laplacian matrices are usually sparse; tridiagonal and banded
+  structures encode chains of dependencies.
+- **Graphics and robotics:** rotation matrices are orthogonal, so their inverses are transposes and
+  lengths are preserved.
+- **Statistics:** covariance matrices are symmetric positive semidefinite; correlation matrices are
+  symmetric with 1s on the diagonal.
+- **Scientific computing:** discretised PDEs produce banded matrices; exploiting the band structure
+  is what makes large simulations feasible.
+
+## Practice
+
+<Question n={1} prompt="If $A$ is skew-symmetric, what is $\vec x^T A\vec x$?">
+<Answer>
+It is zero. Since $\vec x^T A\vec x$ is a scalar, it equals its transpose
+$\vec x^T A^T\vec x=-\vec x^T A\vec x$. Hence $2\vec x^T A\vec x=0$.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why must every diagonal entry of a skew-symmetric matrix be zero?">
+<Answer>
+$a_{ii}=-a_{ii}$ by skew-symmetry, so $2a_{ii}=0$ and $a_{ii}=0$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="A 4×4 orthogonal matrix $Q$ has $\det Q=-1$. What is $Q^{-1}$?">
+<Answer>
+$Q^{-1}=Q^T$. Orthogonality gives $Q^TQ=I$, independent of the sign of the determinant. The negative
+determinant means the transformation includes a reflection.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["mat-square", "mat-symmetric", "mat-orthogonal", "past-orthogonal-property"]}
+  heading="Special matrices"
+  intro="Classify each matrix before calculating. Structure often gives the answer without any work."
+/>
+
+## What to remember
+
+| Type | Defining property | Useful consequence |
+| --- | --- | --- |
+| Diagonal | $a_{ij}=0$ for $i\ne j$ | powers and products are entrywise |
+| Bidiagonal | nonzeros on main + one adjacent diagonal | fast banded algorithms |
+| Tridiagonal | nonzeros on main + two adjacent diagonals | $O(n)$ solves |
+| Triangular | zeros on one side of the diagonal | substitution; det = product of diagonal |
+| Symmetric | $A^T=A$ | real eigenvalues; orthogonal eigenvectors |
+| Skew-symmetric | $A^T=-A$ | zero diagonal; $\vec x^TA\vec x=0$ |
+| Idempotent | $A^2=A$ | projection |
+| Orthogonal | $Q^TQ=I$ | $Q^{-1}=Q^T$; preserves lengths and angles |
+| Nonsingular | $AB=BA=I$ | unique solution of $A\vec x=\vec b$ |
+
+Next: **positive definiteness** — the property that makes Cholesky work and quadratic forms stay
+positive.

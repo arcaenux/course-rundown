@@ -1,0 +1,649 @@
+---
+title: "The SVD, rank and least-squares fitting"
+slug: svd-and-least-squares
+course: linear-algebra
+module: decomposition-2
+order: 2
+summary: "Every matrix has a singular value decomposition. Compute singular values from AᵀA, read off rank and conditioning, build the pseudoinverse, and fit the Group 9 and lecture data by normal equations and QR."
+objectives:
+  - "Compute singular values and singular vectors from AᵀA or AAᵀ"
+  - "Write the SVD in full and compact form and read rank and conditioning from Σ"
+  - "Build the pseudoinverse and use it to solve least-squares problems"
+  - "Derive the normal equations and fit a line with residuals, SSE and R²"
+estimatedMinutes: 70
+prerequisites: ["linear-algebra/decomposition-2/qr-and-gram-schmidt"]
+tags: ["SVD", "singular value", "singular vector", "rank", "pseudoinverse", "condition number", "least squares", "normal equations", "R squared", "Group 9"]
+sourceSlides:
+  - "6. Decomposition Method 2.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import LeastSquaresLab from "@/components/linearAlgebra/LeastSquaresLab";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## The decomposition that always exists
+
+LU needs a square matrix and pivoting, Cholesky needs symmetry and positive definiteness, and QR
+needs independent columns. The **singular value decomposition** (SVD) needs nothing:
+
+$$
+\boxed{A=U\Sigma V^T}
+$$
+
+for every real $m\times n$ matrix $A$. Here
+
+- $U$ is $m\times m$ orthogonal, with columns $\vec u_1,\dots,\vec u_m$ (left singular vectors);
+- $V$ is $n\times n$ orthogonal, with columns $\vec v_1,\dots,\vec v_n$ (right singular vectors);
+- $\Sigma$ is $m\times n$ with the singular values
+  $\sigma_1\ge\sigma_2\ge\cdots\ge\sigma_{\min(m,n)}\ge0$ on its diagonal and zeros elsewhere.
+
+The **compact SVD** keeps only the nonzero singular values and the corresponding columns:
+
+$$
+A=\sum_{i=1}^{r}\sigma_i\vec u_i\vec v_i^T,
+$$
+
+where $r=\operatorname{rank}(A)$.
+
+## Singular values from $A^TA$
+
+The right singular vectors are the eigenvectors of $A^TA$:
+
+$$
+A^TA\vec v_i=\sigma_i^2\vec v_i.
+$$
+
+Similarly, the left singular vectors are eigenvectors of $AA^T$:
+
+$$
+AA^T\vec u_i=\sigma_i^2\vec u_i.
+$$
+
+In practice:
+
+1. Form $A^TA$ (an $n\times n$ symmetric matrix).
+2. Find its eigenvalues $\lambda_i$ and orthonormal eigenvectors $\vec v_i$.
+3. Set $\sigma_i=\sqrt{\lambda_i}$, in decreasing order.
+4. Compute $\vec u_i=A\vec v_i/\sigma_i$ for each $\sigma_i>0$.
+
+<Callout type="tip" title="Why $A^TA$ is safe">
+$A^TA$ is always symmetric and positive semidefinite: $\vec x^TA^TA\vec x=\|A\vec x\|^2\ge0$. Its
+eigenvalues are therefore nonnegative, so their square roots are real.
+</Callout>
+
+## Small examples
+
+### Diagonal matrix
+
+For
+
+$$
+A=\begin{bmatrix}3&0\\0&4\end{bmatrix},
+$$
+
+$A^TA=\operatorname{diag}(9,16)$, so the singular values are
+
+$$
+\sigma_1=4,\qquad \sigma_2=3.
+$$
+
+For a diagonal matrix, the singular values are the absolute values of the diagonal entries, sorted
+in decreasing order.
+
+### A general 2×2 matrix
+
+For
+
+$$
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},
+$$
+
+$$
+A^TA=
+\begin{bmatrix}
+10&14\\
+14&20
+\end{bmatrix}.
+$$
+
+The characteristic polynomial is
+
+$$
+\det(A^TA-\lambda I)=\lambda^2-30\lambda+4,
+$$
+
+so
+
+$$
+\lambda=\frac{30\pm\sqrt{900-16}}{2}=15\pm\sqrt{221},
+$$
+
+and
+
+$$
+\sigma_1=\sqrt{15+\sqrt{221}}\approx5.4650,
+\qquad
+\sigma_2=\sqrt{15-\sqrt{221}}\approx0.3660.
+$$
+
+### A rank-one matrix
+
+For the all-ones matrix
+
+$$
+A=\begin{bmatrix}1&1\\1&1\end{bmatrix},
+$$
+
+$$
+A^TA=\begin{bmatrix}2&2\\2&2\end{bmatrix},
+$$
+
+with eigenvalues $4$ and $0$. Hence
+
+$$
+\sigma_1=2,\qquad\sigma_2=0.
+$$
+
+The zero singular value signals that the second column is dependent on the first.
+
+### A matrix with a shear
+
+For
+
+$$
+A=\begin{bmatrix}3&0\\4&5\end{bmatrix},
+$$
+
+$$
+A^TA=
+\begin{bmatrix}25&20\\20&25\end{bmatrix}.
+$$
+
+The eigenvalues are $45$ and $5$, so
+
+$$
+\sigma_1=3\sqrt5\approx6.7082,\qquad
+\sigma_2=\sqrt5\approx2.2361.
+$$
+
+The ratio $\sigma_1/\sigma_2=3$ is the **condition number** for this matrix.
+
+## Worked 4×4 example
+
+Take
+
+$$
+A=
+\begin{bmatrix}
+3&0&0&0\\
+4&5&0&0\\
+0&0&2&0\\
+0&0&0&0
+\end{bmatrix}.
+$$
+
+The first two columns interact, the third is already orthogonal, and the fourth is zero.
+
+$$
+A^TA=
+\begin{bmatrix}
+25&20&0&0\\
+20&25&0&0\\
+0&0&4&0\\
+0&0&0&0
+\end{bmatrix}.
+$$
+
+The block $\begin{bmatrix}25&20\\20&25\end{bmatrix}$ has eigenvalues
+
+$$
+45,\;5,
+$$
+
+with eigenvectors $(1,1)^T/\sqrt2$ and $(1,-1)^T/\sqrt2$. The remaining eigenvalues are $4$ and $0$.
+Therefore
+
+$$
+\sigma_1=3\sqrt5\approx6.7082,\quad
+\sigma_2=\sqrt5\approx2.2361,\quad
+\sigma_3=2,\quad
+\sigma_4=0.
+$$
+
+The rank is $3$, because exactly three singular values are nonzero.
+
+The right singular vectors are
+
+$$
+\vec v_1=\frac1{\sqrt2}\begin{bmatrix}1\\1\\0\\0\end{bmatrix},
+\quad
+\vec v_2=\frac1{\sqrt2}\begin{bmatrix}1\\-1\\0\\0\end{bmatrix},
+\quad
+\vec v_3=\begin{bmatrix}0\\0\\1\\0\end{bmatrix},
+\quad
+\vec v_4=\begin{bmatrix}0\\0\\0\\1\end{bmatrix}.
+$$
+
+Compute the left singular vectors:
+
+$$
+\vec u_1=\frac{A\vec v_1}{\sigma_1}
+=\frac1{\sqrt{10}}\begin{bmatrix}1\\3\\0\\0\end{bmatrix},
+$$
+
+$$
+\vec u_2=\frac{A\vec v_2}{\sigma_2}
+=\frac1{\sqrt{10}}\begin{bmatrix}3\\-1\\0\\0\end{bmatrix},
+$$
+
+$$
+\vec u_3=\frac{A\vec v_3}{\sigma_3}
+=\begin{bmatrix}0\\0\\1\\0\end{bmatrix},
+\qquad
+\vec u_4=\begin{bmatrix}0\\0\\0\\1\end{bmatrix}.
+$$
+
+Thus
+
+$$
+U=
+\begin{bmatrix}
+\frac1{\sqrt{10}}&\frac3{\sqrt{10}}&0&0\\[2pt]
+\frac3{\sqrt{10}}&-\frac1{\sqrt{10}}&0&0\\[2pt]
+0&0&1&0\\[2pt]
+0&0&0&1
+\end{bmatrix},
+\qquad
+\Sigma=
+\begin{bmatrix}
+3\sqrt5&0&0&0\\
+0&\sqrt5&0&0\\
+0&0&2&0\\
+0&0&0&0
+\end{bmatrix},
+$$
+
+and
+
+$$
+V=
+\begin{bmatrix}
+\frac1{\sqrt2}&\frac1{\sqrt2}&0&0\\[2pt]
+\frac1{\sqrt2}&-\frac1{\sqrt2}&0&0\\[2pt]
+0&0&1&0\\[2pt]
+0&0&0&1
+\end{bmatrix}.
+$$
+
+Check the first column of $U\Sigma V^T$:
+
+$$
+U\Sigma=
+\begin{bmatrix}
+\frac{3\sqrt5}{\sqrt{10}}&\frac{3\sqrt5}{\sqrt{10}}&0&0\\[2pt]
+\frac{9\sqrt5}{\sqrt{10}}&-\frac{\sqrt5}{\sqrt{10}}&0&0\\[2pt]
+0&0&2&0\\[2pt]
+0&0&0&0
+\end{bmatrix}
+=
+\begin{bmatrix}
+\frac3{\sqrt2}&\frac3{\sqrt2}&0&0\\[2pt]
+\frac9{\sqrt2}&-\frac1{\sqrt2}&0&0\\[2pt]
+0&0&2&0\\[2pt]
+0&0&0&0
+\end{bmatrix},
+$$
+
+and multiplying by $V^T$ returns the first two columns $(3,4,0,0)^T$ and $(0,5,0,0)^T$. The zero
+singular value corresponds to the zero fourth column of $A$.
+
+## Rank, conditioning and the pseudoinverse
+
+The SVD exposes four important facts.
+
+**Rank.** The rank of $A$ is the number of nonzero singular values:
+
+$$
+\operatorname{rank}(A)=\#\{i:\sigma_i>0\}.
+$$
+
+**Null space.** The right singular vectors with $\sigma_i=0$ span the null space of $A$. In the 4×4
+example, $\vec v_4$ is a null vector.
+
+**Condition number.** For an invertible square matrix,
+
+$$
+\kappa(A)=\frac{\sigma_{\max}}{\sigma_{\min}}.
+$$
+
+A large condition number means the solution is sensitive to small changes in the data.
+
+**Pseudoinverse.** Define $\Sigma^+$ by replacing each nonzero diagonal entry $\sigma_i$ with
+$1/\sigma_i$ and transposing the shape. Then
+
+$$
+A^+=V\Sigma^+U^T.
+$$
+
+For an invertible square matrix, $A^+=A^{-1}$. For a rank-deficient or rectangular matrix, $A^+$
+gives the minimum-norm least-squares solution.
+
+In the 4×4 example,
+
+$$
+\Sigma^+=
+\begin{bmatrix}
+\frac1{3\sqrt5}&0&0&0\\[2pt]
+0&\frac1{\sqrt5}&0&0\\[2pt]
+0&0&\frac12&0
+\end{bmatrix},
+$$
+
+and $A^+$ maps a vector to the best fit in the column space, ignoring the null direction.
+
+## Least squares: the problem
+
+An overdetermined system
+
+$$
+A\vec p\approx\vec y
+$$
+
+usually has no exact solution. **Least squares** chooses $\vec p$ to minimise the sum of squared
+residuals:
+
+$$
+\|\vec y-A\vec p\|^2=\sum_i(y_i-\hat y_i)^2.
+$$
+
+The minimiser satisfies the **normal equations**
+
+$$
+\boxed{A^TA\vec p=A^T\vec y}.
+$$
+
+If $A$ has full column rank, $A^TA$ is invertible and
+
+$$
+\vec p=(A^TA)^{-1}A^T\vec y=A^+\vec y.
+$$
+
+With $A=QR$, the same solution comes from $R\vec p=Q^T\vec y$, which avoids forming $A^TA$ and
+therefore avoids squaring the condition number.
+
+<Callout type="warning" title="Do not confuse the two residuals">
+The residual vector is $\vec e=\vec y-A\vec p$. The quantity minimised is $\|\vec e\|^2$, the sum of
+squared residuals. The normal equations say that the residual is orthogonal to every column of $A$:
+$A^T\vec e=0$.
+</Callout>
+
+## Worked example: the Group 9 line fit
+
+Fit $y=ax+b$ to
+
+$$
+(-2,1),\;(-1,1),\;(0,2),\;(1,3),\;(2,4).
+$$
+
+**Design matrix and data vector.**
+
+$$
+M=
+\begin{bmatrix}
+-2&1\\
+-1&1\\
+0&1\\
+1&1\\
+2&1
+\end{bmatrix},
+\qquad
+\vec y=
+\begin{bmatrix}
+1\\1\\2\\3\\4
+\end{bmatrix}.
+$$
+
+**Normal equations.**
+
+$$
+M^TM=
+\begin{bmatrix}
+\sum x_i^2&\sum x_i\\
+\sum x_i&n
+\end{bmatrix}
+=
+\begin{bmatrix}
+10&0\\
+0&5
+\end{bmatrix},
+$$
+
+$$
+M^T\vec y=
+\begin{bmatrix}
+\sum x_iy_i\\
+\sum y_i
+\end{bmatrix}
+=
+\begin{bmatrix}
+8\\11
+\end{bmatrix}.
+$$
+
+So
+
+$$
+\begin{bmatrix}
+10&0\\
+0&5
+\end{bmatrix}
+\begin{bmatrix}a\\b\end{bmatrix}
+=
+\begin{bmatrix}8\\11\end{bmatrix}
+\Longrightarrow
+a=\frac8{10}=0.8,\qquad
+b=\frac{11}{5}=2.2.
+$$
+
+The best-fit line is
+
+$$
+\boxed{y=0.8x+2.2}.
+$$
+
+**Predictions and residuals.**
+
+| $x_i$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+| --- | --- | --- | --- | --- | --- |
+| $y_i$ | 1.0 | 1.0 | 2.0 | 3.0 | 4.0 |
+| $\hat y_i=0.8x_i+2.2$ | 0.6 | 1.4 | 2.2 | 3.0 | 3.8 |
+| $e_i=y_i-\hat y_i$ | $+0.4$ | $-0.4$ | $-0.2$ | $0.0$ | $+0.2$ |
+
+The residuals sum to zero, as they must when the model has a constant term.
+
+**Sum of squared residuals.**
+
+$$
+\mathrm{SSE}=0.4^2+(-0.4)^2+(-0.2)^2+0^2+0.2^2=0.40.
+$$
+
+**Coefficient of determination.** The mean of $y$ is $\bar y=2.2$, so
+
+$$
+\mathrm{SST}=\sum_i(y_i-\bar y)^2
+=1.2^2+1.2^2+0.2^2+0.8^2+1.8^2
+=6.8.
+$$
+
+$$
+R^2=1-\frac{\mathrm{SSE}}{\mathrm{SST}}
+=1-\frac{0.40}{6.8}
+\approx0.9412.
+$$
+
+The line explains about $94\%$ of the variation in $y$.
+
+## Worked example: the lecture data
+
+Fit $y=ax+b$ to
+
+$$
+(1,2),\;(2,3),\;(3,5),\;(4,4),\;(5,6).
+$$
+
+$$
+M^TM=
+\begin{bmatrix}
+55&15\\
+15&5
+\end{bmatrix},
+\qquad
+M^T\vec y=
+\begin{bmatrix}
+69\\20
+\end{bmatrix}.
+$$
+
+$$
+\det(M^TM)=55(5)-15(15)=50,
+$$
+
+$$
+a=\frac{69(5)-15(20)}{50}=\frac{345-300}{50}=0.9,
+$$
+
+$$
+b=\frac{55(20)-15(69)}{50}=\frac{1100-1035}{50}=1.3.
+$$
+
+So
+
+$$
+y=0.9x+1.3.
+$$
+
+Predictions are $2.2,3.1,4.0,4.9,5.8$, and the residuals are
+$-0.2,-0.1,1.0,-0.9,0.2$. Then
+
+$$
+\mathrm{SSE}=0.04+0.01+1.00+0.81+0.04=1.90.
+$$
+
+The mean is $\bar y=4$, so
+
+$$
+\mathrm{SST}=2^2+1^2+1^2+0^2+2^2=10,
+$$
+
+and
+
+$$
+R^2=1-\frac{1.9}{10}=0.81.
+$$
+
+## A real-world scenario: recommender systems and compression
+
+A movie-rating matrix has one row per user and one column per film. Most entries are missing, and
+the matrix is approximately low rank: tastes are driven by a few latent factors. Truncating the SVD
+to the $k$ largest singular values gives the best rank-$k$ approximation in the least-squares sense:
+
+$$
+A_k=\sum_{i=1}^{k}\sigma_i\vec u_i\vec v_i^T.
+$$
+
+The same idea compresses images (keep the large singular values), removes noise (discard the small
+ones), and powers principal component analysis (the right singular vectors are the principal
+directions). The condition number tells you how many singular values must be kept for a stable
+answer.
+
+## Try it: inspect an SVD
+
+The workbench starts with the 4×4 example. Edit entries and reveal the singular values, the factors
+and the rank. A zero singular value is reported explicitly.
+
+<Workbench
+  method="svd"
+  initial={[
+    ["3", "0", "0", "0"],
+    ["4", "5", "0", "0"],
+    ["0", "0", "2", "0"],
+    ["0", "0", "0", "0"],
+  ]}
+  title="SVD of a 4×4 rank-3 matrix"
+  note="Singular values: 3√5 ≈ 6.7082, √5 ≈ 2.2361, 2, 0. The zero shows the rank is 3."
+/>
+
+Then fit your own points. Change the coordinates, add or remove rows, and compare the line, the
+residuals and $R^2$.
+
+<LeastSquaresLab />
+
+## Practice
+
+<Question n={1} prompt="Why are all singular values real and nonnegative?">
+<Answer>
+They are the square roots of the eigenvalues of $A^TA$. For any $\vec x$,
+$\vec x^TA^TA\vec x=\|A\vec x\|^2\ge0$, so $A^TA$ is positive semidefinite and all its eigenvalues
+are nonnegative.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A $5\times3$ matrix has singular values $8,3,0$. What are its rank and nullity?">
+<Answer>
+The rank is the number of nonzero singular values, $2$. The nullity is the number of columns minus
+the rank: $3-2=1$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why do the normal equations say $A^T\vec e=0$?">
+<Answer>
+At the minimum, the residual $\vec e=\vec y-A\vec p$ is orthogonal to every column of $A$. Stacking
+those dot products gives $A^T\vec e=0$, which rearranges to $A^TA\vec p=A^T\vec y$.
+</Answer>
+</Question>
+
+<Question n={4} prompt="For the Group 9 fit, why does $\sum x_i=0$ simplify the normal equations?">
+<Answer>
+Because the off-diagonal entries of $M^TM$ are $\sum x_i=0$, the matrix is diagonal. The equations
+decouple: $10a=8$ and $5b=11$, so $a=0.8$ and $b=2.2$ immediately.
+</Answer>
+</Question>
+
+<Question n={5} prompt="A line fit gives $R^2=0.25$. What does that mean?">
+<Answer>
+The line explains $25\%$ of the variation in $y$; $75\%$ remains unexplained. $R^2$ close to 1 is a
+good fit, while $R^2$ close to 0 means the line does little better than the mean.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["svd-form", "svd-values", "svd-rank"]}
+  heading="Singular value decomposition"
+  intro="Check the form, compute singular values from a diagonal matrix, and connect zero singular values to rank."
+/>
+
+<TestYourself
+  ids={["ls-objective", "ls-group9-slope", "ls-group9-r2", "ls-normal-equations"]}
+  heading="Least squares"
+  intro="Identify the objective, recover the Group 9 slope and R², and recognise the normal equations."
+/>
+
+## What to remember
+
+| Idea | Rule |
+| --- | --- |
+| SVD | $A=U\Sigma V^T$ |
+| Singular values | $\sigma_i=\sqrt{\lambda_i(A^TA)}$ |
+| Left vectors | $\vec u_i=A\vec v_i/\sigma_i$ |
+| Rank | number of nonzero singular values |
+| Null space | right singular vectors with $\sigma_i=0$ |
+| Condition number | $\sigma_{\max}/\sigma_{\min}$ |
+| Pseudoinverse | $A^+=V\Sigma^+U^T$ |
+| Normal equations | $A^TA\vec p=A^T\vec y$ |
+| QR least squares | $R\vec p=Q^T\vec y$ |
+| Fit quality | $R^2=1-\mathrm{SSE}/\mathrm{SST}$ |
+
+Next: **Revision and applications** — the outline topics, eigenvalues, iterative methods and a mixed
+exam-paper walkthrough.

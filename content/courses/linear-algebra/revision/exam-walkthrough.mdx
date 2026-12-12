@@ -1,0 +1,135 @@
+---
+title: "Exam walkthrough: choosing a method and mixed problems"
+slug: exam-walkthrough
+course: linear-algebra
+module: revision
+order: 1
+summary: "A mixed exam-style walkthrough of the whole CSM 273 course: how to pick the right solver on sight, worked past-paper problems from every module, and a live workbench."
+objectives:
+  - "Select the fastest valid solver or factorisation from a matrix's structure"
+  - "Solve mixed exam problems across vectors, matrices, systems, decompositions and eigenvalues"
+  - "Spot common exam traps around orthogonality, pivoting, definiteness and singular systems"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/revision/eigenvalues-and-iterative-methods"]
+tags: ["revision", "exam walkthrough", "past paper", "mock exam", "method selection", "summary"]
+sourceSlides:
+  - "Mock exam"
+  - "Past paper"
+  - "Group 9 assignment"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Choosing the right method on sight
+
+Half of an exam question is recognising **which tool fits the matrix**:
+
+| Problem or matrix structure | Best method | Why |
+| --- | --- | --- |
+| Single small dense $A\vec x=\vec b$ | Gaussian elimination + back substitution | Direct, $O(n^3/3)$ operations, no extra storage |
+| Same $A$, many right-hand sides $\vec b_1,\vec b_2,\dots$ | $PA=LU$ (Doolittle or Crout) | Factor $A$ once; each new $\vec b$ costs only $O(n^2)$ |
+| Symmetric positive definite ($A=A^T$, $\vec x^TA\vec x>0$) | Cholesky ($A=LL^T$ or $R^TR$) | Half the work of $LU$, no pivoting needed |
+| Tridiagonal system | Thomas algorithm | $O(n)$ time and $O(n)$ storage |
+| Overdetermined $A\vec x\approx\vec b$ ($m>n$) | $QR$ ($R\vec x=Q^T\vec b$) or normal equations | Avoids squaring the condition number when using $QR$ |
+| Rank-deficient, singular or any $m\times n$ | SVD ($A=U\Sigma V^T$) | Always exists; gives rank, null space and pseudoinverse $A^+$ |
+| Very large sparse, diagonally dominant | Jacobi or Gauss–Seidel | Avoids fill-in; Gauss–Seidel usually converges faster |
+| Dominant eigenvalue $\lambda_1$ of large $A$ | Power method | Uses only matrix–vector products $A\vec q^{(k)}$ |
+
+<Callout type="tip" title="Fast check for positive definiteness">
+Before running Cholesky, check two things: is $A$ **symmetric** ($A=A^T$), and are all **leading principal minors** positive ($\Delta_1>0,\ \Delta_2>0,\dots,\Delta_n>0$)? If either fails, Cholesky does not apply.
+</Callout>
+
+## Mixed worked walkthrough
+
+### 1. Vectors and projection
+
+Find the projection of $\vec u=(3,4,0)$ onto $\vec v=(1,0,1)$ and the distance from $\vec u$ to $\vec v$.
+
+- **Dot products**: $\vec u\cdot\vec v=3(1)+4(0)+0(1)=3$, and $\vec v\cdot\vec v=1^2+0^2+1^2=2$.
+- **Projection**:
+  $$
+  \operatorname{proj}_{\vec v}\vec u = \frac{\vec u\cdot\vec v}{\vec v\cdot\vec v}\vec v = \frac{3}{2}(1,0,1) = \left(\frac{3}{2},0,\frac{3}{2}\right).
+  $$
+- **Distance**:
+  $$
+  \lVert \vec u-\vec v\rVert = \lVert (2,4,-1)\rVert = \sqrt{2^2+4^2+(-1)^2} = \sqrt{21}.
+  $$
+
+### 2. Orthogonal matrices and determinants
+
+An orthogonal matrix $Q$ satisfies $Q^TQ=I$, which immediately forces two facts:
+- $Q^{-1}=Q^T$ (inverting $Q$ is free — just transpose it);
+- $\det(Q^TQ)=\det(Q)^2=\det(I)=1$, so $\det(Q)=\pm 1$ (never $0$, so $Q$ is never singular).
+
+Watch out for distractors on multiple-choice papers: $Q$ does **not** have to equal $I$, and $Q^{-1}=-Q$ holds only for special involutions/skew-orthogonal cases, not in general.
+
+### 3. Systems, pivoting and determinants
+
+If row $1$ has a zero (or tiny) pivot, **swap rows** with a lower row that has a larger entry in that column:
+- Swapping two rows flips the sign of $\det(A)$ by $-1$.
+- Scaling a row by $c$ multiplies $\det(A)$ by $c$.
+- Adding a multiple of one row to another leaves $\det(A)$ **unchanged**.
+
+For a homogeneous system $A\vec x=\vec 0$, $\vec x=\vec 0$ is always a solution. Nontrivial solutions exist if and only if $\det(A)=0$ (equivalently, $\operatorname{rank}(A)<n$).
+
+### 4. Doolittle vs Crout vs Cholesky
+
+- **Doolittle**: $A=LU$ with $1$s on the diagonal of $L$.
+- **Crout**: $A=LU$ with $1$s on the diagonal of $U$.
+- **Cholesky**: $A=LL^T$ (symmetric positive definite), where $L$ and $U=L^T$ share the same diagonal entries $\sqrt{\cdot}$.
+
+### 5. Least squares and $R^2$
+
+To fit $y=ax+b$ to $(x_i,y_i)$, form the design matrix $M$ with rows $[x_i,\ 1]$, solve $M^TM\vec p=M^T\vec y$ (or $R\vec p=Q^T\vec y$), compute residuals $e_i=y_i-\hat y_i$, and evaluate
+
+$$
+\mathrm{SSE}=\sum e_i^2,\qquad \mathrm{SST}=\sum (y_i-\bar y)^2,\qquad R^2=1-\frac{\mathrm{SSE}}{\mathrm{SST}}.
+$$
+
+## Try it: full-course workbench
+
+Pick any method — Gaussian elimination, RREF, determinant, inverse, Doolittle, Crout, $PA=LU$, Cholesky, $QR$ or SVD — and edit the matrix to verify your hand calculations step by step.
+
+<Workbench />
+
+## Practice
+
+<Question n={1} prompt="A $4\times 4$ matrix $A$ has $\det(A)=6$. You swap rows 1 and 3, then add $5$ times row 2 to row 4. What is the new determinant?">
+<Answer>
+Swapping two rows multiplies the determinant by $-1$, giving $-6$. Adding a multiple of one row to another leaves the determinant unchanged, so the new determinant is $-6$.
+</Answer>
+</Question>
+
+<Question n={2} prompt="You need to solve $A\vec x=\vec b$ for $20$ different right-hand sides $\vec b_1,\dots,\vec b_{20}$, and $A$ is symmetric positive definite. Which factorisation should you compute?">
+<Answer>
+**Cholesky** ($A=LL^T$). Because $A$ is symmetric positive definite, Cholesky requires roughly half the operations of $LU$ and no pivoting, and once $L$ is computed each of the $20$ right-hand sides is solved in $O(n^2)$ via forward and back substitution.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why does $QR$ least squares often beat the normal equations $A^TA\vec p=A^T\vec y$ numerically?">
+<Answer>
+Forming $A^TA$ **squares the condition number**: $\kappa(A^TA)=\kappa(A)^2$. When $A$ is already mildly ill-conditioned, $A^TA$ can lose twice as many digits of precision. $QR$ works directly with $A$ and solves $R\vec p=Q^T\vec y$ without squaring $\kappa(A)$.
+</Answer>
+</Question>
+
+## Check yourself: mixed past-paper set
+
+<TestYourself
+  ids={["past-vector-equality", "past-orthogonal-property", "past-doolittle-description", "past-diagonal-dominance", "past-eigen-triangular"]}
+  heading="Past-paper mixed drill"
+  intro="Five past-paper questions spanning vectors, orthogonal matrices, LU conventions, diagonal dominance and triangular eigenvalues."
+/>
+
+For the complete bank of all 40+ questions with topic filters, difficulty tags and saved progress, open the [Practice room](/courses/linear-algebra/practice/practice-room).
+
+## Course summary: what to remember
+
+| Module | Core takeaway |
+| --- | --- |
+| Vectors | $\lVert\vec v\rVert=\sqrt{\sum v_i^2}$, $\vec u\cdot\vec v=\lVert\vec u\rVert\lVert\vec v\rVert\cos\theta$, $\operatorname{proj}_{\vec v}\vec u=\frac{\vec u\cdot\vec v}{\vec v\cdot\vec v}\vec v$ |
+| Matrices | $(AB)^T=B^TA$, $Q^TQ=I$, SPD $\iff$ symmetric with positive leading minors / eigenvalues |
+| Systems | Row ops preserve solutions; $\det(A)\ne0\iff$ unique solution $\iff A^{-1}$ exists |
+| $LU$ | $PA=LU$ caches elimination; Doolittle ($L_{ii}=1$) vs Crout ($U_{ii}=1$) |
+| Cholesky, $QR$, SVD | $A=LL^T$ (SPD), $A=QR$ (orthonormal $Q$), $A=U\Sigma V^T$ (always exists) |
+| Revision | $\det(A-\lambda I)=0$, diagonal dominance $\implies$ Jacobi & Gauss–Seidel converge |

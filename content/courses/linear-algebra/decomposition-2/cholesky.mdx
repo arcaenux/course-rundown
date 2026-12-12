@@ -1,0 +1,534 @@
+---
+title: "Cholesky decomposition: A = RᵀR"
+slug: cholesky
+course: linear-algebra
+module: decomposition-2
+order: 0
+summary: "For symmetric positive definite matrices, LU collapses into one triangular factor. Full 2×2, 3×3 and 4×4 Cholesky factorisations, forward/back solves, failure tests and the Group 9 assignment worked end to end."
+objectives:
+  - "State the symmetric positive definite conditions that guarantee a Cholesky factorisation"
+  - "Compute R entry by entry from A = RᵀR using the square-root formulas"
+  - "Solve Ax = b through Rᵀy = b and Rx = y"
+  - "Diagnose failure from a non-positive pivot or a failed leading-minor test"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/decomposition-1/lu-from-elimination", "linear-algebra/matrices/positive-definite-and-orthogonal"]
+tags: ["Cholesky", "symmetric positive definite", "R transpose R", "leading principal minor", "covariance matrix", "forward substitution", "back substitution", "positive pivot", "Group 9"]
+sourceSlides:
+  - "6. Decomposition Method 2.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## A symmetric factorisation
+
+LU works for any square matrix (with pivoting), but it stores two unrelated triangular factors. If
+$A$ is **symmetric positive definite** (SPD), the factors can be made transposes of each other:
+
+$$
+A=R^T R,
+$$
+
+where $R$ is upper triangular with **positive** diagonal entries. This is the **Cholesky
+decomposition**. Some texts write $A=LL^T$ with a lower-triangular $L$; that is the same statement
+with $L=R^T$.
+
+The factor is unique once the diagonal of $R$ is required to be positive, and it uses only about
+half the storage and half the work of a full LU factorisation.
+
+## What “symmetric positive definite” means
+
+$A$ is SPD when
+
+1. $A=A^T$ (symmetric), and
+2. $\vec x^T A\vec x>0$ for every nonzero vector $\vec x$ (positive definite).
+
+For a symmetric matrix these equivalent tests are often easier to use:
+
+- every eigenvalue is positive;
+- every **leading principal minor** is positive:
+  $$
+  \Delta_1=a_{11}>0,\quad
+  \Delta_2=\det\begin{bmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{bmatrix}>0,\quad\dots,\quad
+  \Delta_n=\det A>0;
+  $$
+- Gaussian elimination without pivoting produces only positive pivots.
+
+If any test fails, a real Cholesky factor does not exist.
+
+<Callout type="warning" title="Symmetry is not optional">
+$R^TR$ is always symmetric, whatever $R$ is. A nonsymmetric matrix can never equal $R^TR$. Check
+$A=A^T$ before doing any arithmetic.
+</Callout>
+
+## The formulas
+
+Write $R=(r_{ij})$ with $r_{ij}=0$ for $i>j$. The $(i,j)$ entry of $R^TR$ is the dot product of
+columns $i$ and $j$ of $R$:
+
+$$
+(R^TR)_{ij}=\sum_{k=1}^{\min(i,j)}r_{ki}r_{kj}.
+$$
+
+Equate this to $a_{ij}$.
+
+**Diagonal entries.** For $i=j$,
+
+$$
+a_{ii}=\sum_{k=1}^{i}r_{ki}^2,
+$$
+
+so
+
+$$
+\boxed{r_{ii}=\sqrt{a_{ii}-\sum_{k=1}^{i-1}r_{ki}^2}}.
+$$
+
+**Entries to the right.** For $j>i$,
+
+$$
+a_{ij}=\sum_{k=1}^{i}r_{ki}r_{kj}
+=r_{ii}r_{ij}+\sum_{k=1}^{i-1}r_{ki}r_{kj},
+$$
+
+so
+
+$$
+\boxed{r_{ij}=\frac{a_{ij}-\sum_{k=1}^{i-1}r_{ki}r_{kj}}{r_{ii}}}.
+$$
+
+The order is row by row: compute $r_{11}$, then $r_{12},\dots,r_{1n}$; then $r_{22}$, then
+$r_{23},\dots$; and so on. The quantity under each square root is exactly the corresponding pivot of
+symmetric Gaussian elimination.
+
+## Worked example: a 2×2 matrix
+
+Factor
+
+$$
+A=
+\begin{bmatrix}
+4&2\\
+2&10
+\end{bmatrix}.
+$$
+
+**First row.**
+
+$$
+r_{11}=\sqrt{a_{11}}=\sqrt4=2,
+\qquad
+r_{12}=\frac{a_{12}}{r_{11}}=\frac22=1.
+$$
+
+**Second diagonal.**
+
+$$
+r_{22}=\sqrt{a_{22}-r_{12}^2}=\sqrt{10-1}=\sqrt9=3.
+$$
+
+Therefore
+
+$$
+R=
+\begin{bmatrix}
+2&1\\
+0&3
+\end{bmatrix}.
+$$
+
+Check:
+
+$$
+R^TR=
+\begin{bmatrix}
+2&0\\
+1&3
+\end{bmatrix}
+\begin{bmatrix}
+2&1\\
+0&3
+\end{bmatrix}
+=
+\begin{bmatrix}
+4&2\\
+2&1+9
+\end{bmatrix}
+=
+\begin{bmatrix}
+4&2\\
+2&10
+\end{bmatrix}.
+$$
+
+## Worked example: the Group 9 3×3 matrix
+
+The Group 9 assignment starts from
+
+$$
+R_0=
+\begin{bmatrix}
+2&1&2\\
+0&3&1\\
+0&0&2
+\end{bmatrix}
+$$
+
+and forms $A=R_0^TR_0$:
+
+$$
+A=
+\begin{bmatrix}
+4&2&4\\
+2&10&5\\
+4&5&9
+\end{bmatrix}.
+$$
+
+The task is to recover $R_0$ from $A$.
+
+**First row.**
+
+$$
+r_{11}=\sqrt4=2,\qquad
+r_{12}=\frac{2}{2}=1,\qquad
+r_{13}=\frac{4}{2}=2.
+$$
+
+**Second row.**
+
+$$
+r_{22}=\sqrt{10-1^2}=\sqrt9=3,
+$$
+
+$$
+r_{23}=\frac{5-r_{12}r_{13}}{r_{22}}
+=\frac{5-(1)(2)}{3}
+=\frac33=1.
+$$
+
+**Third row.**
+
+$$
+r_{33}=\sqrt{9-r_{13}^2-r_{23}^2}
+=\sqrt{9-4-1}
+=\sqrt4=2.
+$$
+
+Therefore
+
+$$
+R=
+\begin{bmatrix}
+2&1&2\\
+0&3&1\\
+0&0&2
+\end{bmatrix}
+=R_0.
+$$
+
+The factorisation confirms that the given $R_0$ was correct.
+
+## Worked example: a 4×4 SPD matrix
+
+Now factor
+
+$$
+A=
+\begin{bmatrix}
+4&2&0&2\\
+2&10&3&-2\\
+0&3&5&1\\
+2&-2&1&4
+\end{bmatrix}.
+$$
+
+First check symmetry: the entries mirror across the diagonal. The leading minors are
+
+$$
+\Delta_1=4,\qquad
+\Delta_2=4(10)-2(2)=36,
+$$
+
+$$
+\Delta_3=
+\det\begin{bmatrix}
+4&2&0\\
+2&10&3\\
+0&3&5
+\end{bmatrix}
+=4(50-9)-2(10-0)=164-20=144,
+$$
+
+and $\Delta_4=\det A=144$ (you can verify this from $R$ below). All are positive, so the
+factorisation exists.
+
+**Row 1.**
+
+$$
+r_{11}=\sqrt4=2,\qquad
+r_{12}=\frac22=1,\qquad
+r_{13}=\frac02=0,\qquad
+r_{14}=\frac22=1.
+$$
+
+**Row 2.** The pivot is
+
+$$
+r_{22}=\sqrt{10-r_{12}^2}=\sqrt{10-1}=3.
+$$
+
+Then
+
+$$
+r_{23}=\frac{3-r_{12}r_{13}}{3}=\frac{3-0}{3}=1,
+$$
+
+$$
+r_{24}=\frac{-2-r_{12}r_{14}}{3}
+=\frac{-2-1}{3}=-1.
+$$
+
+**Row 3.** The pivot is
+
+$$
+r_{33}=\sqrt{5-r_{13}^2-r_{23}^2}
+=\sqrt{5-0-1}=2.
+$$
+
+Then
+
+$$
+r_{34}=\frac{1-r_{13}r_{14}-r_{23}r_{24}}{2}
+=\frac{1-0-(1)(-1)}{2}
+=\frac22=1.
+$$
+
+**Row 4.** The last pivot is
+
+$$
+r_{44}=\sqrt{4-r_{14}^2-r_{24}^2-r_{34}^2}
+=\sqrt{4-1-1-1}=1.
+$$
+
+Therefore
+
+$$
+R=
+\begin{bmatrix}
+2&1&0&1\\
+0&3&1&-1\\
+0&0&2&1\\
+0&0&0&1
+\end{bmatrix}.
+$$
+
+A quick check of the $(3,4)$ entry of $R^TR$:
+
+$$
+r_{13}r_{14}+r_{23}r_{24}+r_{33}r_{34}
+=0(1)+1(-1)+2(1)=1=a_{34}.
+$$
+
+And the determinant follows from the diagonal:
+
+$$
+\det A=(\det R)^2=(2\cdot3\cdot2\cdot1)^2=12^2=144.
+$$
+
+## Solving with Cholesky
+
+For $A\vec x=\vec b$, substitute $A=R^TR$:
+
+$$
+R^TR\vec x=\vec b.
+$$
+
+Set $R\vec x=\vec y$. Then
+
+$$
+\boxed{R^T\vec y=\vec b}
+\qquad\text{then}\qquad
+\boxed{R\vec x=\vec y}.
+$$
+
+$R^T$ is lower triangular, so the first solve is forward substitution; $R$ is upper triangular, so
+the second is back substitution.
+
+Take the 4×4 matrix above and
+
+$$
+\vec b=
+\begin{bmatrix}
+16\\23\\25\\17
+\end{bmatrix},
+$$
+
+which equals $A(1,2,3,4)^T$.
+
+**Forward substitution** $R^T\vec y=\vec b$:
+
+$$
+R^T=
+\begin{bmatrix}
+2&0&0&0\\
+1&3&0&0\\
+0&1&2&0\\
+1&-1&1&1
+\end{bmatrix}.
+$$
+
+$$
+\begin{aligned}
+2y_1&=16 &&\Longrightarrow y_1=8,\\
+y_1+3y_2&=23 &&\Longrightarrow 8+3y_2=23 \Longrightarrow y_2=5,\\
+y_2+2y_3&=25 &&\Longrightarrow 5+2y_3=25 \Longrightarrow y_3=10,\\
+y_1-y_2+y_3+y_4&=17 &&\Longrightarrow 8-5+10+y_4=17 \Longrightarrow y_4=4.
+\end{aligned}
+$$
+
+**Back substitution** $R\vec x=\vec y$:
+
+$$
+\begin{aligned}
+x_4&=4,\\
+2x_3+x_4&=10 &&\Longrightarrow 2x_3=6 \Longrightarrow x_3=3,\\
+3x_2+x_3-x_4&=5 &&\Longrightarrow 3x_2+3-4=5 \Longrightarrow x_2=2,\\
+2x_1+x_2+x_4&=8 &&\Longrightarrow 2x_1+2+4=8 \Longrightarrow x_1=1.
+\end{aligned}
+$$
+
+So $\vec x=(1,2,3,4)^T$.
+
+## When Cholesky fails
+
+The method breaks in two ways.
+
+**A negative quantity under a square root.** For
+
+$$
+A=\begin{bmatrix}1&2\\2&1\end{bmatrix},
+$$
+
+$$
+r_{11}=1,\qquad r_{12}=2,\qquad
+r_{22}=\sqrt{1-4}=\sqrt{-3},
+$$
+
+which is not real. The matrix is symmetric but indefinite (eigenvalues $3$ and $-1$).
+
+**A zero pivot.** For
+
+$$
+A=\begin{bmatrix}0&1\\1&0\end{bmatrix},
+$$
+
+$r_{11}=0$, so $r_{12}=a_{12}/r_{11}$ divides by zero. The matrix is symmetric but singular.
+
+A failed Cholesky factorisation is therefore a **test** for positive definiteness. In floating point,
+a pivot that is tiny or slightly negative due to rounding is treated as a warning that the matrix is
+ill-conditioned or not SPD.
+
+## Why it is cheaper
+
+For an $n\times n$ matrix:
+
+| Method | Work | Storage |
+| --- | --- | --- |
+| Full LU | about $\tfrac23n^3$ | $n^2$ |
+| Cholesky | about $\tfrac13n^3$ | about $\tfrac12n^2$ |
+
+Cholesky also avoids pivoting: for an SPD matrix, the diagonal pivots are guaranteed positive, so
+plain elimination is stable. That combination makes it the default for covariance matrices,
+finite-element stiffness matrices and normal equations in least squares.
+
+## A real-world scenario: correlated sensor noise
+
+A Kalman filter tracks a state whose uncertainty is described by a covariance matrix $\Sigma$. The
+matrix is symmetric positive definite by construction. To draw correlated noise, or to update the
+filter, engineers compute
+
+$$
+\Sigma=R^TR.
+$$
+
+Then $\vec z=R^T\vec w$ turns independent standard normal noise $\vec w$ into noise with covariance
+$\Sigma$:
+
+$$
+\operatorname{Cov}(\vec z)=R^T\operatorname{Cov}(\vec w)R=R^TR=\Sigma.
+$$
+
+The same factorisation appears in portfolio risk models, Gaussian processes and computer graphics.
+
+## Try it: edit the SPD matrix
+
+The workbench starts with the 4×4 matrix. Change an entry and watch the factors. If you break
+symmetry or make a pivot negative, the method reports why it cannot continue.
+
+<Workbench
+  method="cholesky"
+  initial={[
+    ["4", "2", "0", "2"],
+    ["2", "10", "3", "-2"],
+    ["0", "3", "5", "1"],
+    ["2", "-2", "1", "4"],
+  ]}
+  vector={["16", "23", "25", "17"]}
+  title="Cholesky: A = RᵀR"
+  note="R is upper triangular with positive diagonal. The solve uses Rᵀy = b and Rx = y."
+/>
+
+## Practice
+
+<Question n={1} prompt="Why does $A=R^TR$ force $A$ to be symmetric?">
+<Answer>
+$(R^TR)^T=R^T(R^T)^T=R^TR$. Transposing the product reverses the order and transposes each factor,
+which returns the same product.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A symmetric matrix has leading minors $4,36,144,0$. Can it have a Cholesky factor?">
+<Answer>
+No. The last leading minor is $\det A=0$, so the matrix is singular and not positive definite. At
+the last step the quantity under the square root would be zero.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why is the Cholesky factor unique when the diagonal is required to be positive?">
+<Answer>
+Each diagonal entry is the positive square root of a pivot, so its sign is fixed. Once $r_{ii}$ is
+fixed, the rest of row $i$ is determined by the equations $a_{ij}=\sum_k r_{ki}r_{kj}$.
+</Answer>
+</Question>
+
+<Question n={4} prompt="How many entries of $R$ are nonzero for a $5\times5$ Cholesky factor?">
+<Answer>
+An upper-triangular $5\times5$ matrix has $5+4+3+2+1=15$ entries. The other 10 are known to be zero,
+which is why only about half the storage of a full matrix is needed.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["chol-form", "chol-condition", "chol-2x2"]}
+  heading="Cholesky decomposition"
+  intro="Identify the factorisation, state the condition, then compute a 2×2 factor from scratch."
+/>
+
+## What to remember
+
+| Idea | Rule |
+| --- | --- |
+| Form | $A=R^TR$, $R$ upper triangular |
+| Condition | $A$ symmetric and positive definite |
+| Diagonal | $r_{ii}=\sqrt{a_{ii}-\sum_{k<i}r_{ki}^2}$ |
+| Off-diagonal | $r_{ij}=(a_{ij}-\sum_{k<i}r_{ki}r_{kj})/r_{ii}$ |
+| Solve | $R^T\vec y=\vec b$, then $R\vec x=\vec y$ |
+| Determinant | $\det A=(\prod_i r_{ii})^2$ |
+| Failure | negative or zero quantity under a square root |
+| Cost | about $\tfrac13n^3$, half the storage of LU |
+
+Next: **QR and Gram–Schmidt** — orthonormal columns, the factorisation $A=QR$, and determinants and
+linear systems read from $R$.

@@ -1,0 +1,302 @@
+---
+title: "Matrix algebra: arithmetic, multiplication and trace"
+slug: matrix-algebra
+course: linear-algebra
+module: matrices
+order: 0
+summary: "Matrices as arrays and as linear maps: dimensions, addition, scalar multiples, row-by-column multiplication, why AB ≠ BA, powers, transposes, trace and matrix–vector products, with 4×4 worked examples."
+objectives:
+  - "Read the size of a matrix and add, subtract or scale matrices of the same size"
+  - "Multiply matrices by the row-by-column rule and check dimensions first"
+  - "Explain why matrix multiplication is not commutative and interpret AB as a composition of maps"
+  - "Compute powers, transposes and traces and use their algebraic properties"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/vectors/vector-arithmetic"]
+tags: ["matrix", "dimension", "matrix addition", "scalar multiple", "matrix multiplication", "noncommutative", "identity matrix", "power of a matrix", "transpose", "trace", "linear transformation", "adjacency matrix"]
+sourceSlides:
+  - "2. Matrices.pdf"
+---
+
+import MatrixView from "@/components/linearAlgebra/MatrixView";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## From a table of numbers to a transformation
+
+A matrix is a rectangular array of numbers. That description is useful for storing data, but the
+deeper meaning is that a matrix **acts on vectors**. A rotation, a scaling, a blur filter, a graph of
+friendships and a system of equations can all be written as matrices.
+
+$$
+A=[a_{ij}]
+\in\mathbb{R}^{m\times n}
+$$
+
+has $m$ rows and $n$ columns. The entry $a_{ij}$ sits in row $i$, column $j$. A vector is just a
+matrix with one row or one column:
+
+$$
+\vec x=\begin{bmatrix}1\\-3\\7\end{bmatrix}\in\mathbb{R}^{3\times1},
+\qquad
+\vec y=\begin{bmatrix}6&1&0&-12\end{bmatrix}\in\mathbb{R}^{1\times4}.
+$$
+
+## Equality, addition and scalar multiples
+
+Two matrices are **equal** when they have the same size and every corresponding entry matches.
+Addition and scalar multiplication work entry by entry, so the matrices must have the **same size**:
+
+$$
+A+B=[a_{ij}+b_{ij}],
+\qquad
+kA=[ka_{ij}].
+$$
+
+For example,
+
+$$
+\begin{bmatrix}1&2\\3&4\end{bmatrix}
++\begin{bmatrix}5&6\\0&-1\end{bmatrix}
+=\begin{bmatrix}6&8\\3&3\end{bmatrix},
+\qquad
+2\begin{bmatrix}5&6\\0&-1\end{bmatrix}
+=\begin{bmatrix}10&12\\0&-2\end{bmatrix}.
+$$
+
+These operations obey the usual rules: addition is commutative and associative, there is a zero
+matrix, and scalar multiplication distributes over addition.
+
+## Matrix multiplication
+
+Let $A$ be $m\times p$ and $B$ be $p\times n$. The product $AB$ is $m\times n$, and its $(i,j)$ entry is
+the dot product of **row $i$ of $A$** with **column $j$ of $B$**:
+
+$$
+(AB)_{ij}=\sum_{k=1}^{p}a_{ik}b_{kj}.
+$$
+
+<Callout type="tip" title="Check dimensions before you multiply">
+Write the sizes side by side:
+
+$$
+(m\times p)(p\times n)\longrightarrow m\times n.
+$$
+
+The **inner** numbers must agree. If they do not, the product is undefined. The **outer** numbers give
+the size of the answer.
+</Callout>
+
+### A 2×2 warm-up
+
+$$
+\begin{bmatrix}1&2\\3&4\end{bmatrix}
+\begin{bmatrix}5&6\\7&8\end{bmatrix}
+=
+\begin{bmatrix}
+1(5)+2(7)&1(6)+2(8)\\
+3(5)+4(7)&3(6)+4(8)
+\end{bmatrix}
+=
+\begin{bmatrix}19&22\\43&50\end{bmatrix}.
+$$
+
+### A 4×4 worked example
+
+Take
+
+<MatrixView
+  label="A"
+  rows={[[1, 2, 0, 3], [0, 1, 4, 2], [2, 0, 1, 1], [3, 1, 0, 2]]}
+/>
+<MatrixView
+  label="B"
+  rows={[[1, 0, 2, 1], [3, 1, 0, 2], [0, 2, 1, 1], [2, 1, 0, 3]]}
+/>
+
+The first row of $AB$ is row 1 of $A$ dotted with each column of $B$:
+
+$$
+[1,2,0,3]\cdot[1,3,0,2]=1+6+0+6=13,
+$$
+$$
+[1,2,0,3]\cdot[0,1,2,1]=0+2+0+3=5,
+$$
+$$
+[1,2,0,3]\cdot[2,0,1,0]=2+0+0+0=2,
+$$
+$$
+[1,2,0,3]\cdot[1,2,1,3]=1+4+0+9=14.
+$$
+
+Repeating for the other rows gives
+
+$$
+AB=
+\begin{bmatrix}
+13&5&2&14\\
+7&11&4&12\\
+4&3&5&6\\
+10&3&6&11
+\end{bmatrix}.
+$$
+
+Now reverse the order:
+
+$$
+BA=
+\begin{bmatrix}
+8&3&2&7\\
+9&9&4&15\\
+5&3&9&7\\
+11&8&4&14
+\end{bmatrix}.
+$$
+
+The two products are different, so **matrix multiplication is not commutative**:
+$AB\ne BA$ in general.
+
+<Callout type="mistake" title="Order is part of the operation">
+$AB$ means "apply $B$ first, then $A$" when matrices act on vectors. Reversing the order changes the
+transformation: rotate-then-stretch is not the same as stretch-then-rotate.
+</Callout>
+
+## Matrix times vector
+
+A matrix–vector product is a special case of multiplication. If $A$ is $m\times n$ and
+$\vec x\in\mathbb{R}^n$, then
+
+$$
+A\vec x
+=
+\begin{bmatrix}
+a_{11}x_1+\cdots+a_{1n}x_n\\
+\vdots\\
+a_{m1}x_1+\cdots+a_{mn}x_n
+\end{bmatrix}.
+$$
+
+Equivalently, $A\vec x$ is a **linear combination of the columns of $A$**, with coefficients taken from
+$\vec x$. This column picture is the key to understanding spans, rank and $A\vec x=\vec b$.
+
+## Identity, powers and transpose
+
+The $n\times n$ **identity matrix** $I_n$ has 1s on the diagonal and 0s elsewhere. It satisfies
+$IA=AI=A$ whenever the sizes allow.
+
+For a square matrix, powers are repeated multiplication:
+
+$$
+A^2=AA,\qquad A^3=AAA,\qquad A^0=I.
+$$
+
+For a diagonal matrix, powers are especially simple:
+
+$$
+D=\begin{bmatrix}2&0&0\\0&3&0\\0&0&4\end{bmatrix}
+\quad\Longrightarrow\quad
+D^3=\begin{bmatrix}8&0&0\\0&27&0\\0&0&64\end{bmatrix}.
+$$
+
+The **transpose** $A^T$ swaps rows and columns: $(A^T)_{ij}=a_{ji}$. For example,
+
+$$
+A=\begin{bmatrix}1&2&3\\0&-1&15\end{bmatrix}
+\quad\Longrightarrow\quad
+A^T=\begin{bmatrix}1&0\\2&-1\\3&15\end{bmatrix}.
+$$
+
+Transpose rules:
+
+$$
+(A^T)^T=A,\qquad
+(A+B)^T=A^T+B^T,\qquad
+(kA)^T=kA^T,\qquad
+(AB)^T=B^TA^T.
+$$
+
+The last rule reverses the order, just as $(AB)^{-1}=B^{-1}A^{-1}$ will.
+
+## Trace
+
+For a square matrix, the **trace** is the sum of the main diagonal:
+
+$$
+\operatorname{trace}(A)=a_{11}+a_{22}+\cdots+a_{nn}.
+$$
+
+For the 4×4 matrix $A$ above,
+
+$$
+\operatorname{trace}(A)=1+1+1+2=5.
+$$
+
+The trace has a surprising property:
+
+$$
+\operatorname{trace}(AB)=\operatorname{trace}(BA)
+$$
+
+whenever both products are defined and square. Check the 4×4 example:
+
+$$
+\operatorname{trace}(AB)=13+11+5+11=40,
+\qquad
+\operatorname{trace}(BA)=8+9+9+14=40.
+$$
+
+Even though $AB\ne BA$, their traces agree. Also
+$\operatorname{trace}(A+B)=\operatorname{trace}(A)+\operatorname{trace}(B)$ and
+$\operatorname{trace}(kA)=k\operatorname{trace}(A)$.
+
+## Real-world uses
+
+- **Computer graphics:** a 4×4 matrix stores rotation, scaling, shear and translation (using
+  homogeneous coordinates). Multiplying matrices composes transformations.
+- **Graphs and networks:** the adjacency matrix $A$ of a graph has $a_{ij}=1$ when nodes $i$ and $j$
+  are connected. The entry $(A^2)_{ij}$ counts walks of length 2 from $i$ to $j$.
+- **Images and filters:** convolution applies a small matrix (a kernel) to neighbourhoods of pixels;
+  the same arithmetic appears in convolutional neural networks.
+- **Systems of equations:** $A\vec x=\vec b$ collects many linear equations into one matrix equation.
+
+## Practice
+
+<Question n={1} prompt="If $A$ is $2\times3$ and $B$ is $3\times5$, what size is $AB$? Is $BA$ defined?">
+<Answer>
+$AB$ is $2\times5$ because the inner dimensions 3 agree. $BA$ would be $(3\times5)(2\times3)$, whose
+inner dimensions 5 and 2 disagree, so $BA$ is **not defined**.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why is $AB\ne BA$ not a contradiction with the usual rules of arithmetic?">
+<Answer>
+Matrix multiplication represents composition of transformations, and order matters in composition.
+The commutative law is simply not one of the matrix multiplication axioms.
+</Answer>
+</Question>
+
+<Question n={3} prompt="If $A$ is $4\times4$, what is $\operatorname{trace}(A^T)$?">
+<Answer>
+The diagonal is unchanged by transposing, so $\operatorname{trace}(A^T)=\operatorname{trace}(A)$.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["mat-dimensions", "mat-noncommutative", "mat-trace", "mat-transpose", "mat-distributive"]}
+  heading="Matrix arithmetic"
+  intro="Dimension checks and the non-commutative law are the two most common exam traps."
+/>
+
+## What to remember
+
+| Operation | Rule | Size |
+| --- | --- | --- |
+| Add / subtract | entry by entry | same size only |
+| Scalar multiple | multiply every entry | unchanged |
+| Product | row $i$ · column $j$ | $(m\times p)(p\times n)\to m\times n$ |
+| Matrix–vector | linear combination of columns | $A_{m\times n}\vec x_n\to\mathbb{R}^m$ |
+| Transpose | swap rows and columns | $m\times n\to n\times m$ |
+| Trace | sum of diagonal | square matrices only |
+
+Next: **special matrices** — diagonal, triangular, banded, symmetric and orthogonal structures that
+make computation fast and expose the geometry.

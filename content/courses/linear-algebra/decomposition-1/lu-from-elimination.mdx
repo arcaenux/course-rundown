@@ -1,0 +1,556 @@
+---
+title: "LU decomposition: reading L and U out of elimination"
+slug: lu-from-elimination
+course: linear-algebra
+module: decomposition-1
+order: 0
+summary: "Elimination already does the hard work. Record the multipliers and it hands you A = LU for free. Full 3×3, 4×4 and tridiagonal factorisations, forward and back substitution, and an editable LU solver."
+objectives:
+  - "Read the multipliers of Gaussian elimination and assemble the unit lower-triangular factor L"
+  - "Explain why the upper-triangular result U and the multipliers satisfy A = LU"
+  - "Solve Ax = b through Ly = b and Ux = y with forward and back substitution"
+  - "Factor a tridiagonal matrix and explain why its L and U stay bidiagonal"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/systems/gaussian-elimination"]
+tags: ["LU decomposition", "Doolittle", "multiplier", "unit lower triangular", "upper triangular", "forward substitution", "back substitution", "tridiagonal", "Thomas algorithm", "factorisation"]
+sourceSlides:
+  - "5. Decomposition Method 1.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## The idea: elimination leaves a receipt
+
+Gaussian elimination turns a matrix $A$ into an upper-triangular matrix $U$. Every row operation
+uses a **multiplier**: to clear the entry in row $i$ below pivot $k$, you subtract
+
+$$
+l_{ik}=\frac{\text{entry to remove}}{\text{pivot}}
+$$
+
+times row $k$. Those multipliers are usually thrown away. **LU decomposition** keeps them.
+
+If no row swaps are needed, the multipliers can be stored below the diagonal of a **unit lower
+triangular** matrix $L$ (ones on the diagonal), and then
+
+$$
+A=LU.
+$$
+
+This is the **Doolittle** convention: $L$ has ones on its diagonal, and $U$ carries the pivots.
+The same elimination that solved one system now solves as many systems as you like, because $L$ and
+$U$ do not depend on $\vec b$.
+
+## Elimination as matrix multiplication
+
+Each elementary row operation is multiplication by an elementary matrix. For example, subtracting
+$l_{21}$ times row 1 from row 2 is
+
+$$
+E_{21}=
+\begin{bmatrix}
+1&0&0\\
+-l_{21}&1&0\\
+0&0&1
+\end{bmatrix}.
+$$
+
+Applying $E_{21}$, then $E_{31}$, then $E_{32}$ gives
+
+$$
+E_{32}E_{31}E_{21}A=U.
+$$
+
+The inverse of a product reverses the order:
+
+$$
+A=\underbrace{E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}}_{L}\,U.
+$$
+
+Each inverse simply changes the sign of a multiplier, and for a $3\times3$ matrix their product is
+
+$$
+L=
+\begin{bmatrix}
+1&0&0\\
+l_{21}&1&0\\
+l_{31}&l_{32}&1
+\end{bmatrix}.
+$$
+
+This is why the multipliers can be written straight into $L$: the elementary matrices combine
+without mixing, as long as no row swaps occur.
+
+<Callout type="warning" title="Swaps break the pattern">
+If you exchange rows, the multipliers must be permuted too, and $A=LU$ becomes $PA=LU$. That is the
+partial-pivoting story in the next lesson. For now, assume every pivot is nonzero and no swap is
+needed.
+</Callout>
+
+## Worked example: a 3×3 factorisation
+
+Factor
+
+$$
+A=
+\begin{bmatrix}
+2&1&1\\
+4&3&3\\
+8&7&9
+\end{bmatrix}.
+$$
+
+**Pivot 1 is 2.**
+
+$$
+l_{21}=\frac{4}{2}=2,\qquad l_{31}=\frac{8}{2}=4.
+$$
+
+$$
+R_2\leftarrow R_2-2R_1,\qquad R_3\leftarrow R_3-4R_1
+$$
+
+gives
+
+$$
+\begin{bmatrix}
+2&1&1\\
+0&1&1\\
+0&3&5
+\end{bmatrix}.
+$$
+
+**Pivot 2 is 1.** The only entry below it is 3, so
+
+$$
+l_{32}=\frac{3}{1}=3,\qquad R_3\leftarrow R_3-3R_2,
+$$
+
+which leaves
+
+$$
+U=
+\begin{bmatrix}
+2&1&1\\
+0&1&1\\
+0&0&2
+\end{bmatrix}.
+$$
+
+The multipliers go into $L$:
+
+$$
+L=
+\begin{bmatrix}
+1&0&0\\
+2&1&0\\
+4&3&1
+\end{bmatrix}.
+$$
+
+Check the last row of $A=LU$:
+
+$$
+4\begin{bmatrix}2&1&1\end{bmatrix}
++3\begin{bmatrix}0&1&1\end{bmatrix}
++1\begin{bmatrix}0&0&2\end{bmatrix}
+=
+\begin{bmatrix}8&7&9\end{bmatrix}.
+$$
+
+It matches. Notice that $L$ is **unit** lower triangular: the diagonal is all ones, and the pivots
+$2,1,2$ live in $U$.
+
+## Worked example: the 4×4 system
+
+Take the system used throughout the Gaussian-elimination lesson:
+
+$$
+A=
+\begin{bmatrix}
+2&1&0&1\\
+4&5&1&1\\
+2&10&7&0\\
+8&7&9&12
+\end{bmatrix},
+\qquad
+\vec b=
+\begin{bmatrix}8\\21\\43\\97\end{bmatrix}.
+$$
+
+**First pivot column (pivot 2).**
+
+$$
+l_{21}=2,\quad l_{31}=1,\quad l_{41}=4.
+$$
+
+$$
+R_2\leftarrow R_2-2R_1,\quad
+R_3\leftarrow R_3-R_1,\quad
+R_4\leftarrow R_4-4R_1
+$$
+
+gives
+
+$$
+\begin{bmatrix}
+2&1&0&1\\
+0&3&1&-1\\
+0&9&7&-1\\
+0&3&9&8
+\end{bmatrix}.
+$$
+
+**Second pivot column (pivot 3).**
+
+$$
+l_{32}=\frac{9}{3}=3,\qquad l_{42}=\frac{3}{3}=1.
+$$
+
+$$
+R_3\leftarrow R_3-3R_2,\qquad
+R_4\leftarrow R_4-R_2
+$$
+
+gives
+
+$$
+\begin{bmatrix}
+2&1&0&1\\
+0&3&1&-1\\
+0&0&4&2\\
+0&0&8&9
+\end{bmatrix}.
+$$
+
+**Third pivot column (pivot 4).**
+
+$$
+l_{43}=\frac{8}{4}=2,\qquad R_4\leftarrow R_4-2R_3,
+$$
+
+so
+
+$$
+U=
+\begin{bmatrix}
+2&1&0&1\\
+0&3&1&-1\\
+0&0&4&2\\
+0&0&0&5
+\end{bmatrix},
+\qquad
+L=
+\begin{bmatrix}
+1&0&0&0\\
+2&1&0&0\\
+1&3&1&0\\
+4&1&2&1
+\end{bmatrix}.
+$$
+
+A quick check of the fourth row of $LU$:
+
+$$
+4\begin{bmatrix}2&1&0&1\end{bmatrix}
++1\begin{bmatrix}0&3&1&-1\end{bmatrix}
++2\begin{bmatrix}0&0&4&2\end{bmatrix}
++1\begin{bmatrix}0&0&0&5\end{bmatrix}
+=
+\begin{bmatrix}8&7&9&12\end{bmatrix}.
+$$
+
+The determinant also comes for free: for triangular matrices the determinant is the product of the
+diagonal entries, so
+
+$$
+\det A=\det L\,\det U=1\cdot(2\cdot3\cdot4\cdot5)=120.
+$$
+
+## Solving with the factors
+
+To solve $A\vec x=\vec b$, substitute $A=LU$:
+
+$$
+LU\vec x=\vec b.
+$$
+
+Let
+
+$$
+U\vec x=\vec y.
+$$
+
+Then the system splits into two triangular systems:
+
+$$
+\boxed{L\vec y=\vec b}
+\qquad\text{then}\qquad
+\boxed{U\vec x=\vec y}.
+$$
+
+The first is solved **top to bottom** by *forward substitution*:
+
+$$
+y_i=b_i-\sum_{j<i}l_{ij}y_j.
+$$
+
+The second is solved **bottom to top** by *back substitution*:
+
+$$
+x_i=\frac{y_i-\sum_{j>i}u_{ij}x_j}{u_{ii}}.
+$$
+
+### Forward substitution for the 4×4 example
+
+$$
+\begin{aligned}
+y_1&=8,\\
+y_2&=21-2(8)=5,\\
+y_3&=43-1(8)-3(5)=20,\\
+y_4&=97-4(8)-1(5)-2(20)=20.
+\end{aligned}
+$$
+
+### Back substitution
+
+$$
+\begin{aligned}
+5x_4&=20 &&\Longrightarrow x_4=4,\\
+4x_3+2(4)&=20 &&\Longrightarrow x_3=3,\\
+3x_2+x_3-x_4&=5 &&\Longrightarrow 3x_2+3-4=5 \Longrightarrow x_2=2,\\
+2x_1+x_2+x_4&=8 &&\Longrightarrow 2x_1+2+4=8 \Longrightarrow x_1=1.
+\end{aligned}
+$$
+
+So
+
+$$
+(x_1,x_2,x_3,x_4)=(1,2,3,4).
+$$
+
+## Worked example: a tridiagonal system
+
+Tridiagonal matrices appear in heat flow, beam bending and finite-difference approximations. Take
+
+$$
+T=
+\begin{bmatrix}
+1&4&0&0\\
+-1&5&1&0\\
+0&2&-1&-9\\
+0&0&3&7
+\end{bmatrix},
+\qquad
+\vec b=
+\begin{bmatrix}9\\12\\-35\\37\end{bmatrix}.
+$$
+
+The right-hand side was chosen so that the solution is again $(1,2,3,4)$.
+
+**Elimination.**
+
+$$
+R_2\leftarrow R_2+R_1
+$$
+
+gives a second row $(0,9,1,0\mid21)$. The multiplier is $l_{21}=-1$.
+
+For the third row,
+
+$$
+l_{32}=\frac{2}{9},\qquad
+R_3\leftarrow R_3-\frac29R_2,
+$$
+
+so its coefficient block becomes
+
+$$
+\left(0,\;0,\;-1-\frac29,\;-9\right)
+=\left(0,\;0,\;-\frac{11}{9},\;-9\right),
+$$
+
+and its right-hand side becomes
+
+$$
+-35-\frac29(21)=-35-\frac{14}{3}=-\frac{119}{3}.
+$$
+
+For the fourth row,
+
+$$
+l_{43}=\frac{3}{-11/9}=-\frac{27}{11},\qquad
+R_4\leftarrow R_4+\frac{27}{11}R_3.
+$$
+
+The final pivot is
+
+$$
+7+\frac{27}{11}(-9)
+=7-\frac{243}{11}
+=-\frac{166}{11},
+$$
+
+and the final right-hand side is
+
+$$
+37+\frac{27}{11}\left(-\frac{119}{3}\right)
+=37-\frac{1071}{11}
+=-\frac{664}{11}.
+$$
+
+Therefore
+
+$$
+L=
+\begin{bmatrix}
+1&0&0&0\\[2pt]
+-1&1&0&0\\[2pt]
+0&\frac29&1&0\\[2pt]
+0&0&-\frac{27}{11}&1
+\end{bmatrix},
+\qquad
+U=
+\begin{bmatrix}
+1&4&0&0\\[2pt]
+0&9&1&0\\[2pt]
+0&0&-\frac{11}{9}&-9\\[2pt]
+0&0&0&-\frac{166}{11}
+\end{bmatrix}.
+$$
+
+**Forward substitution.** $L\vec y=\vec b$:
+
+$$
+\begin{aligned}
+y_1&=9,\\
+y_2&=12-(-1)(9)=21,\\
+y_3&=-35-\frac29(21)=-\frac{119}{3},\\
+y_4&=37-\left(-\frac{27}{11}\right)\left(-\frac{119}{3}\right)
+=-\frac{664}{11}.
+\end{aligned}
+$$
+
+**Back substitution.** $U\vec x=\vec y$:
+
+$$
+\begin{aligned}
+-\frac{166}{11}x_4&=-\frac{664}{11} &&\Longrightarrow x_4=4,\\
+-\frac{11}{9}x_3-9(4)&=-\frac{119}{3} &&\Longrightarrow -\frac{11}{9}x_3=-\frac{11}{3}
+\Longrightarrow x_3=3,\\
+9x_2+3&=21 &&\Longrightarrow x_2=2,\\
+x_1+4(2)&=9 &&\Longrightarrow x_1=1.
+\end{aligned}
+$$
+
+Fractions are unavoidable here, but they are exact. In floating point the same calculation introduces
+rounding at each step; that is why pivoting and scaling matter in practice.
+
+## Why factor once?
+
+For an $n\times n$ matrix:
+
+| Task | Rough cost |
+| --- | --- |
+| Full Gaussian elimination for one $\vec b$ | $\tfrac23n^3$ operations |
+| LU factorisation | $\tfrac23n^3$ operations |
+| Forward + back substitution for one $\vec b$ | $2n^2$ operations |
+
+If you need to solve for $100$ right-hand sides, repeating elimination costs about
+$100\cdot\tfrac23n^3$, while one factorisation plus $100$ substitutions costs
+$\tfrac23n^3+100\cdot2n^2$. For large $n$ the saving is enormous.
+
+The factors also expose structure:
+
+- $\det A=\prod_i u_{ii}$.
+- $L$ is unit lower triangular, so $\det L=1$.
+- If $A$ is symmetric positive definite, a symmetric variant called **Cholesky** halves the work
+  (next module).
+
+## A real-world scenario: repeated loads on a bridge
+
+A structural model of a bridge deck has one equation per node. The stiffness matrix $K$ is fixed,
+but the load vector $\vec f$ changes with traffic, wind and temperature. Engineers factor
+
+$$
+K=LU
+$$
+
+once, then solve $LU\vec x=\vec f$ for every load case. The expensive part is done once; each new
+scenario costs only two triangular solves. The same pattern appears in circuit simulation, where
+the conductance matrix is fixed and the source vector changes, and in computer graphics, where a
+fixed transform is applied to millions of points.
+
+## Try it: edit the factors and the right-hand side
+
+The workbench starts with the clean 4×4 system. Change an entry or a right-hand side and reveal the
+animated factorisation and both substitution phases.
+
+<Workbench
+  method="doolittle"
+  initial={[
+    ["2", "1", "0", "1"],
+    ["4", "5", "1", "1"],
+    ["2", "10", "7", "0"],
+    ["8", "7", "9", "12"],
+  ]}
+  vector={["8", "21", "43", "97"]}
+  title="Doolittle LU: A = LU"
+  note="L is unit lower triangular and U is upper triangular. The solution is shown through Ly = b and Ux = y."
+/>
+
+## Practice
+
+<Question n={1} prompt="Why does $L$ have ones on its diagonal in Doolittle's method?">
+<Answer>
+Because each multiplier is defined as the entry to remove divided by the pivot. The pivot itself is
+never scaled, so the diagonal of $L$ records “one copy of the pivot row”. The pivots are stored in
+$U$ instead.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A 3×3 factorisation gives $U$ with diagonal entries $2,-1,5$. What is $\det A$?">
+<Answer>
+$\det A=\det L\det U=1\cdot(2)(-1)(5)=-10$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why is solving $L\vec y=\vec b$ called forward substitution?">
+<Answer>
+$L$ is lower triangular, so the first equation contains only $y_1$, the second only $y_1,y_2$, and
+so on. You start at the top and move forward down the rows.
+</Answer>
+</Question>
+
+<Question n={4} prompt="What changes if a zero pivot forces a row swap?">
+<Answer>
+The factorisation becomes $PA=LU$, where $P$ records the swaps. You solve $Ly=P\vec b$, then
+$U\vec x=\vec y$, and the multipliers in $L$ must be permuted along with the rows.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["lu-first-step", "lu-multiplier", "lu-solve"]}
+  heading="LU decomposition"
+  intro="Identify the order of the solves, then compute a multiplier and finish a full forward/back substitution."
+/>
+
+## What to remember
+
+| Idea | Formula or rule |
+| --- | --- |
+| Factorisation | $A=LU$, no swaps |
+| $L$ | unit lower triangular, multipliers below the diagonal |
+| $U$ | upper triangular, pivots on the diagonal |
+| Multiplier | $l_{ik}=a_{ik}^{(k)}/a_{kk}^{(k)}$ |
+| Solve order | $L\vec y=\vec b$, then $U\vec x=\vec y$ |
+| Forward | $y_i=b_i-\sum_{j<i}l_{ij}y_j$ |
+| Back | $x_i=(y_i-\sum_{j>i}u_{ij}x_j)/u_{ii}$ |
+| Determinant | $\det A=\prod_i u_{ii}$ |
+| Tridiagonal | $L$ and $U$ stay bidiagonal, so the solve is linear in $n$ |
+
+Next: **Doolittle, Crout and partial pivoting** — the same factorisation written as formulas, the
+mirror-image Crout convention, and what to do when a pivot is zero or dangerously small.

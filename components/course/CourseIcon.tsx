@@ -89,6 +89,17 @@ export default function CourseIcon({ name, size = 20 }: { name: Course["icon"]; 
           <path d="M12.5 15H17" />
         </svg>
       );
+    case "matrix":
+      return (
+        <svg {...common}>
+          {/* a bracketed 2×2 matrix */}
+          <path d="M8 4H5v16h3M16 4h3v16h-3" />
+          <rect x="9.5" y="8" width="1.6" height="1.6" rx="0.3" fill="currentColor" stroke="none" />
+          <rect x="13.2" y="8" width="1.6" height="1.6" rx="0.3" fill="currentColor" stroke="none" />
+          <rect x="9.5" y="14.4" width="1.6" height="1.6" rx="0.3" fill="currentColor" stroke="none" />
+          <rect x="13.2" y="14.4" width="1.6" height="1.6" rx="0.3" fill="currentColor" stroke="none" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>

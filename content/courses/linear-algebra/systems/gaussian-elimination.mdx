@@ -1,0 +1,370 @@
+---
+title: "Gaussian elimination from start to finish"
+slug: gaussian-elimination
+course: linear-algebra
+module: systems
+order: 0
+summary: "From equations to an augmented matrix, the three elementary row operations, forward elimination and back substitution. Full 3×3 and 4×4 walkthroughs, consistency and rank, and an editable row-operation trainer."
+objectives:
+  - "Write a linear system as an augmented matrix and identify pivots"
+  - "Apply the three elementary row operations without changing the solution set"
+  - "Reduce to upper-triangular form and finish by back substitution"
+  - "Use rank and zero rows to decide whether a system is consistent or has free variables"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/matrices/matrix-algebra"]
+tags: ["linear system", "augmented matrix", "Gaussian elimination", "elementary row operations", "pivot", "upper triangular", "back substitution", "consistent", "inconsistent", "rank", "homogeneous"]
+sourceSlides:
+  - "3. System of Equations.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import RowOperationLab from "@/components/linearAlgebra/RowOperationLab";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## From equations to a matrix
+
+A system of $n$ linear equations in $n$ unknowns can be written as
+
+$$
+A\vec x=\vec b,
+$$
+
+where $A$ holds the coefficients, $\vec x$ the unknowns, and $\vec b$ the right-hand side. The
+**augmented matrix** $[A\mid\vec b]$ stores the same information without repeating the variable
+names:
+
+$$
+\begin{cases}
+2x_1+x_2+x_4=8\\
+4x_1+5x_2+x_3+x_4=21\\
+2x_1+10x_2+7x_3=43\\
+8x_1+7x_2+9x_3+12x_4=97
+\end{cases}
+\quad\Longleftrightarrow\quad
+\left[\begin{array}{cccc|c}
+2&1&0&1&8\\
+4&5&1&1&21\\
+2&10&7&0&43\\
+8&7&9&12&97
+\end{array}\right].
+$$
+
+Each row is one equation. Each column before the bar is one variable. The last column is the
+right-hand side.
+
+## Elementary row operations
+
+Three operations may be performed on an augmented matrix without changing its solution set:
+
+1. **Swap** two rows: $R_i\leftrightarrow R_j$.
+2. **Scale** a row by a nonzero constant: $R_i\leftarrow tR_i$, $t\ne0$.
+3. **Add a multiple** of one row to another: $R_j\leftarrow R_j+tR_i$.
+
+These mirror the operations you are allowed to do to equations. The goal of **Gaussian elimination**
+is to use them to create zeros below each pivot, producing an **upper-triangular** coefficient block.
+
+<Callout type="warning" title="Never scale by zero">
+$R_i\leftarrow0\cdot R_i$ destroys the equation and changes the solution set. Scaling is allowed only
+by a **nonzero** constant.
+</Callout>
+
+## The algorithm
+
+1. Start at column 1. If the entry in the pivot position is zero, swap in a row below that has a
+   nonzero entry.
+2. Use the pivot to eliminate every entry **below** it.
+3. Move to the next column and the next row; repeat.
+4. Stop when the coefficient block is upper triangular.
+5. Solve from the bottom up by **back substitution**.
+
+If a pivot is very small, partial pivoting (choosing the largest available magnitude in the column)
+is used for stability. That idea returns in the LU lesson.
+
+## Worked example: the lecture's 3×3 system
+
+Solve
+
+$$
+\begin{aligned}
+x_1+x_2+x_3&=1,\\
+4x_1+3x_2-x_3&=6,\\
+3x_1+5x_2+3x_3&=4.
+\end{aligned}
+$$
+
+The augmented matrix is
+
+$$
+\left[\begin{array}{ccc|c}
+1&1&1&1\\
+4&3&-1&6\\
+3&5&3&4
+\end{array}\right].
+$$
+
+**Eliminate below the first pivot (1):**
+
+$$
+R_2\leftarrow R_2-4R_1,\qquad
+R_3\leftarrow R_3-3R_1
+$$
+
+gives
+
+$$
+\left[\begin{array}{ccc|c}
+1&1&1&1\\
+0&-1&-5&2\\
+0&2&0&1
+\end{array}\right].
+$$
+
+**Eliminate below the second pivot (−1):**
+
+$$
+R_3\leftarrow R_3+2R_2
+$$
+
+gives
+
+$$
+\left[\begin{array}{ccc|c}
+1&1&1&1\\
+0&-1&-5&2\\
+0&0&-10&5
+\end{array}\right].
+$$
+
+The coefficient block is upper triangular. Now back-substitute:
+
+$$
+-10x_3=5\Longrightarrow x_3=-\frac12,
+$$
+
+$$
+-x_2-5\left(-\frac12\right)=2\Longrightarrow -x_2+\frac52=2\Longrightarrow x_2=\frac12,
+$$
+
+$$
+x_1+\frac12-\frac12=1\Longrightarrow x_1=1.
+$$
+
+So the solution is
+
+$$
+(x_1,x_2,x_3)=\left(1,\frac12,-\frac12\right).
+$$
+
+## Worked example: a 4×4 system
+
+Now solve the system at the top of the lesson. Start with
+
+$$
+\left[\begin{array}{cccc|c}
+2&1&0&1&8\\
+4&5&1&1&21\\
+2&10&7&0&43\\
+8&7&9&12&97
+\end{array}\right].
+$$
+
+**First pivot column.** Use the 2 in row 1:
+
+$$
+R_2\leftarrow R_2-2R_1,\quad
+R_3\leftarrow R_3-R_1,\quad
+R_4\leftarrow R_4-4R_1.
+$$
+
+$$
+\left[\begin{array}{cccc|c}
+2&1&0&1&8\\
+0&3&1&-1&5\\
+0&9&7&-1&35\\
+0&3&9&8&65
+\end{array}\right].
+$$
+
+**Second pivot column.** Use the 3 in row 2:
+
+$$
+R_3\leftarrow R_3-3R_2,\qquad
+R_4\leftarrow R_4-R_2.
+$$
+
+$$
+\left[\begin{array}{cccc|c}
+2&1&0&1&8\\
+0&3&1&-1&5\\
+0&0&4&2&20\\
+0&0&8&9&60
+\end{array}\right].
+$$
+
+**Third pivot column.** Use the 4 in row 3:
+
+$$
+R_4\leftarrow R_4-2R_3.
+$$
+
+$$
+\left[\begin{array}{cccc|c}
+2&1&0&1&8\\
+0&3&1&-1&5\\
+0&0&4&2&20\\
+0&0&0&5&20
+\end{array}\right].
+$$
+
+Back-substitute:
+
+$$
+5x_4=20\Longrightarrow x_4=4,
+$$
+
+$$
+4x_3+2(4)=20\Longrightarrow 4x_3=12\Longrightarrow x_3=3,
+$$
+
+$$
+3x_2+3-4=5\Longrightarrow 3x_2=6\Longrightarrow x_2=2,
+$$
+
+$$
+2x_1+2+0+4=8\Longrightarrow 2x_1=2\Longrightarrow x_1=1.
+$$
+
+The solution is
+
+$$
+(x_1,x_2,x_3,x_4)=(1,2,3,4).
+$$
+
+Every elimination step was an integer operation, so there was no rounding error at all.
+
+## Consistent, inconsistent and free variables
+
+After elimination, look at the rows of the coefficient block.
+
+- A row $\begin{bmatrix}0&0&\cdots&0&c\end{bmatrix}$ with $c\ne0$ says $0=c$, which is impossible.
+  The system is **inconsistent**.
+- A row of all zeros says $0=0$. It carries no information; the system has a **free variable** and
+  infinitely many solutions (if it is consistent).
+- If every variable has a pivot, the solution is unique.
+
+In rank language, with $r_A=\operatorname{rank}(A)$ and $r_{Ab}=\operatorname{rank}([A\mid\vec b])$:
+
+| Condition | Conclusion |
+| --- | --- |
+| $r_A<r_{Ab}$ | inconsistent (no solution) |
+| $r_A=r_{Ab}=n$ | unique solution |
+| $r_A=r_{Ab}<n$ | infinitely many solutions, $n-r_A$ free variables |
+
+## Homogeneous systems
+
+A system is **homogeneous** when $\vec b=\vec 0$: $A\vec x=\vec 0$. It is always consistent because
+$\vec x=\vec 0$ is a solution (the **trivial** solution).
+
+- If $A$ is nonsingular, the trivial solution is the **only** solution.
+- If $A$ is singular, there is a **nontrivial** solution, and in fact infinitely many.
+
+For a square homogeneous system, singularity is the same as $\det A=0$.
+
+## A real-world scenario: shared developer hours
+
+Three modules $M_1,M_2,M_3$ need hours from three teams. The Frontend team has 100 hours, Backend
+120 and Database 90. Each module uses the teams in these proportions:
+
+$$
+2x_1+3x_2+x_3=100,
+\qquad
+4x_1+x_2+2x_3=120,
+\qquad
+x_1+2x_2+3x_3=90.
+$$
+
+Gaussian elimination gives
+
+$$
+(x_1,x_2,x_3)=(19.6,\;16,\;12.8).
+$$
+
+So the modules receive 19.6, 16 and 12.8 hours respectively. The same computation appears in
+resource allocation, traffic flow and circuit analysis.
+
+## Try it: drive the elimination yourself
+
+The lab below starts with the 4×4 augmented matrix. Perform the next textbook row operation, undo it,
+or reset. The status line tells you when the matrix reaches echelon form and what solution it implies.
+
+<RowOperationLab
+  initial={[
+    ["2", "1", "0", "1", "8"],
+    ["4", "5", "1", "1", "21"],
+    ["2", "10", "7", "0", "43"],
+    ["8", "7", "9", "12", "97"],
+  ]}
+  title="Row-operation trainer: the 4×4 system"
+  note="Use Clear to eliminate below a pivot, Swap if a pivot is zero, and Scale only by a nonzero number."
+/>
+
+Then open the full animated workbench to see the same solution with every intermediate matrix and
+the back-substitution steps.
+
+<Workbench
+  method="gaussian"
+  initial={[
+    ["2", "1", "0", "1"],
+    ["4", "5", "1", "1"],
+    ["2", "10", "7", "0"],
+    ["8", "7", "9", "12"],
+  ]}
+  vector={["8", "21", "43", "97"]}
+  title="Gaussian elimination: 4×4"
+  note="Edit any coefficient or right-hand side and reveal the solution again. Fractions and decimals are accepted."
+/>
+
+## Practice
+
+<Question n={1} prompt="Why does adding a multiple of one row to another not change the solution set?">
+<Answer>
+It replaces one equation by a linear combination of equations that must hold whenever the original
+equations hold, and the operation is reversible. The new system has exactly the same solutions.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A 4×4 system reduces to a row $[0,0,0,0\mid7]$. What do you conclude?">
+<Answer>
+The row says $0=7$, which is impossible. The system is **inconsistent** and has no solution.
+</Answer>
+</Question>
+
+<Question n={3} prompt="A 4×4 system reduces to echelon form with pivots in columns 1, 2 and 3 only. How many solutions?">
+<Answer>
+There is one free variable (column 4), so there are infinitely many solutions, assuming the system
+is consistent.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["sys-first-operation", "sys-solve-x3", "sys-singular-homogeneous"]}
+  heading="Gaussian elimination"
+  intro="Trace the row operations, then finish with back substitution. The animated solution mirrors the order used above."
+/>
+
+## What to remember
+
+| Step | What to do |
+| --- | --- |
+| Augment | write $[A\mid\vec b]$ |
+| Pivot | use a nonzero entry; swap if necessary |
+| Eliminate | zero out entries below the pivot |
+| Repeat | move right and down |
+| Back-substitute | solve from the last pivot upward |
+| Consistency | check for a row $[0\;\cdots\;0\mid c]$, $c\ne0$ |
+| Free variables | columns without pivots |
+
+Next: **Gauss–Jordan and the inverse** — continue elimination above the pivots to read the solution
+directly.

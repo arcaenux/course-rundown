@@ -1,0 +1,302 @@
+---
+title: "Positive definite and orthogonal matrices"
+slug: positive-definite-and-orthogonal
+course: linear-algebra
+module: matrices
+order: 2
+summary: "Quadratic forms xᵀAx, positive definite, semidefinite, negative definite and indefinite matrices, the leading-minor and eigenvalue tests, diagonal dominance, and the geometry of orthogonal and Hermitian matrices."
+objectives:
+  - "Write and interpret the quadratic form xᵀAx"
+  - "Classify a symmetric matrix as positive definite, semidefinite, negative definite or indefinite"
+  - "Test positive definiteness with leading principal minors and pivots"
+  - "Explain why orthogonal matrices preserve lengths and angles, and what Hermitian means"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/matrices/special-matrices"]
+tags: ["quadratic form", "positive definite", "positive semidefinite", "negative definite", "indefinite", "leading principal minor", "pivot", "diagonal dominance", "orthogonal matrix", "Hermitian", "complex matrix"]
+sourceSlides:
+  - "2. Matrices.pdf"
+  - "6. Decomposition Method 2.pdf"
+---
+
+import DecompositionCompare from "@/components/linearAlgebra/DecompositionCompare";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## The sign of a quadratic form
+
+A symmetric matrix $A$ defines a **quadratic form**
+
+$$
+q(\vec x)=\vec x^T A\vec x
+=\sum_{i=1}^n\sum_{j=1}^n a_{ij}x_ix_j.
+$$
+
+In two dimensions,
+
+$$
+A=\begin{bmatrix}a&b\\b&c\end{bmatrix}
+\quad\Longrightarrow\quad
+q(x,y)=ax^2+2bxy+cy^2.
+$$
+
+The sign of $q$ for nonzero $\vec x$ classifies the matrix. The same classification decides whether an
+optimisation problem has a minimum, a maximum or a saddle point, and whether Cholesky decomposition
+can run.
+
+<Callout type="definition" title="Definiteness">
+Let $A$ be symmetric and real.
+
+- **Positive definite:** $\vec x^TA\vec x>0$ for every $\vec x\ne\vec 0$.
+- **Positive semidefinite:** $\vec x^TA\vec x\ge0$ for every $\vec x$.
+- **Negative definite:** $\vec x^TA\vec x<0$ for every $\vec x\ne\vec 0$.
+- **Indefinite:** $\vec x^TA\vec x$ takes both positive and negative values.
+</Callout>
+
+The definition is about **every** nonzero vector, not just the basis vectors. Checking only
+$x=(1,0)$ and $y=(0,1)$ is not enough.
+
+## Three practical tests
+
+For a symmetric matrix $A$:
+
+1. **Eigenvalues.** $A$ is positive definite exactly when all eigenvalues are positive. It is
+   positive semidefinite when all are nonnegative, negative definite when all are negative.
+2. **Leading principal minors.** $A$ is positive definite exactly when every leading principal minor
+   is positive:
+   $$
+   a_{11}>0,\quad
+   \det\begin{bmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{bmatrix}>0,\quad
+   \det A_{3\times3}>0,\quad\dots,\quad \det A>0.
+   $$
+3. **Pivots.** Gaussian elimination without row swaps must produce positive pivots. Cholesky's
+   square roots are exactly the square roots of these pivots.
+
+<Callout type="mistake" title="Symmetry is required">
+The leading-minor test is stated for **symmetric** matrices. A nonsymmetric matrix can have positive
+leading minors and still fail to be positive definite. Always check $A^T=A$ first.
+</Callout>
+
+### Worked example: a 4×4 positive definite matrix
+
+Take
+
+$$
+A=\begin{bmatrix}
+4&2&0&2\\
+2&10&3&-2\\
+0&3&5&1\\
+2&-2&1&4
+\end{bmatrix}.
+$$
+
+It is symmetric. Compute the leading principal minors:
+
+$$
+M_1=4>0,
+$$
+
+$$
+M_2=\det\begin{bmatrix}4&2\\2&10\end{bmatrix}=40-4=36>0,
+$$
+
+$$
+M_3=\det\begin{bmatrix}4&2&0\\2&10&3\\0&3&5\end{bmatrix}
+=4(50-9)-2(10-0)=164-20=144>0,
+$$
+
+and $M_4=\det A=144>0$. Every leading minor is positive, so $A$ is positive definite.
+
+The Cholesky factor is
+
+$$
+R=\begin{bmatrix}
+2&1&0&1\\
+0&3&1&-1\\
+0&0&2&1\\
+0&0&0&1
+\end{bmatrix},
+\qquad
+A=R^TR.
+$$
+
+Because $A=R^TR$, the quadratic form becomes a sum of squares:
+
+$$
+\vec x^TA\vec x
+=\lVert R\vec x\rVert^2
+=(2x_1+x_2+x_4)^2+(3x_2+x_3-x_4)^2+(2x_3+x_4)^2+x_4^2.
+$$
+
+Each bracket is squared, so the sum is positive unless all four brackets are zero. The only vector
+that makes all of them zero is $\vec x=\vec 0$. That is a direct proof of positive definiteness.
+
+## What failure looks like
+
+The matrix
+
+$$
+B=\begin{bmatrix}
+1&2&3\\
+4&0&1\\
+2&5&6
+\end{bmatrix}
+$$
+
+cannot be positive definite for two reasons: it is not symmetric, and it has a zero on the diagonal.
+For a positive definite matrix, every diagonal entry must be positive.
+
+The 4×4 matrix
+
+$$
+C=\begin{bmatrix}
+1&-1&0&9\\
+8&45&3&19\\
+0&15&16&35\\
+3&-55&2&22
+\end{bmatrix}
+$$
+
+cannot be positive definite because the largest entry in magnitude, $-55$, is not on the diagonal.
+A positive definite matrix has its largest-magnitude entry on the diagonal.
+
+<Callout type="tip" title="A quick necessary check">
+If $A$ is positive definite, then every $a_{ii}>0$ and the largest $|a_{ij}|$ lies on the diagonal.
+These conditions are necessary but **not sufficient**; the leading-minor or eigenvalue test gives the
+full answer.
+</Callout>
+
+## Tridiagonal shortcut
+
+For a real symmetric tridiagonal matrix
+
+$$
+A=\begin{bmatrix}
+b_1&a_1&&\\
+a_1&b_2&a_2&\\
+&a_2&\ddots&\ddots\\
+&&\ddots&b_{n-1}&a_{n-1}\\
+&&&a_{n-1}&b_n
+\end{bmatrix}
+$$
+
+with all $b_i>0$, if
+
+$$
+b_i>|a_{i-1}|+|a_i| \qquad (1\le i\le n),
+$$
+
+then $A$ is **strictly diagonally dominant** and positive definite. This is a common sufficient
+condition for iterative methods too.
+
+## Orthogonal matrices revisited
+
+A square matrix $Q$ is orthogonal when $Q^TQ=I$. Its columns form an orthonormal basis. The
+geometry is the important part:
+
+$$
+\lVert Q\vec x\rVert=\lVert \vec x\rVert,
+\qquad
+(Q\vec x)\cdot(Q\vec y)=\vec x\cdot\vec y,
+\qquad
+|\det Q|=1.
+$$
+
+So orthogonal matrices represent **rigid motions**: rotations and reflections. A rotation in the
+plane is
+
+$$
+R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix},
+$$
+
+and a 4×4 rotation can act on two coordinate planes at once, leaving the other directions fixed. In
+graphics and robotics, composing rotations is just multiplying orthogonal matrices, and the inverse
+is the transpose.
+
+The 4×4 normalised Hadamard matrix from the previous lesson is orthogonal but not a rotation:
+$\det Q=1$ for that particular ordering, while a reflection would have $\det Q=-1$.
+
+## Complex matrices and Hermitian symmetry
+
+For complex matrices, transpose is replaced by **conjugate transpose**:
+
+$$
+A^H=\overline{A^T}.
+$$
+
+A complex square matrix is **Hermitian** if $A^H=A$, and **skew-Hermitian** if $A^H=-A$. Hermitian
+matrices have real diagonal entries and real eigenvalues, just as real symmetric matrices do. The
+complex analogue of an orthogonal matrix is a **unitary** matrix, satisfying $U^HU=I$.
+
+The Pauli matrices
+
+$$
+\sigma_1=\begin{bmatrix}0&1\\1&0\end{bmatrix},
+\qquad
+\sigma_2=\begin{bmatrix}0&-i\\i&0\end{bmatrix},
+\qquad
+\sigma_3=\begin{bmatrix}1&0\\0&-1\end{bmatrix}
+$$
+
+are Hermitian, and any real combination $x\sigma_1+y\sigma_2+z\sigma_3$ is Hermitian. They appear in
+quantum mechanics and in the algebra of rotations.
+
+## Try it: break and repair positive definiteness
+
+The lab starts with the 4×4 matrix above. Watch the Cholesky card succeed. Now change one diagonal
+entry to a negative number, or make an off-diagonal entry huge, and watch Cholesky fail while the
+other factorisations may still exist. That failure is the numerical signature of losing positive
+definiteness.
+
+<DecompositionCompare
+  initial={[
+    ["4", "2", "0", "2"],
+    ["2", "10", "3", "-2"],
+    ["0", "3", "5", "1"],
+    ["2", "-2", "1", "4"],
+  ]}
+  title="Positive definiteness and the factorisations"
+  note="Doolittle and Crout can exist for matrices that are not positive definite; Cholesky cannot. Compare the cards as you edit."
+/>
+
+## Practice
+
+<Question n={1} prompt="Is $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ positive definite?">
+<Answer>
+Yes. $M_1=2>0$ and $M_2=4-1=3>0$. Equivalently, the eigenvalues are 3 and 1, both positive.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Give a symmetric 2×2 matrix that is indefinite.">
+<Answer>
+$A=\begin{bmatrix}1&2\\2&1\end{bmatrix}$ has eigenvalues $3$ and $-1$, so it is indefinite. For
+$\vec x=(1,1)$, $\vec x^TA\vec x=6>0$; for $\vec x=(1,-1)$, $\vec x^TA\vec x=-2<0$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why does $Q^TQ=I$ imply $\lVert Q\vec x\rVert=\lVert \vec x\rVert$?">
+<Answer>
+$\lVert Q\vec x\rVert^2=(Q\vec x)^T(Q\vec x)=\vec x^TQ^TQ\vec x=\vec x^T\vec x=\lVert \vec x\rVert^2$.
+Taking square roots gives the result.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["mat-positive-definite", "mat-orthogonal"]}
+  heading="Positive definite and orthogonal"
+  intro="Test the minors first, then confirm with the eigenvalues or the Cholesky factor."
+/>
+
+## What to remember
+
+| Property | Test | Consequence |
+| --- | --- | --- |
+| Positive definite | all leading minors $>0$; all eigenvalues $>0$; positive pivots | unique Cholesky factor $A=R^TR$ |
+| Positive semidefinite | all eigenvalues $\ge0$; $q(\vec x)\ge0$ | Cholesky may have zero pivots |
+| Negative definite | all eigenvalues $<0$ | $-A$ is positive definite |
+| Indefinite | eigenvalues of both signs | saddle points |
+| Orthogonal | $Q^TQ=I$ | $Q^{-1}=Q^T$; preserves lengths and angles |
+| Hermitian | $A^H=A$ | real eigenvalues; complex analogue of symmetric |
+
+Next module: **systems of linear equations** — Gaussian elimination turns these ideas into an
+algorithm.

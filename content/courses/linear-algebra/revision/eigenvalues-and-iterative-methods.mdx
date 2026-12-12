@@ -1,0 +1,233 @@
+---
+title: "Eigenvalues, diagonal dominance and iterative methods"
+slug: eigenvalues-and-iterative-methods
+course: linear-algebra
+module: revision
+order: 0
+summary: "The 2025 outline topics: eigenvalues and eigenvectors, triangular shortcuts, powers and inverses, diagonal dominance, Jacobi vs Gauss–Seidel iteration, and the power method."
+objectives:
+  - "Define eigenvalues and eigenvectors and compute them for 2×2 and triangular matrices"
+  - "Predict how eigenvalues transform under matrix powers and inverses"
+  - "Check whether a matrix is strictly diagonally dominant"
+  - "Contrast Jacobi, Gauss–Seidel and the power method on large sparse systems"
+estimatedMinutes: 55
+prerequisites: ["linear-algebra/decomposition-2/svd-and-least-squares"]
+tags: ["eigenvalue", "eigenvector", "characteristic polynomial", "diagonal dominance", "Jacobi", "Gauss-Seidel", "power method", "iterative method"]
+sourceSlides:
+  - "2025 course outline"
+  - "Mock exam"
+  - "Past paper"
+---
+
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Why eigenvalues and iteration belong together
+
+Earlier modules focused on **direct** methods — Gaussian elimination, $LU$, Cholesky and $QR$ — which finish in a fixed number of arithmetic steps. Two ideas from the course outline sit alongside them:
+
+1. **Eigenvalues and eigenvectors**, which describe the directions a matrix stretches without rotating — the same $A^TA\vec v_i=\sigma_i^2\vec v_i$ problem that drove the SVD.
+2. **Iterative methods**, which start from a guess $\vec x^{(0)}$ and refine a sequence $\vec x^{(1)},\vec x^{(2)},\dots$ when a matrix is too large and sparse for direct factorisation.
+
+## Eigenvalues and eigenvectors
+
+<Callout type="definition" title="Eigenpair">
+A scalar $\lambda$ is an **eigenvalue** of a square matrix $A$ if there is a **nonzero** vector $\vec v\ne\vec 0$ such that
+
+$$
+A\vec v=\lambda\vec v.
+$$
+
+Any such $\vec v$ is an **eigenvector** corresponding to $\lambda$.
+</Callout>
+
+Notice that $\vec v=\vec 0$ is always excluded: $A\vec 0=\lambda\vec 0$ holds for every $\lambda$, so the zero vector carries no directional information.
+
+### Finding eigenvalues: the characteristic equation
+
+Rewrite $A\vec v=\lambda\vec v$ as $(A-\lambda I)\vec v=\vec 0$. For a nonzero vector $\vec v$ to exist, the matrix $A-\lambda I$ must be singular, so its determinant must be zero:
+
+$$
+\det(A-\lambda I)=0.
+$$
+
+This is the **characteristic equation**. For an $n\times n$ matrix it is a polynomial of degree $n$ in $\lambda$.
+
+### Worked example: a 2×2 matrix
+
+Let
+
+$$
+A=\begin{bmatrix}4&1\\2&3\end{bmatrix}.
+$$
+
+Set up $\det(A-\lambda I)=0$:
+
+$$
+\det\begin{bmatrix}4-\lambda&1\\2&3-\lambda\end{bmatrix}=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2)=0.
+$$
+
+So the eigenvalues are $\lambda_1=5$ and $\lambda_2=2$.
+
+- For $\lambda_1=5$: $(A-5I)\vec v=\begin{bmatrix}-1&1\\2&-2\end{bmatrix}\begin{bmatrix}v_1\\v_2\end{bmatrix}=\vec 0\implies v_1=v_2$, so $\vec v_1=\begin{bmatrix}1\\1\end{bmatrix}$.
+- For $\lambda_2=2$: $(A-2I)\vec v=\begin{bmatrix}2&1\\2&1\end{bmatrix}\begin{bmatrix}v_1\\v_2\end{bmatrix}=\vec 0\implies 2v_1+v_2=0$, so $\vec v_2=\begin{bmatrix}1\\-2\end{bmatrix}$.
+
+Check: $A\vec v_1=\begin{bmatrix}5\\5\end{bmatrix}=5\vec v_1$ and $A\vec v_2=\begin{bmatrix}2\\-4\end{bmatrix}=2\vec v_2$.
+
+### Three exam shortcuts
+
+1. **Triangular and diagonal matrices**: the determinant of $A-\lambda I$ is the product of its diagonal entries $(a_{11}-\lambda)\cdots(a_{nn}-\lambda)$, so **the eigenvalues of a triangular or diagonal matrix are simply its diagonal entries**.
+2. **Powers and inverses**: if $A\vec v=\lambda\vec v$, then
+   - $A^k\vec v=\lambda^k\vec v$ (eigenvalues are $\lambda^k$);
+   - $A^{-1}\vec v=\frac{1}{\lambda}\vec v$ whenever $A$ is invertible (eigenvalues are $1/\lambda$);
+   - $A^T$ has the **same** eigenvalues as $A$, because $\det(A^T-\lambda I)=\det((A-\lambda I)^T)=\det(A-\lambda I)$.
+3. **Distinct eigenvalues**: eigenvectors corresponding to distinct eigenvalues are always **linearly independent**. They are **orthogonal** when $A$ is symmetric ($A^T=A$), not in general.
+
+<Callout type="mistake" title="Independent does not mean orthogonal">
+In the 2×2 example above, $\lambda_1=5\ne\lambda_2=2$, so $\vec v_1=[1,1]^T$ and $\vec v_2=[1,-2]^T$ are linearly independent. Their dot product is $1-2=-1\ne0$, so they are **not** orthogonal because $A$ is not symmetric.
+</Callout>
+
+### Determinants and singular matrices
+
+Because $\det(A)=\prod_{i=1}^n \lambda_i$, a matrix has $\det(A)=0$ if and only if $0$ is an eigenvalue. Geometrically, $\det(A)=0$ means the transformation collapses space into a lower dimension (zero area or zero volume), so $A$ is singular and not invertible.
+
+## Direct vs iterative methods
+
+For a dense $100\times 100$ system, Gaussian elimination or $LU$ is fast and exact. For a $100\,000\times 100\,000$ sparse matrix from a finite-element mesh or network graph, storing the full $L$ and $U$ factors fills memory because elimination creates new nonzeros (**fill-in**).
+
+**Iterative methods** keep $A$ untouched and generate a sequence of approximations
+
+$$
+\vec x^{(0)},\ \vec x^{(1)},\ \vec x^{(2)},\ \dots
+$$
+
+stopping when $\lVert \vec x^{(k+1)}-\vec x^{(k)}\rVert$ or the residual $\lVert \vec b-A\vec x^{(k)}\rVert$ is below a tolerance.
+
+### Diagonal dominance: when iteration is guaranteed to converge
+
+<Callout type="definition" title="Strict diagonal dominance">
+A square matrix $A$ is **strictly diagonally dominant** if, in every row $i$, the magnitude of the diagonal entry is strictly greater than the sum of the magnitudes of all off-diagonal entries in that row:
+
+$$
+|a_{ii}| > \sum_{j\ne i} |a_{ij}| \qquad \text{for every } i=1,\dots,n.
+$$
+</Callout>
+
+Strict diagonal dominance is the standard sufficient condition guaranteeing that both **Jacobi** and **Gauss–Seidel** converge from any starting guess $\vec x^{(0)}$.
+
+## Jacobi vs Gauss–Seidel
+
+Solve row $i$ of $A\vec x=\vec b$ for $x_i$:
+
+$$
+x_i = \frac{1}{a_{ii}}\left(b_i - \sum_{j\ne i} a_{ij}x_j\right).
+$$
+
+- **Jacobi method**: compute every entry of $\vec x^{(k+1)}$ using **only** values from the previous iterate $\vec x^{(k)}$:
+
+  $$
+  x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j\ne i} a_{ij}x_j^{(k)}\right).
+  $$
+
+  Because every component depends only on $\vec x^{(k)}$, Jacobi updates can be computed in parallel.
+
+- **Gauss–Seidel method**: as soon as a new component $x_j^{(k+1)}$ is computed, use it **immediately** in the remaining equations of the same sweep:
+
+  $$
+  x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\right).
+  $$
+
+  Using fresher values usually makes Gauss–Seidel converge in fewer iterations than Jacobi.
+
+### Worked example: two sweeps of Jacobi and Gauss–Seidel
+
+Consider the strictly diagonally dominant system
+
+$$
+\begin{cases}
+4x_1 + x_2 = 9 \\
+x_1 + 3x_2 = 5
+\end{cases}
+\qquad \text{(exact solution: } x_1=2,\ x_2=1\text{)}
+$$
+
+starting from $\vec x^{(0)}=(0,0)$.
+
+- **Jacobi**:
+  - Sweep 1: $x_1^{(1)}=\frac{9-0}{4}=2.25$, $x_2^{(1)}=\frac{5-0}{3}\approx 1.667$.
+  - Sweep 2: $x_1^{(2)}=\frac{9-1.667}{4}\approx 1.833$, $x_2^{(2)}=\frac{5-2.25}{3}\approx 0.917$.
+- **Gauss–Seidel**:
+  - Sweep 1: $x_1^{(1)}=\frac{9-0}{4}=2.25$, then use $x_1^{(1)}=2.25$ immediately for $x_2^{(1)}=\frac{5-2.25}{3}\approx 0.917$.
+  - Sweep 2: $x_1^{(2)}=\frac{9-0.917}{4}\approx 2.021$, $x_2^{(2)}=\frac{5-2.021}{3}\approx 0.993$.
+
+After just two sweeps, Gauss–Seidel is already within $0.021$ of the exact solution $(2,1)$.
+
+## The power method
+
+The **power method** finds the **dominant eigenvalue** (the one with the largest $|\lambda|$) and its eigenvector by repeatedly multiplying a starting vector $\vec q^{(0)}$ by $A$ and normalising:
+
+$$
+\vec z^{(k+1)} = A\vec q^{(k)}, \qquad \vec q^{(k+1)} = \frac{\vec z^{(k+1)}}{\lVert \vec z^{(k+1)}\rVert}, \qquad \lambda^{(k+1)} = (\vec q^{(k+1)})^T A\vec q^{(k+1)}.
+$$
+
+Why does it work? Express $\vec q^{(0)}=\sum_i c_i\vec v_i$ in the eigenbasis. After $k$ multiplications,
+
+$$
+A^k\vec q^{(0)} = \sum_i c_i \lambda_i^k \vec v_i = \lambda_1^k\left(c_1\vec v_1 + \sum_{i\ge 2} c_i\left(\frac{\lambda_i}{\lambda_1}\right)^k\vec v_i\right).
+$$
+
+Whenever $|\lambda_1| > |\lambda_2| \ge \cdots$, every ratio $(\lambda_i/\lambda_1)^k \to 0$, so the normalised iterates align with $\vec v_1$.
+
+## Practice
+
+<Question n={1} prompt="Find the eigenvalues of the upper triangular matrix $U=\begin{bmatrix}-1&-13&-2&14\\0&2&-4&-10\\0&0&18&18\\0&0&0&3\end{bmatrix}$ in ascending order.">
+<Answer>
+Because $U$ is upper triangular, its eigenvalues are its diagonal entries: $-1, 2, 18, 3$. In ascending order they are $-1, 2, 3, 18$.
+</Answer>
+</Question>
+
+<Question n={2} prompt="If $\lambda=4$ is an eigenvalue of an invertible matrix $A$, what is the corresponding eigenvalue of $A^{-1}$ and of $A^2$?">
+<Answer>
+From $A\vec v=4\vec v$, multiplying by $A^{-1}$ gives $\vec v=4A^{-1}\vec v\implies A^{-1}\vec v=\frac{1}{4}\vec v$, so $1/4$ is an eigenvalue of $A^{-1}$. Applying $A$ twice gives $A^2\vec v=4^2\vec v=16\vec v$, so $16$ is an eigenvalue of $A^2$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Is $A=\begin{bmatrix}5&-2&1\\1&4&-2\\2&1&3\end{bmatrix}$ strictly diagonally dominant?">
+<Answer>
+Check every row:
+- Row 1: $|5|=5 > |-2|+|1|=3$ (passes).
+- Row 2: $|4|=4 > |1|+|-2|=3$ (passes).
+- Row 3: $|3|=3$ is **not** strictly greater than $|2|+|1|=3$ (equals $3$).
+
+So $A$ is **not** strictly diagonally dominant (it is only weakly diagonally dominant).
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["outline-eigen", "outline-eigen-independent", "outline-inverse-eigen", "past-eigen-triangular", "outline-det-zero"]}
+  heading="Eigenvalues and determinants"
+  intro="Mock-exam and past-paper questions on eigenpairs, triangular matrices, inverses and singular determinants."
+/>
+
+<TestYourself
+  ids={["outline-jacobi", "outline-gauss-seidel", "outline-sequence", "outline-power", "past-diagonal-dominance"]}
+  heading="Iterative methods and convergence"
+  intro="Check when iterative solvers are chosen, how Jacobi and Gauss–Seidel differ, and what the power method computes."
+/>
+
+## What to remember
+
+| Idea | Rule |
+| --- | --- |
+| Eigenpair | $A\vec v=\lambda\vec v$ with $\vec v\ne\vec 0$ |
+| Characteristic equation | $\det(A-\lambda I)=0$ |
+| Triangular eigenvalues | diagonal entries of $A$ |
+| Inverse / powers | $A^{-1}$ has $1/\lambda$; $A^k$ has $\lambda^k$ |
+| Distinct eigenvalues | eigenvectors are linearly independent (orthogonal if $A=A^T$) |
+| $\det(A)=0$ | $0$ is an eigenvalue; space collapses to lower dimension |
+| Diagonal dominance | $\lvert a_{ii}\rvert > \sum_{j\ne i}\lvert a_{ij}\rvert$ for every row $i$ |
+| Jacobi vs Gauss–Seidel | Jacobi uses only $\vec x^{(k)}$; Gauss–Seidel uses new $x_j^{(k+1)}$ immediately |
+| Power method | converges to the dominant eigenvalue $\lambda_1$ and its eigenvector |
+
+Next: **Exam walkthrough** — how to choose the right method on sight and a mixed past-paper review of the whole course.

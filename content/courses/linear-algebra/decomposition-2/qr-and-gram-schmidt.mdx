@@ -1,0 +1,562 @@
+---
+title: "QR decomposition and Gram–Schmidt"
+slug: qr-and-gram-schmidt
+course: linear-algebra
+module: decomposition-2
+order: 1
+summary: "Turn any independent columns into an orthonormal basis, record the projections in R, and factor A = QR. Full 3×3 lecture example, the exact Group 9 factorisation, solving Sx = c through R, and determinants from R."
+objectives:
+  - "Apply Gram–Schmidt to orthonormalise the columns of a matrix"
+  - "Assemble Q from the orthonormal vectors and R from the recorded projections"
+  - "Solve Ax = b through Rx = Qᵀb"
+  - "Find |det A| from the diagonal of R and explain why QR is stable"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/vectors/dot-product-and-projection", "linear-algebra/decomposition-1/doolittle-crout-and-pivoting"]
+tags: ["QR decomposition", "Gram-Schmidt", "orthonormal", "projection", "Q transpose Q", "determinant", "least squares", "Householder", "Group 9"]
+sourceSlides:
+  - "6. Decomposition Method 2.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Orthonormal columns
+
+A set of vectors $\vec q_1,\dots,\vec q_n$ is **orthonormal** when
+
+$$
+\vec q_i^T\vec q_j=
+\begin{cases}
+1,&i=j,\\
+0,&i\ne j.
+\end{cases}
+$$
+
+Pack them as the columns of $Q$. Then the same statement is
+
+$$
+Q^TQ=I.
+$$
+
+If $Q$ is square, this also gives $Q^{-1}=Q^T$; such a matrix is **orthogonal**. Orthogonal matrices
+preserve lengths and angles:
+
+$$
+\|Q\vec x\|^2=(Q\vec x)^T(Q\vec x)=\vec x^TQ^TQ\vec x=\|\vec x\|^2.
+$$
+
+The **QR decomposition** of an $m\times n$ matrix $A$ with independent columns is
+
+$$
+A=QR,
+$$
+
+where $Q$ has orthonormal columns and $R$ is upper triangular. For a square $A$, both factors are
+square. For a tall matrix, $Q$ is $m\times n$ with orthonormal columns and $R$ is $n\times n$.
+
+## Gram–Schmidt in words
+
+Take the columns $\vec v_1,\dots,\vec v_n$ of $A$ in order.
+
+1. Normalise the first column:
+   $$
+   \vec e_1=\frac{\vec v_1}{r_{11}},\qquad r_{11}=\|\vec v_1\|.
+   $$
+2. For each later column $\vec v_k$, subtract its projection on every earlier orthonormal vector:
+   $$
+   \vec u_k=\vec v_k-\sum_{j=1}^{k-1}(\vec e_j^T\vec v_k)\vec e_j.
+   $$
+3. Normalise:
+   $$
+   \vec e_k=\frac{\vec u_k}{r_{kk}},\qquad r_{kk}=\|\vec u_k\|.
+   $$
+4. Record the projection coefficients:
+   $$
+   r_{jk}=\vec e_j^T\vec v_k\quad(j<k).
+   $$
+
+Then $Q=[\vec e_1\;\cdots\;\vec e_n]$ and $R=(r_{jk})$ is upper triangular because $r_{jk}=0$ for
+$j>k$. The diagonal entries $r_{kk}$ are the lengths of the orthogonalised pieces.
+
+<Callout type="tip" title="Why subtraction works">
+$\vec e_j^T\vec v_k$ is the signed length of the shadow of $\vec v_k$ on $\vec e_j$. Subtracting
+$(\vec e_j^T\vec v_k)\vec e_j$ removes that shadow, leaving a vector orthogonal to $\vec e_j$. Doing
+this for every earlier basis vector leaves a vector orthogonal to all of them.
+</Callout>
+
+## Worked example: the lecture's 3×3 matrix
+
+Take
+
+$$
+S=
+\begin{bmatrix}
+1&3&3\\
+-1&1&2\\
+3&4&5
+\end{bmatrix}
+$$
+
+with columns
+
+$$
+\vec v_1=\begin{bmatrix}1\\-1\\3\end{bmatrix},\quad
+\vec v_2=\begin{bmatrix}3\\1\\4\end{bmatrix},\quad
+\vec v_3=\begin{bmatrix}3\\2\\5\end{bmatrix}.
+$$
+
+### First column
+
+$$
+r_{11}=\|\vec v_1\|=\sqrt{1+1+9}=\sqrt{11}\approx3.3166,
+$$
+
+$$
+\vec e_1=\frac{1}{\sqrt{11}}
+\begin{bmatrix}1\\-1\\3\end{bmatrix}
+\approx
+\begin{bmatrix}
+0.3015\\-0.3015\\0.9045
+\end{bmatrix}.
+$$
+
+### Second column
+
+$$
+r_{12}=\vec e_1^T\vec v_2
+=\frac{1}{\sqrt{11}}(3-1+12)
+=\frac{14}{\sqrt{11}}.
+$$
+
+$$
+\vec u_2=\vec v_2-r_{12}\vec e_1
+=
+\begin{bmatrix}3\\1\\4\end{bmatrix}
+-\frac{14}{11}
+\begin{bmatrix}1\\-1\\3\end{bmatrix}
+=
+\frac{1}{11}
+\begin{bmatrix}19\\25\\2\end{bmatrix}.
+$$
+
+$$
+r_{22}=\|\vec u_2\|
+=\frac{\sqrt{19^2+25^2+2^2}}{11}
+=\frac{\sqrt{990}}{11}
+=\frac{3\sqrt{110}}{11}
+\approx2.8604.
+$$
+
+$$
+\vec e_2=\frac{\vec u_2}{r_{22}}
+=\frac{1}{\sqrt{990}}
+\begin{bmatrix}19\\25\\2\end{bmatrix}
+\approx
+\begin{bmatrix}
+0.6039\\0.7946\\0.0636
+\end{bmatrix}.
+$$
+
+### Third column
+
+$$
+r_{13}=\vec e_1^T\vec v_3
+=\frac{1}{\sqrt{11}}(3-2+15)
+=\frac{16}{\sqrt{11}},
+$$
+
+$$
+r_{23}=\vec e_2^T\vec v_3
+=\frac{1}{\sqrt{990}}(57+50+10)
+=\frac{117}{\sqrt{990}}.
+$$
+
+Subtract both projections:
+
+$$
+\vec u_3=\vec v_3-r_{13}\vec e_1-r_{23}\vec e_2
+=\frac{1}{10}
+\begin{bmatrix}-7\\5\\4\end{bmatrix}.
+$$
+
+$$
+r_{33}=\|\vec u_3\|
+=\frac{\sqrt{49+25+16}}{10}
+=\frac{\sqrt{90}}{10}
+=\frac{3\sqrt{10}}{10}
+\approx0.9487.
+$$
+
+$$
+\vec e_3=\frac{1}{3\sqrt{10}}
+\begin{bmatrix}-7\\5\\4\end{bmatrix}
+\approx
+\begin{bmatrix}
+-0.7379\\0.5270\\0.4216
+\end{bmatrix}.
+$$
+
+Therefore $S=QR$ with
+
+$$
+Q\approx
+\begin{bmatrix}
+0.3015&0.6039&-0.7379\\
+-0.3015&0.7946&0.5270\\
+0.9045&0.0636&0.4216
+\end{bmatrix},
+$$
+
+$$
+R\approx
+\begin{bmatrix}
+3.3166&4.2214&4.8242\\
+0&2.8604&3.7181\\
+0&0&0.9487
+\end{bmatrix}.
+$$
+
+The first entry $Q_{11}=0.301511\ldots$ is the value quoted in the slides.
+
+### Checking orthogonality
+
+$$
+\vec e_1^T\vec e_2
+=\frac{19-25+6}{\sqrt{11}\sqrt{990}}=0,
+$$
+
+$$
+\vec e_1^T\vec e_3
+=\frac{-7-5+12}{\sqrt{11}\cdot3\sqrt{10}}=0,
+$$
+
+$$
+\vec e_2^T\vec e_3
+=\frac{-133+125+8}{\sqrt{990}\cdot3\sqrt{10}}=0.
+$$
+
+So $Q^TQ=I$, up to the displayed rounding.
+
+## Worked example: the exact Group 9 factorisation
+
+The Group 9 assignment uses
+
+$$
+S=
+\begin{bmatrix}
+1&1&1\\
+1&-1&0\\
+0&0&1
+\end{bmatrix},
+\qquad
+\vec v_1=\begin{bmatrix}1\\1\\0\end{bmatrix},\quad
+\vec v_2=\begin{bmatrix}1\\-1\\0\end{bmatrix},\quad
+\vec v_3=\begin{bmatrix}1\\0\\1\end{bmatrix}.
+$$
+
+This one is exact.
+
+**First column.**
+
+$$
+r_{11}=\sqrt2,\qquad
+\vec e_1=\frac{1}{\sqrt2}
+\begin{bmatrix}1\\1\\0\end{bmatrix}.
+$$
+
+**Second column.**
+
+$$
+r_{12}=\vec e_1^T\vec v_2
+=\frac{1}{\sqrt2}(1-1)=0.
+$$
+
+So $\vec u_2=\vec v_2$ and
+
+$$
+r_{22}=\sqrt2,\qquad
+\vec e_2=\frac{1}{\sqrt2}
+\begin{bmatrix}1\\-1\\0\end{bmatrix}.
+$$
+
+**Third column.**
+
+$$
+r_{13}=\vec e_1^T\vec v_3=\frac{1}{\sqrt2},
+\qquad
+r_{23}=\vec e_2^T\vec v_3=\frac{1}{\sqrt2}.
+$$
+
+$$
+\vec u_3=\vec v_3-\frac{1}{\sqrt2}\vec e_1-\frac{1}{\sqrt2}\vec e_2
+=
+\begin{bmatrix}1\\0\\1\end{bmatrix}
+-\frac12\begin{bmatrix}1\\1\\0\end{bmatrix}
+-\frac12\begin{bmatrix}1\\-1\\0\end{bmatrix}
+=
+\begin{bmatrix}0\\0\\1\end{bmatrix}.
+$$
+
+$$
+r_{33}=1,\qquad
+\vec e_3=\begin{bmatrix}0\\0\\1\end{bmatrix}.
+$$
+
+Therefore
+
+$$
+Q=
+\begin{bmatrix}
+\frac1{\sqrt2}&\frac1{\sqrt2}&0\\[3pt]
+\frac1{\sqrt2}&-\frac1{\sqrt2}&0\\[3pt]
+0&0&1
+\end{bmatrix},
+\qquad
+R=
+\begin{bmatrix}
+\sqrt2&0&\frac1{\sqrt2}\\[3pt]
+0&\sqrt2&\frac1{\sqrt2}\\[3pt]
+0&0&1
+\end{bmatrix}.
+$$
+
+Check $QR=S$:
+
+$$
+QR=
+\begin{bmatrix}
+1&1&1\\
+1&-1&0\\
+0&0&1
+\end{bmatrix}.
+$$
+
+And $Q^TQ=I$ because the columns are orthonormal.
+
+## Solving $A\vec x=\vec b$ with QR
+
+Substitute $A=QR$:
+
+$$
+QR\vec x=\vec b.
+$$
+
+Multiply by $Q^T$. Since $Q^TQ=I$,
+
+$$
+R\vec x=Q^T\vec b.
+$$
+
+$R$ is upper triangular, so solve by back substitution. There is no need to form $A^{-1}$ or
+$A^TA$.
+
+### Group 9 solve
+
+Take $\vec x^\star=(1,2,1)^T$ and
+
+$$
+\vec c=S\vec x^\star
+=
+\begin{bmatrix}
+4\\-1\\1
+\end{bmatrix}.
+$$
+
+Solve $S\vec x=\vec c$.
+
+$$
+Q^T\vec c=
+\begin{bmatrix}
+\frac1{\sqrt2}&\frac1{\sqrt2}&0\\[2pt]
+\frac1{\sqrt2}&-\frac1{\sqrt2}&0\\[2pt]
+0&0&1
+\end{bmatrix}
+\begin{bmatrix}4\\-1\\1\end{bmatrix}
+=
+\begin{bmatrix}
+\frac3{\sqrt2}\\[2pt]
+\frac5{\sqrt2}\\[2pt]
+1
+\end{bmatrix}.
+$$
+
+Now
+
+$$
+\begin{bmatrix}
+\sqrt2&0&\frac1{\sqrt2}\\
+0&\sqrt2&\frac1{\sqrt2}\\
+0&0&1
+\end{bmatrix}
+\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}
+=
+\begin{bmatrix}
+\frac3{\sqrt2}\\[2pt]
+\frac5{\sqrt2}\\[2pt]
+1
+\end{bmatrix}.
+$$
+
+**Back substitution.**
+
+$$
+x_3=1,
+$$
+
+$$
+\sqrt2\,x_2+\frac1{\sqrt2}(1)=\frac5{\sqrt2}
+\Longrightarrow 2x_2+1=5
+\Longrightarrow x_2=2,
+$$
+
+$$
+\sqrt2\,x_1+\frac1{\sqrt2}(1)=\frac3{\sqrt2}
+\Longrightarrow 2x_1+1=3
+\Longrightarrow x_1=1.
+$$
+
+So $\vec x=(1,2,1)^T$, exactly $\vec x^\star$.
+
+## Determinant from $R$
+
+For square $A=QR$,
+
+$$
+\det A=\det Q\,\det R.
+$$
+
+Because $Q^TQ=I$,
+
+$$
+(\det Q)^2=\det(Q^TQ)=\det I=1,
+$$
+
+so $|\det Q|=1$. Hence
+
+$$
+|\det A|=|\det R|=\prod_{i=1}^{n}|r_{ii}|.
+$$
+
+For the Group 9 matrix,
+
+$$
+|\det S|
+=\sqrt2\cdot\sqrt2\cdot1
+=2.
+$$
+
+A direct expansion gives $\det S=-2$, so the magnitudes agree. The sign is carried by $\det Q$,
+which is $-1$ here.
+
+## QR and least squares
+
+For an overdetermined system $A\vec p\approx\vec y$, the normal equations are
+
+$$
+A^TA\vec p=A^T\vec y.
+$$
+
+With $A=QR$,
+
+$$
+A^TA=R^TQ^TQR=R^TR,
+\qquad
+A^T\vec y=R^TQ^T\vec y.
+$$
+
+Cancel $R^T$:
+
+$$
+R\vec p=Q^T\vec y.
+$$
+
+This is the same upper-triangular system as before. Solving it by back substitution is more stable
+than forming $A^TA$, because forming $A^TA$ squares the condition number. The next lesson applies
+this to the Group 9 data.
+
+<Callout type="warning" title="Classical versus modified Gram–Schmidt">
+Textbook Gram–Schmidt subtracts all projections at once. In floating point, **modified**
+Gram–Schmidt subtracts them one at a time from the current vector, which loses orthogonality more
+slowly. Production libraries usually use Householder reflections, which are more stable again.
+The exact arithmetic in this lesson is the same for all three.
+</Callout>
+
+## A real-world scenario: robot localisation
+
+A robot measures landmarks with a camera. Each measurement gives one row of an overdetermined system
+$A\vec p\approx\vec y$, where $\vec p$ is the robot pose. Solving $R\vec p=Q^T\vec y$ by QR avoids
+squaring the condition number and remains accurate when the robot is far from some landmarks. The
+same computation appears in GPS positioning, bundle adjustment in computer vision and polynomial
+fitting.
+
+## Try it: factor and solve
+
+The workbench starts with the Group 9 matrix and its right-hand side. Edit any entry and reveal the
+animated Gram–Schmidt steps, the factors and the back substitution.
+
+<Workbench
+  method="qr"
+  initial={[
+    ["1", "1", "1"],
+    ["1", "-1", "0"],
+    ["0", "0", "1"],
+  ]}
+  vector={["4", "-1", "1"]}
+  title="QR: Gram–Schmidt on the Group 9 matrix"
+  note="Q has orthonormal columns and R is upper triangular with positive diagonal. The exact factors involve √2."
+/>
+
+## Practice
+
+<Question n={1} prompt="Why is $R$ upper triangular in $A=QR$?">
+<Answer>
+Column $k$ of $A$ is a combination of $\vec q_1,\dots,\vec q_k$ only, because Gram–Schmidt builds
+$\vec e_k$ from $\vec v_1,\dots,\vec v_k$. Therefore the coefficient of $\vec q_j$ in column $k$ is
+zero when $j>k$, which is exactly the upper-triangular pattern.
+</Answer>
+</Question>
+
+<Question n={2} prompt="A $4\times4$ matrix has $R$ with diagonal entries $2,-3,1,5$. What is $|\det A|$?">
+<Answer>
+$|\det A|=|2\cdot(-3)\cdot1\cdot5|=30$. The sign of $\det A$ also depends on $\det Q=\pm1$.
+</Answer>
+</Question>
+
+<Question n={3} prompt="Why does solving $R\vec x=Q^T\vec b$ avoid computing $A^{-1}$?">
+<Answer>
+$Q^TQ=I$ removes $Q$ from the equation, and $R$ is triangular, so back substitution gives the
+solution directly. No matrix inverse is formed.
+</Answer>
+</Question>
+
+<Question n={4} prompt="What happens if the columns of $A$ are linearly dependent?">
+<Answer>
+At some step the orthogonalised vector $\vec u_k$ becomes zero, so $r_{kk}=0$ and it cannot be
+normalised. The matrix has no full QR factorisation with independent orthonormal columns; a rank-
+revealing variant is needed.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["qr-gram-schmidt", "qr-solve-form", "qr-det", "qr-orthonormal"]}
+  heading="QR and Gram–Schmidt"
+  intro="Check the first step, the solve form, the determinant rule and the property of Q."
+/>
+
+## What to remember
+
+| Idea | Rule |
+| --- | --- |
+| Orthonormal columns | $Q^TQ=I$ |
+| Factorisation | $A=QR$ |
+| Gram–Schmidt | subtract projections, then normalise |
+| Coefficients | $r_{jk}=\vec e_j^T\vec v_k$, $r_{kk}=\|\vec u_k\|$ |
+| Solve | $R\vec x=Q^T\vec b$ |
+| Determinant | $|\det A|=\prod_i|r_{ii}|$ |
+| Least squares | $R\vec p=Q^T\vec y$ |
+| Stability | QR avoids forming $A^TA$ |
+
+Next: **The SVD and least squares** — singular values, rank, the pseudoinverse, and the Group 9 line
+fit with residuals and $R^2$.

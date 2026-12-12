@@ -1,0 +1,206 @@
+---
+title: "Vectors: magnitude, direction and components"
+slug: vector-basics
+course: linear-algebra
+module: vectors
+order: 0
+summary: "What a vector is, how to write it in components and in Rⁿ, when two vectors are equal, how to measure length, and how to build a unit vector and a linear combination. Includes a 4D worked example and a drawing lab."
+objectives:
+  - "Distinguish a vector from a scalar and explain magnitude and direction"
+  - "Write a vector in component form and identify its components in Rⁿ"
+  - "Decide when two vectors are equal, even when drawn in different places"
+  - "Compute a norm, normalise a vector, and express a vector as a linear combination of basis vectors"
+estimatedMinutes: 50
+prerequisites: []
+tags: ["vector", "scalar", "magnitude", "direction", "components", "R^n", "norm", "unit vector", "standard basis", "linear combination", "position vector"]
+sourceSlides:
+  - "1. Vectors.pdf"
+---
+
+import VectorLab from "@/components/linearAlgebra/VectorLab";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Why vectors are everywhere in computer science
+
+A delivery drone moves **5 km north-east**. That single sentence already contains the two things a vector
+measures: a **size** (5 km) and a **direction** (north-east). A temperature reading of 30 °C has a size but
+no direction, so it is a **scalar**. The same distinction appears in every model that stores data as
+numbers:
+
+- a **GPS displacement** is a vector from one point to another;
+- a **colour** is a vector of red, green and blue intensities;
+- a **face embedding** used for facial recognition is a vector with hundreds of components;
+- a **recommendation score** compares a user vector with an item vector using the dot product.
+
+This lesson fixes the vocabulary and the two calculations we use constantly: **length** and
+**normalisation**.
+
+## Scalars and vectors
+
+<Callout type="definition" title="Vector">
+A **vector** is an object with both **magnitude** and **direction**. A **scalar** has magnitude only.
+</Callout>
+
+Geometrically, a vector is a directed line segment $\overrightarrow{AB}$: $A$ is the **tail** (initial
+point), $B$ is the **tip** (terminal point), and the length of the segment is the **magnitude**,
+written $\lVert \vec v\rVert$.
+
+The arrow's position in space does **not** matter. Two arrows with the same length and the same
+direction represent the same vector, even if one is drawn at the origin and the other starts
+somewhere else. This is why a vector can describe a force applied at different points, or the same
+velocity at different moments.
+
+<Callout type="mistake" title="A point is not a vector">
+The point $A=(2,3)$ is a location. The vector $\vec a=[2,3]$ is the **displacement** from the origin
+to $A$. They use similar notation, but they are different objects. Also $[3,2]\ne[2,3]$: order
+matters.
+</Callout>
+
+## Component form and $\mathbb{R}^n$
+
+Once we choose axes, a vector is an ordered list of **components**:
+
+$$
+\vec v=[v_1,v_2,\dots,v_n]\in\mathbb{R}^n,
+\qquad
+\vec v=\begin{bmatrix}v_1\\v_2\\\vdots\\v_n\end{bmatrix}.
+$$
+
+The row form and the column form are the same vector written two ways. In $\mathbb{R}^2$ we use
+
+$$
+\vec i=[1,0],\qquad \vec j=[0,1],
+$$
+
+and in $\mathbb{R}^3$,
+
+$$
+\vec i=[1,0,0],\qquad \vec j=[0,1,0],\qquad \vec k=[0,0,1].
+$$
+
+In general, the **standard basis** of $\mathbb{R}^n$ is
+$\vec e_1,\dots,\vec e_n$, where $\vec e_i$ has a 1 in position $i$ and zeros everywhere else. Every
+vector is a sum of multiples of these basis vectors:
+
+$$
+[3,-1,5,0,4]
+=3\vec e_1-\vec e_2+5\vec e_3+0\vec e_4+4\vec e_5.
+$$
+
+That is exactly what "coordinates" mean: the coefficients of the basis vectors.
+
+## Length: the norm
+
+For $\vec v=[v_1,\dots,v_n]$, the **Euclidean norm** is
+
+$$
+\lVert \vec v\rVert
+=\sqrt{v_1^2+v_2^2+\cdots+v_n^2}.
+$$
+
+In two dimensions this is Pythagoras. In four dimensions the formula is the same: add the squares of
+all four components and take the square root.
+
+### Worked example: a 4D vector
+
+Let
+
+$$
+\vec a=[3,0,4,12].
+$$
+
+Then
+
+$$
+\lVert \vec a\rVert=\sqrt{3^2+0^2+4^2+12^2}
+=\sqrt{9+0+16+144}
+=\sqrt{169}=13.
+$$
+
+The length is 13. Notice that the zero component contributes nothing, but it still occupies a
+position: $\vec a\in\mathbb{R}^4$, not $\mathbb{R}^3$.
+
+## Unit vectors
+
+A **unit vector** has length 1. To turn any nonzero vector into a unit vector pointing the same way,
+divide by its length:
+
+$$
+\hat{\vec u}=\frac{\vec u}{\lVert \vec u\rVert}
+=\left[\frac{u_1}{\lVert \vec u\rVert},\dots,\frac{u_n}{\lVert \vec u\rVert}\right].
+$$
+
+For the 4D vector above,
+
+$$
+\hat{\vec a}=\frac{1}{13}[3,0,4,12]
+=\left[\frac{3}{13},0,\frac{4}{13},\frac{12}{13}\right].
+$$
+
+Check:
+
+$$
+\left(\frac{3}{13}\right)^2+0^2+\left(\frac{4}{13}\right)^2+\left(\frac{12}{13}\right)^2
+=\frac{9+16+144}{169}=1.
+$$
+
+Unit vectors remove the effect of length. That is why cosine similarity, normalised embeddings and
+lighting calculations in computer graphics all start by normalising.
+
+## Linear combinations
+
+A vector $\vec w$ is a **linear combination** of $\vec v_1,\dots,\vec v_k$ if there are scalars
+$c_1,\dots,c_k$ with
+
+$$
+\vec w=c_1\vec v_1+c_2\vec v_2+\cdots+c_k\vec v_k.
+$$
+
+The scalars $c_i$ are the **coefficients**. For example, the lecture's 3D illustration is
+
+$$
+3\begin{bmatrix}1\\0\\-1\end{bmatrix}
++2\begin{bmatrix}2\\-3\\1\end{bmatrix}
+-\begin{bmatrix}5\\-4\\0\end{bmatrix}
+=\begin{bmatrix}2\\-2\\-1\end{bmatrix}.
+$$
+
+Check the first component: $3(1)+2(2)-5=2$. The other components work the same way.
+
+<Callout type="tip" title="Why this matters">
+Every matrix–vector product $A\vec x$ is a linear combination of the **columns** of $A$, with the
+entries of $\vec x$ as coefficients. Recognising this makes matrix multiplication, spans and solving
+$A\vec x=\vec b$ much easier to interpret later.
+</Callout>
+
+## Try it: the vector lab
+
+Change the components and watch the arrow, its length and its unit vector update. Set
+$\vec u=[2,3]$ and $\vec v=[4,-1]$ to reproduce the lecture's addition example, then drag the
+components to see how length changes while direction stays fixed.
+
+<VectorLab />
+
+## Check yourself
+
+<TestYourself
+  ids={["vec-definition", "vec-norm", "vec-unit"]}
+  heading="Vectors: the basics"
+  intro="Answer first, then reveal the animated reasoning. Fractions and decimals are both accepted."
+/>
+
+## What to remember
+
+| Idea | Formula or rule |
+| --- | --- |
+| Vector | magnitude **and** direction |
+| Scalar | magnitude only |
+| Component form | $\vec v=[v_1,\dots,v_n]\in\mathbb{R}^n$ |
+| Equality | same magnitude and same direction (same components in a fixed basis) |
+| Norm | $\lVert \vec v\rVert=\sqrt{\sum v_i^2}$ |
+| Unit vector | $\hat{\vec v}=\vec v/\lVert \vec v\rVert$, provided $\vec v\ne\vec 0$ |
+| Standard basis | $\vec e_i$ has 1 in position $i$, 0 elsewhere |
+| Linear combination | $\vec w=\sum c_i\vec v_i$ |
+
+Next: **vector arithmetic** — adding arrows tip-to-tail, subtracting to get displacement, and
+scaling to make parallel vectors.

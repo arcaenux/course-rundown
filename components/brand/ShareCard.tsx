@@ -270,4 +270,5 @@ export const SHARE_TINTS: Record<string, string> = {
   java: "#fca5a5",
   database: "#67e8f9",
   terminal: "#fdba74",
+  matrix: "#86efac",
 };

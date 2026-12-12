@@ -1,0 +1,48 @@
+{
+  "slug": "linear-algebra",
+  "title": "Linear and Numerical Algebra",
+  "code": "CSM 273",
+  "tagline": "Vectors → matrices → systems → factorisations",
+  "order": -1,
+  "icon": "matrix",
+  "description": "The linear algebra behind recommendation systems, computer graphics, robotics and data fitting: vectors and geometry, matrix algebra, Gaussian elimination and inverses, determinants, LU, Cholesky, QR, least squares and the SVD. Follows the CSM 273 slides, the 2025 outline, the mock exam and the Group 9 decomposition assignment, with editable solvers that animate every step and 4×4+ worked examples.",
+  "modules": [
+    {
+      "slug": "vectors",
+      "title": "Vectors and geometry",
+      "summary": "Components, addition and scalar multiples, norms and unit vectors, the dot product, angles, orthogonality and projections — with a drawing lab."
+    },
+    {
+      "slug": "matrices",
+      "title": "Matrices and structure",
+      "summary": "Matrix arithmetic, multiplication, trace, powers and transposes; sparse, diagonal, banded and triangular matrices; positive definiteness, orthogonality and complex matrices."
+    },
+    {
+      "slug": "systems",
+      "title": "Systems of linear equations",
+      "summary": "Gaussian elimination, Gauss-Jordan, the inverse approach, determinants, and what pivoting does to a 4×4 system."
+    },
+    {
+      "slug": "decomposition-1",
+      "title": "LU decomposition",
+      "summary": "Reading L and U out of elimination, solving with forward and back substitution, partial pivoting, Doolittle and Crout, and tridiagonal systems."
+    },
+    {
+      "slug": "decomposition-2",
+      "title": "Cholesky, QR and least squares",
+      "summary": "Cholesky for symmetric positive definite matrices, Gram–Schmidt and QR, determinants from R, the SVD, and fitting a line by least squares."
+    },
+    {
+      "slug": "revision",
+      "title": "Revision and applications",
+      "summary": "A mixed exam-style walkthrough of the whole course, with the past-paper and mock-exam questions collected in one place."
+    }
+  ],
+  "practice": [
+    {
+      "slug": "practice-room",
+      "title": "Practice room",
+      "description": "Every drill in one place: filtered by topic, with fill-in answers, animated step-by-step solutions, saved progress and a coverage map."
+    }
+  ]
+}

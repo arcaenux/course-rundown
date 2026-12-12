@@ -1,0 +1,526 @@
+---
+title: "Doolittle, Crout and partial pivoting"
+slug: doolittle-crout-and-pivoting
+course: linear-algebra
+module: decomposition-1
+order: 1
+summary: "Turn the elimination recipe into Doolittle's and Crout's formulas, then handle zero or tiny pivots with a permutation matrix. Includes full 3×3 factors, a PA = LU solve and a side-by-side factorisation lab."
+objectives:
+  - "Apply the Doolittle and Crout formulas to compute L and U entry by entry"
+  - "Explain the difference between the two conventions and convert between them"
+  - "Build the permutation matrix P for partial pivoting and solve PAx = Pb"
+  - "Recognise when pivoting is required and why it improves numerical stability"
+estimatedMinutes: 60
+prerequisites: ["linear-algebra/decomposition-1/lu-from-elimination"]
+tags: ["Doolittle", "Crout", "LU decomposition", "partial pivoting", "permutation matrix", "PA=LU", "stability", "tridiagonal", "Thomas algorithm"]
+sourceSlides:
+  - "5. Decomposition Method 1.pdf"
+---
+
+import Workbench from "@/components/linearAlgebra/Workbench";
+import DecompositionCompare from "@/components/linearAlgebra/DecompositionCompare";
+import TestYourself from "@/components/linearAlgebra/TestYourself";
+
+## Two conventions, one factorisation
+
+The factorisation $A=LU$ does not determine $L$ and $U$ uniquely: you can move a diagonal scale
+factor between them. Two conventions fix the choice.
+
+| Method | $L$ | $U$ |
+| --- | --- | --- |
+| **Doolittle** | unit lower triangular (diagonal 1) | upper triangular, pivots on diagonal |
+| **Crout** | lower triangular, pivots on diagonal | unit upper triangular (diagonal 1) |
+
+Both produce the same product. If Doolittle gives $L_DU_D$, then with
+$D=\operatorname{diag}(u_{11},\dots,u_{nn})$,
+
+$$
+A=L_DU_D=(L_DD)(D^{-1}U_D).
+$$
+
+So the Crout factors are
+
+$$
+L_C=L_DD,\qquad U_C=D^{-1}U_D.
+$$
+
+<Callout type="tip" title="Which should you use?">
+Doolittle is the default in most textbooks and in this course. Crout is convenient when you want the
+pivots visible in $L$, for example when checking a determinant or matching a given answer. The
+arithmetic is the same; only the bookkeeping changes.
+</Callout>
+
+## Doolittle's formulas
+
+Write $A=LU$ with $l_{ii}=1$. Equating the $(i,j)$ entry:
+
+$$
+a_{ij}=\sum_{k=1}^{\min(i,j)}l_{ik}u_{kj}.
+$$
+
+Process the matrix in the order
+
+$$
+u_{11},u_{12},\dots,u_{1n};\quad
+l_{21},l_{31},\dots,l_{n1};\quad
+u_{22},u_{23},\dots
+$$
+
+For each pivot row $k$:
+
+$$
+u_{kj}=a_{kj}-\sum_{m=1}^{k-1}l_{km}u_{mj},
+\qquad j\ge k,
+$$
+
+and for each row below it:
+
+$$
+l_{ik}=\frac{a_{ik}-\sum_{m=1}^{k-1}l_{im}u_{mk}}{u_{kk}},
+\qquad i>k.
+$$
+
+The denominator is the pivot $u_{kk}$. If it is zero, Doolittle without pivoting fails.
+
+## Worked example: Doolittle on a 3×3
+
+Factor
+
+$$
+A=
+\begin{bmatrix}
+1&-1&3\\
+2&-3&1\\
+3&2&1
+\end{bmatrix}.
+$$
+
+**First row of $U$.** With $l_{11}=1$ and no earlier terms,
+
+$$
+u_{11}=1,\qquad u_{12}=-1,\qquad u_{13}=3.
+$$
+
+**First column of $L$.**
+
+$$
+l_{21}=\frac{a_{21}}{u_{11}}=\frac21=2,
+\qquad
+l_{31}=\frac{a_{31}}{u_{11}}=\frac31=3.
+$$
+
+**Second row of $U$.**
+
+$$
+u_{22}=a_{22}-l_{21}u_{12}=-3-2(-1)=-1,
+$$
+
+$$
+u_{23}=a_{23}-l_{21}u_{13}=1-2(3)=-5.
+$$
+
+**Second column of $L$.**
+
+$$
+l_{32}=\frac{a_{32}-l_{31}u_{12}}{u_{22}}
+=\frac{2-3(-1)}{-1}
+=\frac{5}{-1}
+=-5.
+$$
+
+**Third row of $U$.**
+
+$$
+u_{33}=a_{33}-l_{31}u_{13}-l_{32}u_{23}
+=1-3(3)-(-5)(-5)
+=1-9-25
+=-33.
+$$
+
+Therefore
+
+$$
+L=
+\begin{bmatrix}
+1&0&0\\
+2&1&0\\
+3&-5&1
+\end{bmatrix},
+\qquad
+U=
+\begin{bmatrix}
+1&-1&3\\
+0&-1&-5\\
+0&0&-33
+\end{bmatrix}.
+$$
+
+Check the third row:
+
+$$
+3\begin{bmatrix}1&-1&3\end{bmatrix}
+-5\begin{bmatrix}0&-1&-5\end{bmatrix}
++1\begin{bmatrix}0&0&-33\end{bmatrix}
+=
+\begin{bmatrix}3&2&1\end{bmatrix}.
+$$
+
+## Solving with those factors
+
+Take $\vec b=(1,3,1)^T$.
+
+**Forward substitution** $L\vec y=\vec b$:
+
+$$
+\begin{aligned}
+y_1&=1,\\
+2(1)+y_2&=3 &&\Longrightarrow y_2=1,\\
+3(1)-5(1)+y_3&=1 &&\Longrightarrow y_3=3.
+\end{aligned}
+$$
+
+**Back substitution** $U\vec x=\vec y$:
+
+$$
+\begin{aligned}
+-33x_3&=3 &&\Longrightarrow x_3=-\frac1{11},\\
+-x_2-5\left(-\frac1{11}\right)&=1 &&\Longrightarrow -x_2+\frac5{11}=1
+\Longrightarrow x_2=-\frac6{11},\\
+x_1-x_2+3x_3&=1 &&\Longrightarrow x_1+\frac6{11}-\frac3{11}=1
+\Longrightarrow x_1=\frac8{11}.
+\end{aligned}
+$$
+
+So
+
+$$
+\vec x=\left(\frac8{11},-\frac6{11},-\frac1{11}\right).
+$$
+
+This is exactly the multiplier drill in the practice bank: the entry $l_{32}$ is $-5$.
+
+## Crout on the same matrix
+
+The Crout formulas are the mirror image. With $u_{kk}=1$:
+
+$$
+l_{ik}=a_{ik}-\sum_{m=1}^{k-1}l_{im}u_{mk},
+\qquad i\ge k,
+$$
+
+$$
+u_{kj}=\frac{a_{kj}-\sum_{m=1}^{k-1}l_{km}u_{mj}}{l_{kk}},
+\qquad j>k.
+$$
+
+Using $L_C=L_DD$ and $U_C=D^{-1}U_D$ with $D=\operatorname{diag}(1,-1,-33)$ gives
+
+$$
+L_C=
+\begin{bmatrix}
+1&0&0\\
+2&-1&0\\
+3&5&-33
+\end{bmatrix},
+\qquad
+U_C=
+\begin{bmatrix}
+1&-1&3\\
+0&1&5\\
+0&0&1
+\end{bmatrix}.
+$$
+
+Check the second row:
+
+$$
+2\begin{bmatrix}1&-1&3\end{bmatrix}
+-1\begin{bmatrix}0&1&5\end{bmatrix}
+=
+\begin{bmatrix}2&-3&1\end{bmatrix}.
+$$
+
+The pivots $1,-1,-33$ now sit on the diagonal of $L_C$, and $U_C$ is unit upper triangular.
+
+## Why pivoting is needed
+
+Suppose the first pivot is zero:
+
+$$
+A=
+\begin{bmatrix}
+0&1&2\\
+1&3&1\\
+2&0&1
+\end{bmatrix}.
+$$
+
+Doolittle cannot divide by $u_{11}=0$. The cure is a **row swap**. Choose the entry of largest
+magnitude in the first column — the 2 in row 3 — and exchange rows 1 and 3:
+
+$$
+P=
+\begin{bmatrix}
+0&0&1\\
+0&1&0\\
+1&0&0
+\end{bmatrix},
+\qquad
+PA=
+\begin{bmatrix}
+2&0&1\\
+1&3&1\\
+0&1&2
+\end{bmatrix}.
+$$
+
+$P$ is a **permutation matrix**: each row and column has exactly one 1, and it swaps the rows of
+whatever it multiplies. It is orthogonal, so
+
+$$
+P^{-1}=P^T,\qquad \det P=\pm1.
+$$
+
+Now eliminate. The first multipliers are
+
+$$
+l_{21}=\frac12,\qquad l_{31}=0.
+$$
+
+$$
+R_2\leftarrow R_2-\frac12R_1
+\quad\Longrightarrow\quad
+(0,3,\tfrac12),
+$$
+
+while row 3 is unchanged. The second pivot is 3 and the last multiplier is
+
+$$
+l_{32}=\frac{1}{3}.
+$$
+
+$$
+R_3\leftarrow R_3-\frac13R_2
+\quad\Longrightarrow\quad
+\left(0,0,2-\frac16\right)
+=\left(0,0,\frac{11}{6}\right).
+$$
+
+Therefore
+
+$$
+L=
+\begin{bmatrix}
+1&0&0\\[2pt]
+\frac12&1&0\\[2pt]
+0&\frac13&1
+\end{bmatrix},
+\qquad
+U=
+\begin{bmatrix}
+2&0&1\\[2pt]
+0&3&\frac12\\[2pt]
+0&0&\frac{11}{6}
+\end{bmatrix},
+\qquad
+PA=LU.
+$$
+
+### Solving $A\vec x=\vec b$ with $PA=LU$
+
+Take $\vec b=(8,10,5)^T$, which was chosen so that $\vec x=(1,2,3)^T$.
+
+Multiply both sides by $P$:
+
+$$
+PA\vec x=P\vec b
+\quad\Longrightarrow\quad
+LU\vec x=P\vec b.
+$$
+
+$$
+P\vec b=
+\begin{bmatrix}5\\10\\8\end{bmatrix}.
+$$
+
+**Forward substitution** $L\vec y=P\vec b$:
+
+$$
+y_1=5,\qquad
+y_2=10-\frac12(5)=\frac{15}{2},\qquad
+y_3=8-\frac13\left(\frac{15}{2}\right)=\frac{11}{2}.
+$$
+
+**Back substitution** $U\vec x=\vec y$:
+
+$$
+\frac{11}{6}x_3=\frac{11}{2}\Longrightarrow x_3=3,
+$$
+
+$$
+3x_2+\frac12(3)=\frac{15}{2}\Longrightarrow 3x_2=6\Longrightarrow x_2=2,
+$$
+
+$$
+2x_1+x_3=5\Longrightarrow 2x_1=2\Longrightarrow x_1=1.
+$$
+
+So $\vec x=(1,2,3)^T$, as expected. Notice the order: **swap the right-hand side first**, then solve
+$L\vec y=P\vec b$, then $U\vec x=\vec y$.
+
+<Callout type="warning" title="Swap the multipliers too">
+When you exchange two rows during elimination, exchange the corresponding multipliers in the columns
+already processed. Otherwise the stored $L$ no longer multiplies $U$ back to $PA$.
+</Callout>
+
+## Partial pivoting in practice
+
+At step $k$, inspect the entries in column $k$ at or below the diagonal:
+
+$$
+|a_{kk}|,|a_{k+1,k}|,\dots,|a_{nk}|.
+$$
+
+Swap the largest one into the pivot position. This is **partial pivoting**. It has two benefits:
+
+1. It avoids division by zero.
+2. It keeps every multiplier at most 1 in magnitude, so rounding errors are not amplified.
+
+The factorisation becomes
+
+$$
+PA=LU,
+$$
+
+where $P$ accumulates all the swaps. Since $P$ is orthogonal, the system is not changed in exact
+arithmetic; in floating point it is usually much more accurate.
+
+## Tridiagonal matrices stay bidiagonal
+
+For a tridiagonal $A$, elimination creates no new nonzeros outside the two neighbouring diagonals.
+The factors are **bidiagonal**:
+
+$$
+L=
+\begin{bmatrix}
+1&0&0&0\\
+\times&1&0&0\\
+0&\times&1&0\\
+0&0&\times&1
+\end{bmatrix},
+\qquad
+U=
+\begin{bmatrix}
+\times&\times&0&0\\
+0&\times&\times&0\\
+0&0&\times&\times\\
+0&0&0&\times
+\end{bmatrix}.
+$$
+
+The solve is the **Thomas algorithm**: forward elimination and back substitution each touch only
+$O(n)$ entries. For a $10^6\times10^6$ tridiagonal system, a dense factorisation is hopeless, while
+the tridiagonal solve is routine.
+
+## A real-world scenario: a finite-difference grid
+
+A one-dimensional heat equation on a grid of 1000 points gives a tridiagonal matrix with one unknown
+per point. Each time step changes the right-hand side but not the matrix. Factor once, then perform a
+Thomas solve per time step. The same structure appears in cubic-spline interpolation, option pricing
+and the implicit Euler method.
+
+## Try it: compare all the factorisations
+
+The lab below computes Doolittle, Crout, PLU, Cholesky, QR and the SVD for the same symmetric
+positive definite matrix. Switch methods, edit an entry, and compare the factors.
+
+<DecompositionCompare
+  initial={[
+    ["4", "2", "0", "2"],
+    ["2", "10", "3", "-2"],
+    ["0", "3", "5", "1"],
+    ["2", "-2", "1", "4"],
+  ]}
+  title="Six factorisations of one matrix"
+  note="Doolittle and Crout differ only by the diagonal scaling. PLU shows the permutation, Cholesky needs symmetry and positive pivots."
+/>
+
+Then drive the animated Doolittle and PLU solvers:
+
+<Workbench
+  method="crout"
+  initial={[
+    ["1", "-1", "3"],
+    ["2", "-3", "1"],
+    ["3", "2", "1"],
+  ]}
+  vector={["1", "3", "1"]}
+  title="Crout: pivots in L, unit diagonal in U"
+  note="The Crout factors are L = [[1,0,0],[2,-1,0],[3,5,-33]] and U = [[1,-1,3],[0,1,5],[0,0,1]]."
+/>
+
+<Workbench
+  method="plu"
+  initial={[
+    ["0", "1", "2"],
+    ["1", "3", "1"],
+    ["2", "0", "1"],
+  ]}
+  vector={["8", "10", "5"]}
+  title="PLU: a zero pivot forces a swap"
+  note="The first pivot is zero, so row 3 moves to the top. The solution is still (1,2,3)."
+/>
+
+## Practice
+
+<Question n={1} prompt="Doolittle gives $L_D=[[1,0],[3,1]]$ and $U_D=[[2,4],[0,5]]$. Write the Crout factors.">
+<Answer>
+$D=\operatorname{diag}(2,5)$, so $L_C=L_DD=[[2,0],[6,5]]$ and
+$U_C=D^{-1}U_D=[[1,2],[0,1]]$. Check: $L_CU_C=[[2,4],[6,17]]$, which equals $L_DU_D$.
+</Answer>
+</Question>
+
+<Question n={2} prompt="Why must a permutation matrix satisfy $P^{-1}=P^T$?">
+<Answer>
+$P$ is orthogonal: its columns are the standard basis vectors in some order, so $P^TP=I$. Hence
+$P^{-1}=P^T$. Swapping rows twice restores the original matrix, so $P^2=I$ as well.
+</Answer>
+</Question>
+
+<Question n={3} prompt="A partial-pivoting step swaps rows 2 and 4. What happens to $P$ and to the right-hand side?">
+<Answer>
+$P$ gains a swap of rows 2 and 4, so $P\vec b$ swaps $b_2$ and $b_4$. The same swap is applied to the
+multipliers already stored in rows 2 and 4 of $L$.
+</Answer>
+</Question>
+
+<Question n={4} prompt="Why does choosing the largest pivot keep the multipliers at most 1 in magnitude?">
+<Answer>
+The multiplier is (entry to remove)/(pivot). If the pivot has the largest absolute value in the
+column, the numerator is no larger, so the quotient has magnitude at most 1.
+</Answer>
+</Question>
+
+## Check yourself
+
+<TestYourself
+  ids={["lu-doolittle-diagonal", "lu-crout-diagonal", "lu-pivoting", "past-doolittle-description"]}
+  heading="Doolittle, Crout and pivoting"
+  intro="Check the conventions first, then the reason for row swaps and the past-paper description of Doolittle."
+/>
+
+## What to remember
+
+| Idea | Rule |
+| --- | --- |
+| Doolittle | $L$ unit lower triangular, $U$ upper triangular |
+| Crout | $L$ lower triangular with pivots, $U$ unit upper triangular |
+| Conversion | $L_C=L_DD$, $U_C=D^{-1}U_D$ with $D=\operatorname{diag}(U_D)$ |
+| Pivoting | choose the largest magnitude in the column |
+| Factorisation with swaps | $PA=LU$ |
+| Solve with swaps | $L\vec y=P\vec b$, then $U\vec x=\vec y$ |
+| Permutation matrix | one 1 per row and column, $P^{-1}=P^T$, $\det P=\pm1$ |
+| Tridiagonal | $L$ and $U$ bidiagonal; Thomas algorithm is $O(n)$ |
+
+Next: **Cholesky decomposition** — when $A$ is symmetric positive definite, the two triangular
+factors are transposes of each other and only one of them needs to be computed.
