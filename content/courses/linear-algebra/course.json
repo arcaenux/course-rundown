@@ -43,6 +43,11 @@
       "slug": "practice-room",
       "title": "Practice room",
       "description": "Every drill in one place: filtered by topic, with fill-in answers, animated step-by-step solutions, saved progress and a coverage map."
+    },
+    {
+      "slug": "calculator-lab",
+      "title": "Calculator lab (fx-991EX)",
+      "description": "Watch a Casio fx-991EX ClassWiz solve the drill questions key by key: elimination, determinants, inverses, LU, Cholesky, QR, SVD and least squares."
     }
   ]
 }

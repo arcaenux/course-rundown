@@ -259,7 +259,7 @@ definiteness.
 
 ## Practice
 
-<Question n={1} prompt="Is $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ positive definite?">
+<Question n={1} prompt={<>Is <Math tex={String.raw`A=\begin{bmatrix}2&1\\1&2\end{bmatrix}`} /> positive definite?</>}>
 <Answer>
 Yes. $M_1=2>0$ and $M_2=4-1=3>0$. Equivalently, the eigenvalues are 3 and 1, both positive.
 </Answer>
@@ -272,7 +272,7 @@ $\vec x=(1,1)$, $\vec x^TA\vec x=6>0$; for $\vec x=(1,-1)$, $\vec x^TA\vec x=-2<
 </Answer>
 </Question>
 
-<Question n={3} prompt="Why does $Q^TQ=I$ imply $\lVert Q\vec x\rVert=\lVert \vec x\rVert$?">
+<Question n={3} prompt={<>Why does <Math tex={String.raw`Q^TQ=I`} /> imply <Math tex={String.raw`\lVert Q\vec x\rVert=\lVert \vec x\rVert`} />?</>}>
 <Answer>
 $\lVert Q\vec x\rVert^2=(Q\vec x)^T(Q\vec x)=\vec x^TQ^TQ\vec x=\vec x^T\vec x=\lVert \vec x\rVert^2$.
 Taking square roots gives the result.

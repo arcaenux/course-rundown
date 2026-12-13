@@ -588,28 +588,28 @@ are nonnegative.
 </Answer>
 </Question>
 
-<Question n={2} prompt="A $5\times3$ matrix has singular values $8,3,0$. What are its rank and nullity?">
+<Question n={2} prompt={<>A <Math tex={String.raw`5\times3`} /> matrix has singular values <Math tex={String.raw`8,3,0`} />. What are its rank and nullity?</>}>
 <Answer>
 The rank is the number of nonzero singular values, $2$. The nullity is the number of columns minus
 the rank: $3-2=1$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="Why do the normal equations say $A^T\vec e=0$?">
+<Question n={3} prompt={<>Why do the normal equations say <Math tex={String.raw`A^T\vec e=0`} />?</>}>
 <Answer>
 At the minimum, the residual $\vec e=\vec y-A\vec p$ is orthogonal to every column of $A$. Stacking
 those dot products gives $A^T\vec e=0$, which rearranges to $A^TA\vec p=A^T\vec y$.
 </Answer>
 </Question>
 
-<Question n={4} prompt="For the Group 9 fit, why does $\sum x_i=0$ simplify the normal equations?">
+<Question n={4} prompt={<>For the Group 9 fit, why does <Math tex={String.raw`\sum x_i=0`} /> simplify the normal equations?</>}>
 <Answer>
 Because the off-diagonal entries of $M^TM$ are $\sum x_i=0$, the matrix is diagonal. The equations
 decouple: $10a=8$ and $5b=11$, so $a=0.8$ and $b=2.2$ immediately.
 </Answer>
 </Question>
 
-<Question n={5} prompt="A line fit gives $R^2=0.25$. What does that mean?">
+<Question n={5} prompt={<>A line fit gives <Math tex={String.raw`R^2=0.25`} />. What does that mean?</>}>
 <Answer>
 The line explains $25\%$ of the variation in $y$; $75\%$ remains unexplained. $R^2$ close to 1 is a
 good fit, while $R^2$ close to 0 means the line does little better than the mean.

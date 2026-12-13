@@ -259,21 +259,21 @@ $\operatorname{trace}(kA)=k\operatorname{trace}(A)$.
 
 ## Practice
 
-<Question n={1} prompt="If $A$ is $2\times3$ and $B$ is $3\times5$, what size is $AB$? Is $BA$ defined?">
+<Question n={1} prompt={<>If <Math tex={String.raw`A`} /> is <Math tex={String.raw`2\times3`} /> and <Math tex={String.raw`B`} /> is <Math tex={String.raw`3\times5`} />, what size is <Math tex={String.raw`AB`} />? Is <Math tex={String.raw`BA`} /> defined?</>}>
 <Answer>
 $AB$ is $2\times5$ because the inner dimensions 3 agree. $BA$ would be $(3\times5)(2\times3)$, whose
 inner dimensions 5 and 2 disagree, so $BA$ is **not defined**.
 </Answer>
 </Question>
 
-<Question n={2} prompt="Why is $AB\ne BA$ not a contradiction with the usual rules of arithmetic?">
+<Question n={2} prompt={<>Why is <Math tex={String.raw`AB\ne BA`} /> not a contradiction with the usual rules of arithmetic?</>}>
 <Answer>
 Matrix multiplication represents composition of transformations, and order matters in composition.
 The commutative law is simply not one of the matrix multiplication axioms.
 </Answer>
 </Question>
 
-<Question n={3} prompt="If $A$ is $4\times4$, what is $\operatorname{trace}(A^T)$?">
+<Question n={3} prompt={<>If <Math tex={String.raw`A`} /> is <Math tex={String.raw`4\times4`} />, what is <Math tex={String.raw`\operatorname{trace}(A^T)`} />?</>}>
 <Answer>
 The diagonal is unchanged by transposing, so $\operatorname{trace}(A^T)=\operatorname{trace}(A)$.
 </Answer>

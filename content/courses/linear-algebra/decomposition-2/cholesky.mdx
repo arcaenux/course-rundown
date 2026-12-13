@@ -481,14 +481,14 @@ symmetry or make a pivot negative, the method reports why it cannot continue.
 
 ## Practice
 
-<Question n={1} prompt="Why does $A=R^TR$ force $A$ to be symmetric?">
+<Question n={1} prompt={<>Why does <Math tex={String.raw`A=R^TR`} /> force <Math tex={String.raw`A`} /> to be symmetric?</>}>
 <Answer>
 $(R^TR)^T=R^T(R^T)^T=R^TR$. Transposing the product reverses the order and transposes each factor,
 which returns the same product.
 </Answer>
 </Question>
 
-<Question n={2} prompt="A symmetric matrix has leading minors $4,36,144,0$. Can it have a Cholesky factor?">
+<Question n={2} prompt={<>A symmetric matrix has leading minors <Math tex={String.raw`4,36,144,0`} />. Can it have a Cholesky factor?</>}>
 <Answer>
 No. The last leading minor is $\det A=0$, so the matrix is singular and not positive definite. At
 the last step the quantity under the square root would be zero.
@@ -502,7 +502,7 @@ fixed, the rest of row $i$ is determined by the equations $a_{ij}=\sum_k r_{ki}r
 </Answer>
 </Question>
 
-<Question n={4} prompt="How many entries of $R$ are nonzero for a $5\times5$ Cholesky factor?">
+<Question n={4} prompt={<>How many entries of <Math tex={String.raw`R`} /> are nonzero for a <Math tex={String.raw`5\times5`} /> Cholesky factor?</>}>
 <Answer>
 An upper-triangular $5\times5$ matrix has $5+4+3+2+1=15$ entries. The other 10 are known to be zero,
 which is why only about half the storage of a full matrix is needed.

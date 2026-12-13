@@ -256,19 +256,19 @@ $\vec v$ until the dot product is zero: the arrows become perpendicular.
 
 ## Practice
 
-<Question n={1} prompt="Are $[3,-1,2]$ and $[2,4,1]$ orthogonal?">
+<Question n={1} prompt={<>Are <Math tex={String.raw`[3,-1,2]`} /> and <Math tex={String.raw`[2,4,1]`} /> orthogonal?</>}>
 <Answer>
 $3(2)+(-1)(4)+2(1)=6-4+2=4\ne0$, so no. They are not perpendicular.
 </Answer>
 </Question>
 
-<Question n={2} prompt="What is the scalar projection of $\vec v=[1,2]$ onto $\vec u=[3,4]$?">
+<Question n={2} prompt={<>What is the scalar projection of <Math tex={String.raw`\vec v=[1,2]`} /> onto <Math tex={String.raw`\vec u=[3,4]`} />?</>}>
 <Answer>
 $\vec v\cdot\vec u=3+8=11$ and $\lVert \vec u\rVert=5$, so the scalar projection is $11/5$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="If $\vec u\cdot\vec v=0$, what does that say about $\lVert \vec u+\vec v\rVert$?">
+<Question n={3} prompt={<>If <Math tex={String.raw`\vec u\cdot\vec v=0`} />, what does that say about <Math tex={String.raw`\lVert \vec u+\vec v\rVert`} />?</>}>
 <Answer>
 It equals $\sqrt{\lVert \vec u\rVert^2+\lVert \vec v\rVert^2}$ by the vector Pythagorean theorem. The
 cross term in $\lVert \vec u+\vec v\rVert^2$ is $2\vec u\cdot\vec v=0$.

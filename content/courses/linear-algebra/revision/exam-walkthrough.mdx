@@ -104,19 +104,19 @@ Pick any method — Gaussian elimination, RREF, determinant, inverse, Doolittle,
 
 ## Practice
 
-<Question n={1} prompt="A $4\times 4$ matrix $A$ has $\det(A)=6$. You swap rows 1 and 3, then add $5$ times row 2 to row 4. What is the new determinant?">
+<Question n={1} prompt={<>A <Math tex={String.raw`4\times 4`} /> matrix <Math tex={String.raw`A`} /> has <Math tex={String.raw`\det(A)=6`} />. You swap rows 1 and 3, then add <Math tex={String.raw`5`} /> times row 2 to row 4. What is the new determinant?</>}>
 <Answer>
 Swapping two rows multiplies the determinant by $-1$, giving $-6$. Adding a multiple of one row to another leaves the determinant unchanged, so the new determinant is $-6$.
 </Answer>
 </Question>
 
-<Question n={2} prompt="You need to solve $A\vec x=\vec b$ for $20$ different right-hand sides $\vec b_1,\dots,\vec b_{20}$, and $A$ is symmetric positive definite. Which factorisation should you compute?">
+<Question n={2} prompt={<>You need to solve <Math tex={String.raw`A\vec x=\vec b`} /> for <Math tex={String.raw`20`} /> different right-hand sides <Math tex={String.raw`\vec b_1,\dots,\vec b_{20}`} />, and <Math tex={String.raw`A`} /> is symmetric positive definite. Which factorisation should you compute?</>}>
 <Answer>
 **Cholesky** ($A=LL^T$). Because $A$ is symmetric positive definite, Cholesky requires roughly half the operations of $LU$ and no pivoting, and once $L$ is computed each of the $20$ right-hand sides is solved in $O(n^2)$ via forward and back substitution.
 </Answer>
 </Question>
 
-<Question n={3} prompt="Why does $QR$ least squares often beat the normal equations $A^TA\vec p=A^T\vec y$ numerically?">
+<Question n={3} prompt={<>Why does <Math tex={String.raw`QR`} /> least squares often beat the normal equations <Math tex={String.raw`A^TA\vec p=A^T\vec y`} /> numerically?</>}>
 <Answer>
 Forming $A^TA$ **squares the condition number**: $\kappa(A^TA)=\kappa(A)^2$. When $A$ is already mildly ill-conditioned, $A^TA$ can lose twice as many digits of precision. $QR$ works directly with $A$ and solves $R\vec p=Q^T\vec y$ without squaring $\kappa(A)$.
 </Answer>

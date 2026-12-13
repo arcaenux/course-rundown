@@ -179,19 +179,19 @@ Whenever $|\lambda_1| > |\lambda_2| \ge \cdots$, every ratio $(\lambda_i/\lambda
 
 ## Practice
 
-<Question n={1} prompt="Find the eigenvalues of the upper triangular matrix $U=\begin{bmatrix}-1&-13&-2&14\\0&2&-4&-10\\0&0&18&18\\0&0&0&3\end{bmatrix}$ in ascending order.">
+<Question n={1} prompt={<>Find the eigenvalues of the upper triangular matrix <Math tex={String.raw`U=\begin{bmatrix}-1&-13&-2&14\\0&2&-4&-10\\0&0&18&18\\0&0&0&3\end{bmatrix}`} /> in ascending order.</>}>
 <Answer>
 Because $U$ is upper triangular, its eigenvalues are its diagonal entries: $-1, 2, 18, 3$. In ascending order they are $-1, 2, 3, 18$.
 </Answer>
 </Question>
 
-<Question n={2} prompt="If $\lambda=4$ is an eigenvalue of an invertible matrix $A$, what is the corresponding eigenvalue of $A^{-1}$ and of $A^2$?">
+<Question n={2} prompt={<>If <Math tex={String.raw`\lambda=4`} /> is an eigenvalue of an invertible matrix <Math tex={String.raw`A`} />, what is the corresponding eigenvalue of <Math tex={String.raw`A^{-1}`} /> and of <Math tex={String.raw`A^2`} />?</>}>
 <Answer>
 From $A\vec v=4\vec v$, multiplying by $A^{-1}$ gives $\vec v=4A^{-1}\vec v\implies A^{-1}\vec v=\frac{1}{4}\vec v$, so $1/4$ is an eigenvalue of $A^{-1}$. Applying $A$ twice gives $A^2\vec v=4^2\vec v=16\vec v$, so $16$ is an eigenvalue of $A^2$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="Is $A=\begin{bmatrix}5&-2&1\\1&4&-2\\2&1&3\end{bmatrix}$ strictly diagonally dominant?">
+<Question n={3} prompt={<>Is <Math tex={String.raw`A=\begin{bmatrix}5&-2&1\\1&4&-2\\2&1&3\end{bmatrix}`} /> strictly diagonally dominant?</>}>
 <Answer>
 Check every row:
 - Row 1: $|5|=5 > |-2|+|1|=3$ (passes).

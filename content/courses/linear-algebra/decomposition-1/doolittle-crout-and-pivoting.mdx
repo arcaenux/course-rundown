@@ -473,21 +473,21 @@ Then drive the animated Doolittle and PLU solvers:
 
 ## Practice
 
-<Question n={1} prompt="Doolittle gives $L_D=[[1,0],[3,1]]$ and $U_D=[[2,4],[0,5]]$. Write the Crout factors.">
+<Question n={1} prompt={<>Doolittle gives <Math tex={String.raw`L_D=\begin{bmatrix}1&0\\3&1\end{bmatrix}`} /> and <Math tex={String.raw`U_D=\begin{bmatrix}2&4\\0&5\end{bmatrix}`} />. Write the Crout factors.</>}>
 <Answer>
 $D=\operatorname{diag}(2,5)$, so $L_C=L_DD=[[2,0],[6,5]]$ and
 $U_C=D^{-1}U_D=[[1,2],[0,1]]$. Check: $L_CU_C=[[2,4],[6,17]]$, which equals $L_DU_D$.
 </Answer>
 </Question>
 
-<Question n={2} prompt="Why must a permutation matrix satisfy $P^{-1}=P^T$?">
+<Question n={2} prompt={<>Why must a permutation matrix satisfy <Math tex={String.raw`P^{-1}=P^T`} />?</>}>
 <Answer>
 $P$ is orthogonal: its columns are the standard basis vectors in some order, so $P^TP=I$. Hence
 $P^{-1}=P^T$. Swapping rows twice restores the original matrix, so $P^2=I$ as well.
 </Answer>
 </Question>
 
-<Question n={3} prompt="A partial-pivoting step swaps rows 2 and 4. What happens to $P$ and to the right-hand side?">
+<Question n={3} prompt={<>A partial-pivoting step swaps rows 2 and 4. What happens to <Math tex={String.raw`P`} /> and to the right-hand side?</>}>
 <Answer>
 $P$ gains a swap of rows 2 and 4, so $P\vec b$ swaps $b_2$ and $b_4$. The same swap is applied to the
 multipliers already stored in rows 2 and 4 of $L$.

@@ -248,20 +248,20 @@ make the determinant zero and watch the answer change to "singular".
 
 ## Practice
 
-<Question n={1} prompt="What is the determinant of an upper-triangular 4×4 matrix with diagonal entries $2,3,4,5$?">
+<Question n={1} prompt={<>What is the determinant of an upper-triangular 4×4 matrix with diagonal entries <Math tex={String.raw`2,3,4,5`} />?</>}>
 <Answer>
 $2\cdot3\cdot4\cdot5=120$. For a triangular matrix the determinant is the product of the diagonal.
 </Answer>
 </Question>
 
-<Question n={2} prompt="If $\det A=0$, what can you say about $A\vec x=\vec b$?">
+<Question n={2} prompt={<>If <Math tex={String.raw`\det A=0`} />, what can you say about <Math tex={String.raw`A\vec x=\vec b`} />?</>}>
 <Answer>
 $A$ is singular, so the system either has no solution or infinitely many solutions. It cannot have a
 unique solution.
 </Answer>
 </Question>
 
-<Question n={3} prompt="A 3×3 transformation has determinant $-2$. What happens to a unit cube?">
+<Question n={3} prompt={<>A 3×3 transformation has determinant <Math tex={String.raw`-2`} />. What happens to a unit cube?</>}>
 <Answer>
 Its volume becomes $|-2|=2$, and the negative sign means orientation is reversed (a reflection is
 involved).

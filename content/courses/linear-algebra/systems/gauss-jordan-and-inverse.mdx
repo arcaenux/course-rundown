@@ -294,7 +294,7 @@ pivots. The second computes the 4×4 triangular inverse. Edit any entry to test 
 
 ## Practice
 
-<Question n={1} prompt="If row reduction of $[A\mid I]$ produces a zero row on the left, what does that mean?">
+<Question n={1} prompt={<>If row reduction of <Math tex={String.raw`[A\mid I]`} /> produces a zero row on the left, what does that mean?</>}>
 <Answer>
 $A$ is singular and has no inverse. A zero row means a missing pivot, so the columns of $A$ are
 linearly dependent.
@@ -308,7 +308,7 @@ the reduced form directly, but it is not necessary if back substitution is accep
 </Answer>
 </Question>
 
-<Question n={3} prompt="For the 4×4 triangular $L$ above, why is $L^{-1}$ also lower triangular?">
+<Question n={3} prompt={<>For the 4×4 triangular <Math tex={String.raw`L`} /> above, why is <Math tex={String.raw`L^{-1}`} /> also lower triangular?</>}>
 <Answer>
 The inverse of a nonsingular lower-triangular matrix is lower triangular. Intuitively, forward
 substitution expresses each variable using only earlier variables, so the inverse map has the same

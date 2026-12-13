@@ -217,7 +217,7 @@ tools.
 
 ## Practice
 
-<Question n={1} prompt="If $A$ is skew-symmetric, what is $\vec x^T A\vec x$?">
+<Question n={1} prompt={<>If <Math tex={String.raw`A`} /> is skew-symmetric, what is <Math tex={String.raw`\vec x^T A\vec x`} />?</>}>
 <Answer>
 It is zero. Since $\vec x^T A\vec x$ is a scalar, it equals its transpose
 $\vec x^T A^T\vec x=-\vec x^T A\vec x$. Hence $2\vec x^T A\vec x=0$.
@@ -230,7 +230,7 @@ $a_{ii}=-a_{ii}$ by skew-symmetry, so $2a_{ii}=0$ and $a_{ii}=0$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="A 4×4 orthogonal matrix $Q$ has $\det Q=-1$. What is $Q^{-1}$?">
+<Question n={3} prompt={<>A 4×4 orthogonal matrix <Math tex={String.raw`Q`} /> has <Math tex={String.raw`\det Q=-1`} />. What is <Math tex={String.raw`Q^{-1}`} />?</>}>
 <Answer>
 $Q^{-1}=Q^T$. Orthogonality gives $Q^TQ=I$, independent of the sign of the determinant. The negative
 determinant means the transformation includes a reflection.

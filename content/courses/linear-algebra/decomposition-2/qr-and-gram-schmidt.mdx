@@ -508,7 +508,7 @@ animated Gram–Schmidt steps, the factors and the back substitution.
 
 ## Practice
 
-<Question n={1} prompt="Why is $R$ upper triangular in $A=QR$?">
+<Question n={1} prompt={<>Why is <Math tex={String.raw`R`} /> upper triangular in <Math tex={String.raw`A=QR`} />?</>}>
 <Answer>
 Column $k$ of $A$ is a combination of $\vec q_1,\dots,\vec q_k$ only, because Gram–Schmidt builds
 $\vec e_k$ from $\vec v_1,\dots,\vec v_k$. Therefore the coefficient of $\vec q_j$ in column $k$ is
@@ -516,20 +516,20 @@ zero when $j>k$, which is exactly the upper-triangular pattern.
 </Answer>
 </Question>
 
-<Question n={2} prompt="A $4\times4$ matrix has $R$ with diagonal entries $2,-3,1,5$. What is $|\det A|$?">
+<Question n={2} prompt={<>A <Math tex={String.raw`4\times4`} /> matrix has <Math tex={String.raw`R`} /> with diagonal entries <Math tex={String.raw`2,-3,1,5`} />. What is <Math tex={String.raw`|\det A|`} />?</>}>
 <Answer>
 $|\det A|=|2\cdot(-3)\cdot1\cdot5|=30$. The sign of $\det A$ also depends on $\det Q=\pm1$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="Why does solving $R\vec x=Q^T\vec b$ avoid computing $A^{-1}$?">
+<Question n={3} prompt={<>Why does solving <Math tex={String.raw`R\vec x=Q^T\vec b`} /> avoid computing <Math tex={String.raw`A^{-1}`} />?</>}>
 <Answer>
 $Q^TQ=I$ removes $Q$ from the equation, and $R$ is triangular, so back substitution gives the
 solution directly. No matrix inverse is formed.
 </Answer>
 </Question>
 
-<Question n={4} prompt="What happens if the columns of $A$ are linearly dependent?">
+<Question n={4} prompt={<>What happens if the columns of <Math tex={String.raw`A`} /> are linearly dependent?</>}>
 <Answer>
 At some step the orthogonalised vector $\vec u_k$ becomes zero, so $r_{kk}=0$ and it cannot be
 normalised. The matrix has no full QR factorisation with independent orthonormal columns; a rank-
@@ -552,7 +552,7 @@ revealing variant is needed.
 | Orthonormal columns | $Q^TQ=I$ |
 | Factorisation | $A=QR$ |
 | Gram–Schmidt | subtract projections, then normalise |
-| Coefficients | $r_{jk}=\vec e_j^T\vec v_k$, $r_{kk}=\|\vec u_k\|$ |
+| Coefficients | $r_{jk}=\vec e_j^T\vec v_k$, $r_{kk}=\lVert \vec u_k\rVert$ |
 | Solve | $R\vec x=Q^T\vec b$ |
 | Determinant | $|\det A|=\prod_i|r_{ii}|$ |
 | Least squares | $R\vec p=Q^T\vec y$ |

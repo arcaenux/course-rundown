@@ -502,7 +502,7 @@ animated factorisation and both substitution phases.
 
 ## Practice
 
-<Question n={1} prompt="Why does $L$ have ones on its diagonal in Doolittle's method?">
+<Question n={1} prompt={<>Why does <Math tex={String.raw`L`} /> have ones on its diagonal in Doolittle's method?</>}>
 <Answer>
 Because each multiplier is defined as the entry to remove divided by the pivot. The pivot itself is
 never scaled, so the diagonal of $L$ records “one copy of the pivot row”. The pivots are stored in
@@ -510,13 +510,13 @@ $U$ instead.
 </Answer>
 </Question>
 
-<Question n={2} prompt="A 3×3 factorisation gives $U$ with diagonal entries $2,-1,5$. What is $\det A$?">
+<Question n={2} prompt={<>A 3×3 factorisation gives <Math tex={String.raw`U`} /> with diagonal entries <Math tex={String.raw`2,-1,5`} />. What is <Math tex={String.raw`\det A`} />?</>}>
 <Answer>
 $\det A=\det L\det U=1\cdot(2)(-1)(5)=-10$.
 </Answer>
 </Question>
 
-<Question n={3} prompt="Why is solving $L\vec y=\vec b$ called forward substitution?">
+<Question n={3} prompt={<>Why is solving <Math tex={String.raw`L\vec y=\vec b`} /> called forward substitution?</>}>
 <Answer>
 $L$ is lower triangular, so the first equation contains only $y_1$, the second only $y_1,y_2$, and
 so on. You start at the top and move forward down the rows.

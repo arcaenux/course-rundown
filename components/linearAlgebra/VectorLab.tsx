@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import {
   add,
   angleDeg,
@@ -213,8 +213,8 @@ export default function VectorLab() {
                 <Row label="u · v" value={fmtNum(stats.dot)} />
                 <Row label="angle" value={`${fmtNum(stats.angle)}°`} />
                 <Row label="unit u" value={stats.unitU ? fmtVec(stats.unitU) : "—"} />
-                <Row label="compᵤ v" value={fmtNum(stats.scalarProj)} />
-                <Row label="projᵤ v" value={fmtVec(stats.proj)} />
+                <Row label={<>comp<sub>u</sub> v</>} value={fmtNum(stats.scalarProj)} />
+                <Row label={<>proj<sub>u</sub> v</>} value={fmtVec(stats.proj)} />
               </dl>
               <p
                 className={`rounded-[var(--radius-md)] border p-3 text-xs leading-relaxed ${
@@ -237,7 +237,7 @@ export default function VectorLab() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: ReactNode; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-secondary">{label}</dt>
