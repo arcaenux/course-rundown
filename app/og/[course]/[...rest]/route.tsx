@@ -8,8 +8,28 @@ import { getCourse, getCourseLessons, getCourses, getLesson } from "@/lib/conten
 export const dynamic = "force-static";
 
 // The card font has no maths symbols, so spell the common ones out and drop any others.
-const WORDS: Record<string, string> = { "∀": "for all", "∃": "there exists", "¬": "not", "∧": "and", "∨": "or", "≤": "at most", "≥": "at least", "≠": "is not", "∈": "in" };
-const plain = (t: string) => t.replace(/[\u2200-\u22ff\u00ac]/g, (c) => WORDS[c] ?? "").replace(/\s+/g, " ").trim();
+const WORDS: Record<string, string> = {
+  "∀": "for all",
+  "∃": "there exists",
+  "¬": "not",
+  "∧": "and",
+  "∨": "or",
+  "≤": "at most",
+  "≥": "at least",
+  "≠": "is not",
+  "∈": "in",
+  "ᵀ": "^T",
+  "ⁿ": "^n",
+  "⁻": "^-",
+  "¹": "^1",
+  "²": "^2",
+  "³": "^3",
+};
+const plain = (t: string) =>
+  t
+    .replace(/[\u2200-\u22ff\u00ac\u1d40\u2070-\u207f\u00b9\u00b2\u00b3]/g, (c) => WORDS[c] ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 export const dynamicParams = false;
 
 export function generateStaticParams() {
