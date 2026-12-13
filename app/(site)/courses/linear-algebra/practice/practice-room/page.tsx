@@ -24,6 +24,15 @@ export default function LinearAlgebraPracticeRoomPage() {
             step at a time, and your progress and coverage are saved in this browser.
           </p>
         </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
+          <p className="text-body">
+            <span className="font-semibold text-heading">Want the calculator trick for a question?</span> The{" "}
+            <Link href="/courses/linear-algebra/practice/calculator-lab" className="font-medium text-accent hover:underline">
+              fx-991EX calculator lab
+            </Link>{" "}
+            animates the exact key sequence for elimination, LU, Cholesky, QR, SVD and least squares.
+          </p>
+        </div>
         <LinearAlgebraPracticeRoom />
       </main>
     </div>

@@ -266,3 +266,17 @@ test("lesson and practice links have share images", async ({ page }) => {
     expect(res.headers()["content-type"]).toContain("image/png");
   }
 });
+
+
+test("the fx-991EX calculator lab steps through a trick and reveals the answer", async ({ page }) => {
+  await page.goto("/courses/linear-algebra/practice/calculator-lab");
+  await expect(page.getByRole("heading", { level: 1, name: /Calculator lab/ })).toBeVisible();
+  const next = page.getByRole("button", { name: "Next ▶", exact: true });
+  for (let i = 0; i < 20; i++) {
+    if (await next.isDisabled()) break;
+    await next.click();
+  }
+  await expect(next).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Hide", exact: true })).toBeVisible();
+  await expect(page.getByText("x = (1, ½, −½), so x₃ = −½.")).toBeVisible();
+});
