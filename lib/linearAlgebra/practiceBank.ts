@@ -481,9 +481,9 @@ export const LA_QUESTIONS: LaQuestion[] = [
     topic: "qr",
     difficulty: "hard",
     type: "fill",
-    question: "A QR factorisation gives R with diagonal entries √11, √(82/11), √(4/41). What is |det A|? Enter an integer.",
+    question: "A QR factorisation gives R with diagonal entries √11, √(90/11), √(9/10). What is |det A|? Enter an integer.",
     acceptableAnswers: ["9"],
-    explanation: "For square A, |det A| = |det R| = product of |rᵢᵢ|. The lecture matrix gives 9.",
+    explanation: "For square A, |det A| = |det R| = product of |rᵢᵢ| = √11 × √(90/11) × √(9/10) = √81 = 9.",
     source: "Decomposition II, slide 28",
   }),
   q({
