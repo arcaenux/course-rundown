@@ -271,6 +271,10 @@ test("lesson and practice links have share images", async ({ page }) => {
 test("the fx-991EX calculator lab steps through a trick and reveals the answer", async ({ page }) => {
   await page.goto("/courses/linear-algebra/practice/calculator-lab");
   await expect(page.getByRole("heading", { level: 1, name: /Calculator lab/ })).toBeVisible();
+  const speed = page.getByLabel("Playback speed");
+  await expect(speed.locator("option")).toHaveText(["0.25×", "0.5×", "0.75×", "1×", "1.5×"]);
+  await speed.selectOption("0.25");
+  await expect(page.getByText("Playback 0.25×")).toBeVisible();
   const next = page.getByRole("button", { name: "Next ▶", exact: true });
   for (let i = 0; i < 20; i++) {
     if (await next.isDisabled()) break;
