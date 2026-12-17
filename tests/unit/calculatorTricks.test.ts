@@ -8,6 +8,7 @@ import {
 import {
   INITIAL_SCREEN,
   KEYS,
+  KEYPAD_ROWS,
   KEY_ROWS,
   screenText,
   type CalcKeyId,
@@ -24,6 +25,25 @@ describe("calculator model", () => {
     for (const id of laidOut) {
       expect(KEYS[id].primary.length).toBeGreaterThan(0);
     }
+  });
+
+  it("matches the fx-991EX six-column function block and five-column number pad", () => {
+    expect(KEYPAD_ROWS.map((row) => row.columns)).toEqual([6, 6, 6, 6, 6, 6, 5, 5, 5, 5]);
+    expect(KEY_ROWS.map((row) => row.length)).toEqual([5, 6, 1, 6, 6, 6, 5, 5, 5, 5]);
+    expect(KEY_ROWS.flat()).toHaveLength(50);
+  });
+
+  it("uses the labels printed on the fx-991EX keycaps", () => {
+    expect(KEYS.optn.shift).toBe("QR");
+    expect(KEYS.menu.shift).toBe("SETUP");
+    expect(KEYS.power.primary).toBe("x^□");
+    expect(KEYS.power.shift).toBe("√□");
+    expect(KEYS.ans.shift).toBe("%");
+    expect(KEYS.sto.primary).toBe("STO");
+    expect(KEYS.sto.shift).toBe("RECALL");
+    expect(KEYS.lparen.shift).toBe("Abs");
+    expect(KEYS.degmin.alpha).toBe("B");
+    expect(KEYS.mplus.primary).toBe("M+");
   });
 
   it("has a readable on and initial screen", () => {

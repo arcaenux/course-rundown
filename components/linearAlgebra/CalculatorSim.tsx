@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   CALC_TRICKS,
   type CalcTrick,
@@ -9,7 +9,7 @@ import {
 import {
   INITIAL_SCREEN,
   KEYS,
-  KEY_ROWS,
+  KEYPAD_ROWS,
   TOPIC_LABELS,
   screenText,
   type CalcKeyId,
@@ -21,24 +21,44 @@ import {
 const KEY_DELAY = 210;
 const HOLD_DELAY = 720;
 const START_DELAY = 520;
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5] as const;
+type CalcSpeed = (typeof SPEEDS)[number];
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-function Key({ def, active, held, onPress }: { def: KeyDef; active: boolean; held: boolean; onPress: (id: CalcKeyId) => void }) {
-  const tone =
-    def.kind === "shift"
-      ? "border-[#8a6b22] bg-[#3c3524] text-[#ffcf6b]"
-      : def.kind === "alpha"
-        ? "border-[#8b4038] bg-[#3d2b29] text-[#ff9b8f]"
-        : def.kind === "number"
-          ? "border-[#4a5056] bg-[#363b40] text-[#f4f6f8]"
-          : def.kind === "operator"
-            ? "border-[#565d63] bg-[#41474d] text-[#f4f6f8]"
-            : def.kind === "equals"
-              ? "border-[#2c6c5c] bg-[#286553] text-[#f2fffa]"
-              : def.kind === "action"
-                ? "border-[#3f464c] bg-[#2d3338] text-[#e8ecef]"
-                : "border-[#3f464c] bg-[#30363b] text-[#e8ecef]";
+function Key({
+  def,
+  active,
+  held,
+  onPress,
+  style,
+}: {
+  def: KeyDef;
+  active: boolean;
+  held: boolean;
+  onPress: (id: CalcKeyId) => void;
+  style?: CSSProperties;
+}) {
+  const surface = def.surface ?? "dark";
+  const isRound = surface === "round";
+  const isArrow = def.kind === "arrow";
+  const surfaceClass = isRound
+    ? "bg-transparent text-[#1b1f22]"
+    : surface === "white"
+      ? "border-[#b9bec2] bg-[#f1f2ef] text-[#171a1c] shadow-[0_2px_0_rgba(0,0,0,0.38)]"
+      : surface === "blue"
+        ? "border-[#1d4f86] bg-[#2c6fae] text-white shadow-[0_2px_0_rgba(0,0,0,0.38)]"
+        : "border-[#3f464c] bg-[#2d3338] text-[#e8ecef] shadow-[0_2px_0_rgba(0,0,0,0.45)]";
+  const primaryClass =
+    surface === "white" ? "text-[#171a1c]" : surface === "blue" ? "text-white" : "text-[#f4f6f8]";
+  const captionColor =
+    def.kind === "shift" ? "text-[#ffc857]" : def.kind === "alpha" ? "text-[#ff8b86]" : "text-[#eef0f2]";
+  const onWhite = surface === "white";
+  const labelTop = onWhite ? "top-1.5" : "top-0.5";
+  const shiftLabelClass = onWhite ? "text-[#9a6200]" : "text-[#ffc857]";
+  const alphaLabelClass = onWhite ? "text-[#a11a68]" : "text-[#e879b8]";
+  const modeLabelClass = onWhite ? "text-[#1d5fa8]" : "text-[#6fb7ff]";
+  const arrowWidth = def.id === "up" || def.id === "down" ? "w-[85%]" : "w-[1.55rem]";
 
   return (
     <button
@@ -46,23 +66,61 @@ function Key({ def, active, held, onPress }: { def: KeyDef; active: boolean; hel
       onClick={() => onPress(def.id)}
       aria-label={def.aria ?? def.primary}
       title={`Jump to the next step that uses ${def.aria ?? def.primary}`}
+      style={style}
       className={cx(
-        "relative flex h-[2.45rem] flex-col items-center justify-center rounded-md border px-0.5 shadow-[0_2px_0_rgba(0,0,0,0.45)] transition-transform",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffcf6b]",
-        tone,
+        "relative flex h-[2.45rem] min-w-0 items-center justify-center transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffcf6b]",
+        isRound ? "rounded-full" : "rounded-md border px-0.5",
+        surfaceClass,
         active && "scale-95 ring-2 ring-[#ffcf6b] brightness-125",
         held && !active && "ring-1 ring-[#ffcf6b]/70"
       )}
     >
-      {def.shift ? (
-        <span className="absolute left-1 top-0.5 text-[0.42rem] leading-none text-[#ffc857]">{def.shift}</span>
-      ) : null}
-      <span className={cx("font-medium leading-none", def.primary.length > 3 ? "text-[0.52rem]" : "text-[0.68rem]")}>
-        {def.primary}
-      </span>
-      {def.alpha ? (
-        <span className="absolute bottom-0.5 right-1 text-[0.4rem] leading-none text-[#ff9b8f]">{def.alpha}</span>
-      ) : null}
+      {isRound ? (
+        <>
+          {!isArrow ? (
+            <span
+              className={cx(
+                "absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap text-[0.42rem] font-semibold leading-none",
+                captionColor
+              )}
+            >
+              {def.primary}
+              {def.shift ? <span className="ml-0.5 text-[#ffc857]">{def.shift}</span> : null}
+            </span>
+          ) : null}
+          <span
+            className={cx(
+              "flex items-center justify-center rounded-full border border-[#73797d] bg-[linear-gradient(145deg,#f3f4f1,#a7acae)] text-[#1b1f22] shadow-[0_2px_0_rgba(0,0,0,0.45)]",
+              isArrow ? cx("h-[1.55rem]", arrowWidth) : "mt-1 h-[1.55rem] w-[1.55rem]"
+            )}
+          >
+            {isArrow ? <span className="text-[0.65rem] leading-none">{def.primary}</span> : null}
+          </span>
+        </>
+      ) : (
+        <>
+          {def.shift ? (
+            <span className={cx("absolute left-0.5 max-w-[85%] truncate text-[0.4rem] leading-none", labelTop, shiftLabelClass)}>
+              {def.shift}
+            </span>
+          ) : null}
+          {def.alpha ? (
+            <span className={cx("absolute right-0.5 text-[0.4rem] leading-none", labelTop, alphaLabelClass)}>{def.alpha}</span>
+          ) : null}
+          {def.mode ? (
+            <span className={cx("absolute right-0.5 text-[0.38rem] leading-none", labelTop, modeLabelClass)}>{def.mode}</span>
+          ) : null}
+          <span
+            className={cx(
+              "font-medium leading-none",
+              primaryClass,
+              def.primary.length > 4 ? "text-[0.5rem]" : def.primary.length > 2 ? "text-[0.6rem]" : "text-[0.72rem]"
+            )}
+          >
+            {def.primary}
+          </span>
+        </>
+      )}
     </button>
   );
 }
@@ -266,7 +324,8 @@ function Calculator({
       <div className="mb-2 flex items-end justify-between gap-3 px-1">
         <div className="leading-none">
           <p className="text-[0.58rem] font-semibold tracking-[0.32em] text-[#d9dde1]">CASIO</p>
-          <p className="mt-1 text-[0.5rem] font-medium tracking-[0.18em] text-[#8f989f]">CLASSWIZ</p>
+          <p className="mt-1 text-[0.5rem] font-semibold tracking-[0.12em] text-[#e8ecef]">fx-991EX</p>
+          <p className="mt-0.5 text-[0.48rem] font-medium tracking-[0.18em] text-[#d95c7a]">CLASSWIZ</p>
         </div>
         <div className="flex items-center gap-1.5 rounded-sm border border-[#3f464c] bg-[#252a2e] px-1.5 py-1">
           <span className="h-3 w-4 rounded-[1px] bg-[#2f3d4a]" />
@@ -278,11 +337,25 @@ function Calculator({
 
       <Lcd screen={screen} reduced={reduced} />
 
-      <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="Calculator keypad">
-        {KEY_ROWS.flat().map((id) => {
-          const active = activeKeys.has(id);
-          return <Key key={id} def={KEYS[id]} active={active} held={false} onPress={onKey} />;
-        })}
+      <div className="mt-3 space-y-1.5" role="group" aria-label="Calculator keypad">
+        {KEYPAD_ROWS.map((row, rowIndex) => (
+          <div
+            key={rowIndex}
+            className="grid gap-1.5"
+            style={{ gridTemplateColumns: `repeat(${row.columns}, minmax(0, 1fr))` }}
+          >
+            {row.keys.map(({ id, col, span }) => (
+              <Key
+                key={id}
+                def={KEYS[id]}
+                active={activeKeys.has(id)}
+                held={false}
+                onPress={onKey}
+                style={{ gridColumn: `${col} / span ${span ?? 1}` }}
+              />
+            ))}
+          </div>
+        ))}
       </div>
 
       <p className="mt-2 px-1 text-center text-[0.55rem] leading-snug text-[#8f989f]">
@@ -319,7 +392,7 @@ export default function CalculatorSim({ initialTrickId }: { initialTrickId?: str
   const [keyCursor, setKeyCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
-  const [speed, setSpeed] = useState<1 | 1.5>(1);
+  const [speed, setSpeed] = useState<CalcSpeed>(1);
   const [revealed, setRevealed] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const reduced = useReducedMotion() ?? false;
@@ -534,13 +607,21 @@ export default function CalculatorSim({ initialTrickId }: { initialTrickId?: str
               >
                 Next ▶
               </button>
-              <button
-                type="button"
-                onClick={() => setSpeed((value) => (value === 1 ? 1.5 : 1))}
-                className="ml-auto rounded-full border border-card-border px-3 py-2 text-xs font-medium text-secondary transition-colors hover:border-accent"
-              >
-                Speed {speed}×
-              </button>
+              <label className="ml-auto flex items-center gap-2 text-xs font-medium text-secondary">
+                <span>Speed</span>
+                <select
+                  aria-label="Playback speed"
+                  value={speed}
+                  onChange={(event) => setSpeed(Number(event.target.value) as CalcSpeed)}
+                  className="rounded-full border border-card-border bg-card px-3 py-2 text-xs font-medium text-heading transition-colors hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {SPEEDS.map((value) => (
+                    <option key={value} value={value}>
+                      {value}×
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="mt-4 rounded-xl border border-card-border bg-muted/40 p-3">
